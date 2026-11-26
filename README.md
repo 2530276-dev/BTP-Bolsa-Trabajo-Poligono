@@ -119,6 +119,17 @@ Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la
 4. Entrar como **admin@btp.mx** → *Panel* → aprobar *Velas Luz de Tulancingo* y publicar la vacante en revisión.
 5. Cerrar sesión → *¿Olvidaste tu contraseña?* → abrir el enlace del correo y crear una nueva.
 
+## Pruebas
+
+El proyecto `BTP.Tests` tiene **71 pruebas automatizadas** (xUnit) de modelos, validaciones, servicio de correo y controladores.
+Se ejecutan desde la carpeta de `BTP.sln` con:
+
+```powershell
+dotnet test
+```
+
+El plan completo, con las pruebas manuales ejecutadas y pendientes, está en [PRUEBAS.md](PRUEBAS.md).
+
 ## Subir a GitHub (repositorio público)
 
 ```powershell
@@ -136,6 +147,11 @@ Antes de subir, revisa que `appsettings.json` **no** tenga claves reales (deben 
 ## Estructura
 
 ```
+BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
+├── Apoyo/                  Base de datos de prueba, correo falso y configuración de controladores
+├── Unitarias/              Modelos, validaciones, helpers y servicio de correo
+└── Controladores/          Vacantes, postulaciones y panel de administración
+
 BTP.Web/
 ├── Areas/Admin/            Panel del Centro (Panel, Empresas, Vacantes, Categorías, Usuarios)
 ├── ArchivosPrivados/       CVs en PDF y copias de correos en modo prueba (no se suben a GitHub)

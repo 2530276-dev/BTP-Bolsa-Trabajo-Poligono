@@ -1,0 +1,82 @@
+# Plan y resultados de pruebas · BTP
+
+Este documento junta las **pruebas automatizadas** (proyecto `BTP.Tests`) y las **pruebas manuales** de la aplicación, con su estado: **ejecutada** o **pendiente**.
+
+## Cómo ejecutar las pruebas automatizadas
+
+Desde la carpeta donde está `BTP.sln`:
+
+```powershell
+dotnet test
+```
+
+Para ver el nombre de cada prueba:
+
+```powershell
+dotnet test --logger "console;verbosity=detailed"
+```
+
+En Visual Studio: **Prueba → Explorador de pruebas → Ejecutar todas**.
+En VS Code con C# Dev Kit: ícono del matraz (**Testing**) en la barra lateral → ▶.
+
+## Suite de pruebas automatizadas (xUnit)
+
+**Herramientas:** xUnit 2.9 · Entity Framework Core InMemory (una base de datos nueva por prueba) · ASP.NET Core Identity real · servicio de correo falso que guarda los mensajes "enviados".
+
+| # | Elemento probado | Archivo | Pruebas | Qué se comprueba |
+|---|---|---|---|---|
+| 1 | Modelo **Vacante** | `Unitarias/VacanteTests.cs` | 9 | Salario mínimo ≤ máximo, fecha de cierre no pasada, cuándo una vacante está vigente |
+| 2 | **Validaciones** (Data Annotations) | `Unitarias/ValidacionModelosTests.cs` | 16 | RFC, correo, campos obligatorios, icono de categoría, contraseña y confirmación, largo del mensaje |
+| 3 | **EnumHelper** | `Unitarias/EnumHelperTests.cs` | 13 | Textos de estatus, colores de las etiquetas y formato del salario en pesos |
+| 4 | **Plantillas de correo** | `Unitarias/CorreoTests.cs` | 5 | Datos y botón en cada correo; se escapa el HTML que escribe el usuario (evita inyección) |
+| 5 | **Servicio de correo SMTP** | `Unitarias/CorreoTests.cs` | 3 | Modo prueba guarda copia; sin destinatario no envía; si el servidor falla la app no se cae |
+| 6 | **Errores de Identity en español** | `Unitarias/CorreoTests.cs` | 2 | Mensajes de contraseña y correo duplicado traducidos |
+| 7 | **VacantesController** | `Controladores/VacantesControllerTests.cs` | 8 | Solo se ven vacantes publicadas y vigentes, filtros, búsqueda, paginación, empresa pendiente no publica, una empresa no edita vacantes ajenas, cerrar vacante |
+| 8 | **PostulacionesController** | `Controladores/PostulacionesControllerTests.cs` | 8 | Postularse y avisar a la empresa, no duplicar, pedir perfil, no postular a vacante cerrada, cambio de estatus con aviso al candidato, otra empresa no puede cambiarlo, reglas para retirar |
+| 9 | **Panel de administración** | `Controladores/AdminControllersTests.cs` | 7 | Aprobar/rechazar empresas con correo, motivo obligatorio, publicar vacantes solo de empresas aprobadas, categorías con vacantes no se borran, nombres repetidos |
+| | **Total** | | **71** (incluye casos de cada `[Theory]`) | |
+
+**Resultado de la última ejecución:** 71 de 71 correctas (0 fallidas).
+
+Además se comprobó que las pruebas **detectan errores**: al introducir a propósito dos fallos en el código (permitir postulaciones duplicadas y tratar como vencida una vacante que cierra hoy), fallaron exactamente las 2 pruebas correspondientes.
+
+## Pruebas manuales
+
+Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda la captura como evidencia.
+
+| ID | Caso de prueba | Pasos principales | Resultado esperado | Estado |
+|---|---|---|---|---|
+| PM-01 | Registro con correo y contraseña | Crear cuenta → *Busco empleo* → llenar datos | Entra a *Completa tu perfil* y llega correo de bienvenida | ⏳ Pendiente |
+| PM-02 | Inicio de sesión con **Google** (usuario nuevo) | *Continuar con Google* → elegir cuenta → *Un paso más* | Cuenta creada con el nombre de Google | ✅ Ejecutada |
+| PM-03 | Correo de bienvenida | Después de PM-02, revisar Mailtrap | Llega *Bienvenido a la Bolsa de Trabajo Polígono* | ✅ Ejecutada |
+| PM-04 | Solicitar recuperación de contraseña | *¿Olvidaste tu contraseña?* → correo | Llega *Restablece tu contraseña de BTP* a Mailtrap | ✅ Ejecutada |
+| PM-05 | Restablecer contraseña con el enlace | Abrir enlace del correo → nueva contraseña → iniciar sesión | Entra con la contraseña nueva; el enlace no se puede reutilizar | ⏳ Pendiente |
+| PM-06 | Completar perfil de candidato | Llenar teléfono, colonia, escolaridad | *Tu perfil se guardó correctamente* | ✅ Ejecutada |
+| PM-07 | Subir CV en PDF | Perfil → elegir PDF → guardar → *ver PDF* | Se abre el PDF; un archivo que no es PDF se rechaza | ⏳ Pendiente |
+| PM-08 | Consultar vacantes disponibles | Menú *Vacantes* | Se ven solo las vacantes publicadas de los talleres | ✅ Ejecutada |
+| PM-09 | Buscar y filtrar vacantes | Escribir *velas*, elegir categoría o modalidad | Solo aparecen las que coinciden | ⏳ Pendiente |
+| PM-10 | Postularse a una vacante | Detalle de *Barbero o barbera* → mensaje → *Postularme* | Aparece en *Mis postulaciones* como *Enviada* | ✅ Ejecutada |
+| PM-11 | Aviso a la empresa por correo | Después de PM-10, revisar Mailtrap | Llega *Nueva postulación: Barbero o barbera* | ✅ Ejecutada |
+| PM-12 | Empresa revisa y cambia estatus | `empresa@demo.mx` → Postulantes → Revisar → *Entrevista* | El estatus cambia a *Entrevista* | ✅ Ejecutada |
+| PM-13 | Aviso de cambio de estatus al candidato | Después de PM-12, revisar Mailtrap y *Mis postulaciones* | Llega el correo con el comentario de la empresa | ✅ Ejecutada |
+| PM-14 | Inicio de sesión del administrador | `admin@btp.mx` | Aparece el menú *Panel* | ✅ Ejecutada |
+| PM-15 | Aprobar empresa pendiente | Panel → *Velas Luz de Tulancingo* → Aprobar | Estatus *Aprobada* y correo a la empresa | ⏳ Pendiente |
+| PM-16 | Publicar vacante en revisión | Panel → *Elaboración de velas* → Publicar | Aparece en el listado público y llega correo | ⏳ Pendiente |
+| PM-17 | Bloquear y desbloquear usuario | Panel → Usuarios → Bloquear → intentar entrar | La cuenta bloqueada no puede iniciar sesión | ⏳ Pendiente |
+| PM-18 | Acceso denegado por rol | Como candidato abrir `/Admin/Panel` | Página *No tienes permiso* | ⏳ Pendiente |
+| PM-19 | Diseño responsivo | Abrir BTP en el celular o con F12 → vista móvil | El menú se vuelve botón y el contenido se acomoda | ⏳ Pendiente |
+
+**Resumen manual:** 10 ejecutadas · 9 pendientes · 19 en total.
+
+### Pendientes fuera del alcance de esta entrega
+
+- Desplegar BTP en un servidor con dominio público.
+- Publicar la app de Google en **producción** (hoy está en modo *prueba*, con usuarios de prueba registrados), lo cual requiere el dominio público y una página de política de privacidad.
+- Cambiar Mailtrap *Sandbox* por envío real de correos.
+
+## Resumen para la presentación
+
+| Tipo | Ejecutadas | Aprobadas | Pendientes |
+|---|---|---|---|
+| Pruebas unitarias automatizadas (xUnit) | 71 | 71 | 0 |
+| Pruebas manuales | 10 | 10 | 9 |

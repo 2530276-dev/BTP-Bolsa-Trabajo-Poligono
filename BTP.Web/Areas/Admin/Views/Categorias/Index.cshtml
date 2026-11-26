@@ -1,0 +1,47 @@
+@model List<Categoria>
+@{
+    ViewData["Title"] = "Categorías";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-7">
+    <div>
+        <h1 class="mb-1">Categorías</h1>
+        <p class="fg-2 mb-0">Áreas laborales para clasificar las vacantes.</p>
+    </div>
+    <a asp-action="Crear" class="btn-solid theme-primary"><i class="bi bi-plus-lg" aria-hidden="true"></i> Nueva categoría</a>
+</div>
+
+<partial name="_MenuAdmin" />
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 md:table-stacked">
+            <thead>
+                <tr>
+                    <th>Icono</th>
+                    <th>@Html.DisplayNameFor(m => m[0].Nombre)</th>
+                    <th>@Html.DisplayNameFor(m => m[0].Descripcion)</th>
+                    <th>Vacantes</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var categoria in Model)
+                {
+                    <tr>
+                        <td data-cell="Icono"><span class="icono-cuadro ambar" aria-hidden="true"><i class="bi @categoria.Icono"></i></span></td>
+                        <td data-cell="Nombre"><strong>@categoria.Nombre</strong></td>
+                        <td data-cell="Descripción" class="fg-2">@categoria.Descripcion</td>
+                        <td data-cell="Vacantes">@categoria.Vacantes.Count</td>
+                        <td data-cell="Acciones" class="text-end">
+                            <div class="d-inline-flex gap-2">
+                                <a asp-action="Editar" asp-route-id="@categoria.Id" class="btn-subtle theme-secondary btn-sm">Editar</a>
+                                <a asp-action="Eliminar" asp-route-id="@categoria.Id" class="btn-subtle theme-danger btn-sm">Eliminar</a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

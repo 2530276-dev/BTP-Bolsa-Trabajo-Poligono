@@ -1,0 +1,17 @@
+﻿@model ErrorViewModel
+@{
+    ViewData["Title"] = "Error";
+}
+
+<div class="text-center py-12">
+    <i class="bi bi-exclamation-octagon fs-5xl fg-danger" aria-hidden="true"></i>
+    <h1 class="mt-5">Ocurrió un error</h1>
+    <p class="fg-2">No pudimos completar tu solicitud. Intenta de nuevo en unos minutos.</p>
+
+    @if (Model.ShowRequestId)
+    {
+        <p class="fs-sm fg-3">Código de seguimiento: <code>@Model.RequestId</code></p>
+    }
+
+    <a asp-area="" asp-controller="Home" asp-action="Index" class="btn-solid theme-primary mt-5">Volver al inicio</a>
+</div>

@@ -1,0 +1,110 @@
+@model Empresa
+@{
+    ViewData["Title"] = Model.NombreComercial;
+    var rechazo = (RechazoViewModel)ViewBag.Rechazo;
+}
+
+<nav aria-label="Ruta de navegación" class="mb-6">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-controller="Panel" asp-action="Index">Panel</a></li>
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Index">Empresas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.NombreComercial</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-4 mb-7">
+    <div>
+        <h1 class="mb-1">@Model.NombreComercial</h1>
+        <span class="badge badge-subtle @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span>
+    </div>
+</div>
+
+<div class="row g-7">
+    <div class="lg:col-7">
+        <div class="card mb-7">
+            <div class="card-body">
+                <h2 class="h6 mb-5">Datos registrados</h2>
+                <dl class="row g-3 mb-0">
+                    <dt class="sm:col-4 fg-3 fw-normal">Razón social</dt>
+                    <dd class="sm:col-8 mb-0">@(Model.RazonSocial ?? "—")</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">RFC</dt>
+                    <dd class="sm:col-8 mb-0">@(Model.Rfc ?? "—")</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Giro</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Giro</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Teléfono</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Telefono</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Correo de contacto</dt>
+                    <dd class="sm:col-8 mb-0">@Model.CorreoContacto</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Dirección</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Direccion</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Sitio web</dt>
+                    <dd class="sm:col-8 mb-0">@(Model.SitioWeb ?? "—")</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Responsable</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Usuario?.NombreCompleto (@Model.Usuario?.Email)</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Registro</dt>
+                    <dd class="sm:col-8 mb-0">@Model.FechaRegistro.ToString("dd/MM/yyyy")</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Descripción</dt>
+                    <dd class="sm:col-8 mb-0 texto-con-saltos">@(Model.Descripcion ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header"><strong>Vacantes (@Model.Vacantes.Count)</strong></div>
+            <ul class="list-group list-group-flush">
+                @if (Model.Vacantes.Count == 0)
+                {
+                    <li class="list-group-item fg-2">Sin vacantes registradas.</li>
+                }
+                @foreach (var vacante in Model.Vacantes.OrderByDescending(v => v.FechaPublicacion))
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@vacante.Id">@vacante.Titulo</a>
+                        <span class="badge badge-subtle @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <aside class="lg:col-5">
+        <div class="card">
+            <div class="card-body d-grid gap-6">
+                <h2 class="h5 mb-0">Validación</h2>
+
+                @if (Model.Estatus != EstatusEmpresa.Aprobada)
+                {
+                    <form asp-action="Aprobar" asp-route-id="@Model.Id" method="post" class="d-grid">
+                        <button type="submit" class="btn-solid theme-success">
+                            <i class="bi bi-check-lg" aria-hidden="true"></i> Aprobar empresa
+                        </button>
+                    </form>
+                }
+                else
+                {
+                    <p class="fg-2 mb-0">Esta empresa ya está aprobada. Si detectas un problema puedes rechazarla; sus vacantes publicadas dejarán de mostrarse.</p>
+                }
+
+                @if (Model.Estatus != EstatusEmpresa.Rechazada)
+                {
+                    <form asp-action="Rechazar" method="post" class="d-grid gap-4">
+                        <input type="hidden" name="Id" value="@rechazo.Id" />
+                        <div>
+                            <label for="Motivo" class="form-label">Motivo del rechazo</label>
+                            <textarea id="Motivo" name="Motivo" class="form-control" rows="3" maxlength="300" required
+                                      placeholder="Ej. No pudimos verificar el domicilio.">@rechazo.Motivo</textarea>
+                        </div>
+                        <button type="submit" class="btn-outline theme-danger">Rechazar</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert theme-danger mb-0">
+                        <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                        <div><strong>Motivo:</strong> @Model.MotivoRechazo</div>
+                    </div>
+                }
+            </div>
+        </div>
+    </aside>
+</div>

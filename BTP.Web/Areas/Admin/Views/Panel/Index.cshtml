@@ -1,0 +1,144 @@
+@model PanelViewModel
+@{
+    ViewData["Title"] = "Panel de administración";
+    var maximoCategoria = Math.Max(1, Model.PostulacionesPorCategoria.Select(c => c.Total).DefaultIfEmpty(0).Max());
+    var totalPostulaciones = Math.Max(1, Model.Postulaciones);
+}
+
+<h1 class="mb-1">Panel de administración</h1>
+<p class="fg-2 mb-7">Centro de Desarrollo Comunitario Polígono Guadalupe</p>
+
+<partial name="_MenuAdmin" />
+
+<!-- Tarjetas de resumen -->
+<div class="row g-5 mb-9">
+    <div class="col-6 lg:col-3">
+        <a class="cifra d-block text-decoration-none" asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente">
+            <div class="cifra-numero">@Model.EmpresasPendientes</div>
+            <div class="fg-2">Empresas por validar</div>
+        </a>
+    </div>
+    <div class="col-6 lg:col-3">
+        <a class="cifra d-block text-decoration-none" asp-controller="Vacantes" asp-action="Index" asp-route-estatus="@EstatusVacante.EnRevision">
+            <div class="cifra-numero">@Model.VacantesEnRevision</div>
+            <div class="fg-2">Vacantes por revisar</div>
+        </a>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra">
+            <div class="cifra-numero">@Model.VacantesPublicadas</div>
+            <div class="fg-2">Vacantes publicadas</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra">
+            <div class="cifra-numero">@Model.Contrataciones</div>
+            <div class="fg-2">Contrataciones logradas</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-7">
+    <!-- Pendientes -->
+    <div class="lg:col-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong>Empresas pendientes</strong>
+                    <a asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente" class="fs-sm">Ver todas</a>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (Model.UltimasEmpresasPendientes.Count == 0)
+                {
+                    <li class="list-group-item fg-2">No hay empresas por validar. <i class="bi bi-emoji-smile" aria-hidden="true"></i></li>
+                }
+                @foreach (var empresa in Model.UltimasEmpresasPendientes)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span>
+                            <strong>@empresa.NombreComercial</strong>
+                            <span class="d-block fs-sm fg-3">Registrada el @empresa.FechaRegistro.ToString("dd/MM/yyyy")</span>
+                        </span>
+                        <a asp-controller="Empresas" asp-action="Detalles" asp-route-id="@empresa.Id" class="btn-outline theme-primary btn-sm">Revisar</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <div class="lg:col-6">
+        <div class="card h-100">
+            <div class="card-header">
+                <div class="d-flex justify-content-between align-items-center">
+                    <strong>Vacantes en revisión</strong>
+                    <a asp-controller="Vacantes" asp-action="Index" asp-route-estatus="@EstatusVacante.EnRevision" class="fs-sm">Ver todas</a>
+                </div>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (Model.UltimasVacantesEnRevision.Count == 0)
+                {
+                    <li class="list-group-item fg-2">No hay vacantes por revisar.</li>
+                }
+                @foreach (var vacante in Model.UltimasVacantesEnRevision)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span>
+                            <strong>@vacante.Titulo</strong>
+                            <span class="d-block fs-sm fg-3">@vacante.Empresa?.NombreComercial</span>
+                        </span>
+                        <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@vacante.Id" class="btn-outline theme-primary btn-sm">Revisar</a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+
+    <!-- Reportes -->
+    <div class="lg:col-7">
+        <div class="card h-100">
+            <div class="card-header"><strong>Postulaciones por categoría</strong></div>
+            <div class="card-body d-grid gap-4">
+                @foreach (var categoria in Model.PostulacionesPorCategoria)
+                {
+                    var porcentaje = categoria.Total * 100 / maximoCategoria;
+                    <div>
+                        <div class="d-flex justify-content-between fs-sm mb-1">
+                            <span><i class="bi @categoria.Icono fg-3" aria-hidden="true"></i> @categoria.Nombre</span>
+                            <strong>@categoria.Total</strong>
+                        </div>
+                        <div class="barra-grafica" role="img" aria-label="@categoria.Nombre: @categoria.Total postulaciones">
+                            <span style="width: @porcentaje%"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-5">
+        <div class="card h-100">
+            <div class="card-header"><strong>Estatus de las postulaciones</strong></div>
+            <ul class="list-group list-group-flush">
+                @foreach (var par in Model.PostulacionesPorEstatus)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center">
+                        <span class="badge badge-subtle @par.Key.Tema()">@par.Key.Nombre()</span>
+                        <span>
+                            <strong>@par.Value</strong>
+                            <span class="fs-sm fg-3">(@(par.Value * 100 / totalPostulaciones)%)</span>
+                        </span>
+                    </li>
+                }
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Candidatos registrados</span>
+                    <strong>@Model.Candidatos</strong>
+                </li>
+                <li class="list-group-item d-flex justify-content-between">
+                    <span>Empresas validadas</span>
+                    <strong>@Model.EmpresasAprobadas</strong>
+                </li>
+            </ul>
+        </div>
+    </div>
+</div>

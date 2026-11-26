@@ -1,0 +1,40 @@
+@* Botón "Continuar con Google". Solo aparece si Google está configurado en appsettings / user-secrets. *@
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IWebHostEnvironment Entorno
+@{
+    var proveedores = (await SignInManager.GetExternalAuthenticationSchemesAsync()).ToList();
+    var returnUrl = ViewData["ReturnUrl"] as string;
+    var tipo = ViewData["TipoCuenta"] as string;
+}
+
+@if (proveedores.Count > 0)
+{
+    @foreach (var proveedor in proveedores)
+    {
+        <form asp-controller="Cuenta" asp-action="LoginExterno" method="post" class="d-grid">
+            <input type="hidden" name="proveedor" value="@proveedor.Name" />
+            <input type="hidden" name="returnUrl" value="@returnUrl" />
+            <input type="hidden" name="tipo" value="@tipo" id="tipoCuentaExterna" />
+            <button type="submit" class="btn-outline theme-secondary btn-lg">
+                <i class="bi bi-google" aria-hidden="true"></i> Continuar con @proveedor.DisplayName
+            </button>
+        </form>
+    }
+
+    <div class="d-flex align-items-center gap-4 my-6 fg-3 fs-sm">
+        <hr class="flex-grow-1 m-0" />
+        <span>o con tu correo</span>
+        <hr class="flex-grow-1 m-0" />
+    </div>
+}
+else if (Entorno.IsDevelopment())
+{
+    <div class="alert theme-warning mb-6 fs-sm">
+        <i class="bi bi-google" aria-hidden="true"></i>
+        <div>
+            El inicio con Google aún no está configurado. Agrega el <code>ClientId</code> y el <code>ClientSecret</code>
+            (ver README). Este aviso solo se ve en modo desarrollo.
+        </div>
+    </div>
+}

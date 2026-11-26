@@ -1,0 +1,74 @@
+@model Empresa
+@{
+    ViewData["Title"] = Model.NombreComercial;
+    var vigentes = Model.Vacantes
+        .Where(v => v.EstaVigente)
+        .OrderByDescending(v => v.FechaPublicacion)
+        .ToList();
+
+    // La tarjeta de vacante muestra el nombre de la empresa
+    foreach (var vacante in vigentes)
+    {
+        vacante.Empresa = Model;
+    }
+}
+
+<nav aria-label="Ruta de navegación" class="mb-6">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Index">Empresas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.NombreComercial</li>
+    </ol>
+</nav>
+
+<div class="row g-9">
+    <aside class="lg:col-4">
+        <div class="card">
+            <div class="card-body d-grid gap-4">
+                <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi bi-building"></i></span>
+                <div>
+                    <h1 class="h3 mb-1">@Model.NombreComercial</h1>
+                    <p class="fg-2 mb-0">@Model.Giro</p>
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(Model.Descripcion))
+                {
+                    <p class="texto-con-saltos mb-0">@Model.Descripcion</p>
+                }
+
+                <ul class="list-unstyled d-grid gap-2 mb-0 fs-sm">
+                    <li><i class="bi bi-geo-alt fg-3" aria-hidden="true"></i> @Model.Direccion</li>
+                    <li><i class="bi bi-telephone fg-3" aria-hidden="true"></i> <a href="tel:@Model.Telefono">@Model.Telefono</a></li>
+                    <li><i class="bi bi-envelope fg-3" aria-hidden="true"></i> <a href="mailto:@Model.CorreoContacto">@Model.CorreoContacto</a></li>
+                    @if (!string.IsNullOrWhiteSpace(Model.SitioWeb))
+                    {
+                        <li><i class="bi bi-globe fg-3" aria-hidden="true"></i> <a href="@Model.SitioWeb" target="_blank" rel="noopener">@Model.SitioWeb</a></li>
+                    }
+                </ul>
+
+                <span class="badge badge-subtle theme-success justify-self-start">
+                    <i class="bi bi-patch-check" aria-hidden="true"></i> Validada por el Centro
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <section class="lg:col-8">
+        <h2 class="h4 mb-5">Vacantes activas (@vigentes.Count)</h2>
+
+        @if (vigentes.Count == 0)
+        {
+            <p class="fg-2">Esta empresa no tiene vacantes activas por ahora.</p>
+        }
+        else
+        {
+            <div class="row g-5">
+                @foreach (var vacante in vigentes)
+                {
+                    <div class="md:col-6">
+                        <partial name="_TarjetaVacante" model="vacante" />
+                    </div>
+                }
+            </div>
+        }
+    </section>
+</div>

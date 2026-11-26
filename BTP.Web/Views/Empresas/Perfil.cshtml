@@ -1,0 +1,101 @@
+@model Empresa
+@{
+    var esNueva = Model.Id == 0;
+    ViewData["Title"] = esNueva ? "Registrar empresa" : "Datos de la empresa";
+}
+
+<div class="formulario mx-auto">
+    <h1 class="mb-2">@ViewData["Title"]</h1>
+    <p class="fg-2 mb-8">
+        @if (esNueva)
+        {
+            <span>Estos datos los revisa el Centro antes de que puedas publicar vacantes.</span>
+        }
+        else
+        {
+            <span>Estatus: <span class="badge badge-subtle @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></span>
+        }
+    </p>
+
+    @if (Model.Estatus == EstatusEmpresa.Rechazada && !string.IsNullOrEmpty(Model.MotivoRechazo))
+    {
+        <div class="alert theme-danger mb-7">
+            <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+            <div><strong>Motivo del rechazo:</strong> @Model.MotivoRechazo<br />Corrige los datos y guarda para enviarlos de nuevo.</div>
+        </div>
+    }
+
+    <form asp-action="Perfil" method="post" class="card">
+        <div class="card-body d-grid gap-7">
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+            <div class="row g-5">
+                <div class="md:col-6">
+                    <label asp-for="NombreComercial" class="form-label requerido"></label>
+                    <input asp-for="NombreComercial" class="form-control" />
+                    <span asp-validation-for="NombreComercial" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-6">
+                    <label asp-for="Giro" class="form-label requerido"></label>
+                    <input asp-for="Giro" class="form-control" placeholder="Ej. Comercio, Alimentos, Manufactura" />
+                    <span asp-validation-for="Giro" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-8">
+                    <label asp-for="RazonSocial" class="form-label"></label>
+                    <input asp-for="RazonSocial" class="form-control" />
+                    <span asp-validation-for="RazonSocial" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="Rfc" class="form-label"></label>
+                    <input asp-for="Rfc" class="form-control text-uppercase" maxlength="13" />
+                    <span asp-validation-for="Rfc" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-6">
+                    <label asp-for="Telefono" class="form-label requerido"></label>
+                    <input asp-for="Telefono" class="form-control" type="tel" placeholder="10 dígitos" />
+                    <span asp-validation-for="Telefono" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-6">
+                    <label asp-for="CorreoContacto" class="form-label requerido"></label>
+                    <input asp-for="CorreoContacto" class="form-control" />
+                    <span asp-validation-for="CorreoContacto" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Direccion" class="form-label requerido"></label>
+                    <input asp-for="Direccion" class="form-control" placeholder="Calle, número, colonia" />
+                    <span asp-validation-for="Direccion" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="SitioWeb" class="form-label"></label>
+                    <input asp-for="SitioWeb" class="form-control" placeholder="https://" />
+                    <span asp-validation-for="SitioWeb" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Descripcion" class="form-label"></label>
+                    <textarea asp-for="Descripcion" class="form-control" rows="4" placeholder="¿A qué se dedica tu empresa?"></textarea>
+                    <span asp-validation-for="Descripcion" class="field-validation-error"></span>
+                </div>
+            </div>
+
+            <div class="d-flex flex-wrap gap-3">
+                <button type="submit" class="btn-solid theme-primary">@(esNueva ? "Enviar a validación" : "Guardar cambios")</button>
+                @if (!esNueva)
+                {
+                    <a asp-controller="Vacantes" asp-action="MisVacantes" class="btn-outline theme-secondary">Cancelar</a>
+                }
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

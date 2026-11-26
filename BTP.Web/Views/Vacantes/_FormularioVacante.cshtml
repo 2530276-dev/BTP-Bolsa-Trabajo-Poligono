@@ -1,0 +1,85 @@
+@model Vacante
+
+@* Campos compartidos por Crear y Editar *@
+
+<div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+<div class="row g-5">
+    <div class="md:col-8">
+        <label asp-for="Titulo" class="form-label requerido"></label>
+        <input asp-for="Titulo" class="form-control" placeholder="Ej. Ayudante de cocina" />
+        <span asp-validation-for="Titulo" class="field-validation-error"></span>
+    </div>
+
+    <div class="md:col-4">
+        <label asp-for="CategoriaId" class="form-label requerido"></label>
+        <select asp-for="CategoriaId" asp-items="ViewBag.CategoriaId" class="form-control">
+            <option value="">Selecciona...</option>
+        </select>
+        <span asp-validation-for="CategoriaId" class="field-validation-error"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Descripcion" class="form-label requerido"></label>
+        <textarea asp-for="Descripcion" class="form-control" rows="5" placeholder="¿Qué actividades hará la persona?"></textarea>
+        <span asp-validation-for="Descripcion" class="field-validation-error"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Requisitos" class="form-label requerido"></label>
+        <textarea asp-for="Requisitos" class="form-control" rows="4" placeholder="Escolaridad, experiencia, documentos..."></textarea>
+        <span asp-validation-for="Requisitos" class="field-validation-error"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Prestaciones" class="form-label"></label>
+        <textarea asp-for="Prestaciones" class="form-control" rows="3" placeholder="IMSS, aguinaldo, vales, capacitación..."></textarea>
+        <span asp-validation-for="Prestaciones" class="field-validation-error"></span>
+    </div>
+
+    <div class="md:col-6">
+        <label asp-for="SalarioMinimo" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="SalarioMinimo" class="form-control" type="number" min="0" step="100" />
+        </div>
+        <span asp-validation-for="SalarioMinimo" class="field-validation-error"></span>
+    </div>
+
+    <div class="md:col-6">
+        <label asp-for="SalarioMaximo" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="SalarioMaximo" class="form-control" type="number" min="0" step="100" />
+        </div>
+        <span asp-validation-for="SalarioMaximo" class="field-validation-error"></span>
+    </div>
+
+    <div class="md:col-6">
+        <label asp-for="Jornada" class="form-label requerido"></label>
+        <select asp-for="Jornada" asp-items="Html.GetEnumSelectList<TipoJornada>()" class="form-control"></select>
+    </div>
+
+    <div class="md:col-6">
+        <label asp-for="Modalidad" class="form-label requerido"></label>
+        <select asp-for="Modalidad" asp-items="Html.GetEnumSelectList<Modalidad>()" class="form-control"></select>
+    </div>
+
+    <div class="md:col-6">
+        <label asp-for="Ubicacion" class="form-label requerido"></label>
+        <input asp-for="Ubicacion" class="form-control" />
+        <span asp-validation-for="Ubicacion" class="field-validation-error"></span>
+    </div>
+
+    <div class="sm:col-6 md:col-3">
+        <label asp-for="Plazas" class="form-label requerido"></label>
+        <input asp-for="Plazas" class="form-control" type="number" min="1" max="100" />
+        <span asp-validation-for="Plazas" class="field-validation-error"></span>
+    </div>
+
+    <div class="sm:col-6 md:col-3">
+        <label asp-for="FechaCierre" class="form-label"></label>
+        <input asp-for="FechaCierre" class="form-control" type="date" />
+        <span asp-validation-for="FechaCierre" class="field-validation-error"></span>
+    </div>
+</div>

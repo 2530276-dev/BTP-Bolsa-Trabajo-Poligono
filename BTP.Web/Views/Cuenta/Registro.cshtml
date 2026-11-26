@@ -1,0 +1,93 @@
+@model RegistroViewModel
+@{
+    ViewData["Title"] = "Crear cuenta";
+    ViewData["TipoCuenta"] = Model.TipoCuenta.ToString();
+}
+
+<div class="formulario mx-auto">
+    <h1 class="mb-2">Crear cuenta</h1>
+    <p class="fg-2 mb-8">Regístrate gratis para postularte o para publicar vacantes.</p>
+
+    <div class="card">
+        <div class="card-body">
+            <partial name="_BotonGoogle" />
+
+            <form asp-action="Registro" method="post" class="d-grid gap-6">
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                <fieldset>
+                    <legend class="form-label fw-semibold fs-md">¿Para qué usarás BTP?</legend>
+                    <div class="row g-4">
+                        <div class="md:col-6">
+                            <label class="opcion-cuenta">
+                                <input type="radio" class="radio" asp-for="TipoCuenta" value="@TipoCuenta.Candidato" />
+                                <span>
+                                    <strong class="d-block"><i class="bi bi-person-badge" aria-hidden="true"></i> Busco empleo</strong>
+                                    <span class="fs-sm fg-2">Postúlate a vacantes y sigue tu proceso.</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="md:col-6">
+                            <label class="opcion-cuenta">
+                                <input type="radio" class="radio" asp-for="TipoCuenta" value="@TipoCuenta.Empresa" />
+                                <span>
+                                    <strong class="d-block"><i class="bi bi-building" aria-hidden="true"></i> Soy empresa</strong>
+                                    <span class="fs-sm fg-2">Publica vacantes y recibe candidatos.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label asp-for="NombreCompleto" class="form-label requerido"></label>
+                    <input asp-for="NombreCompleto" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Email" class="form-label requerido"></label>
+                    <input asp-for="Email" class="form-control" autocomplete="email" />
+                    <span asp-validation-for="Email" class="field-validation-error"></span>
+                </div>
+
+                <div class="row g-5">
+                    <div class="md:col-6">
+                        <label asp-for="Password" class="form-label requerido"></label>
+                        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="Password" class="field-validation-error"></span>
+                    </div>
+                    <div class="md:col-6">
+                        <label asp-for="ConfirmarPassword" class="form-label requerido"></label>
+                        <input asp-for="ConfirmarPassword" class="form-control" autocomplete="new-password" />
+                        <span asp-validation-for="ConfirmarPassword" class="field-validation-error"></span>
+                    </div>
+                    <div class="col-12">
+                        <p class="form-text mb-0">Mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un número.</p>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-solid theme-primary btn-lg">Crear mi cuenta</button>
+            </form>
+        </div>
+    </div>
+
+    <p class="text-center mt-7">
+        ¿Ya tienes cuenta? <a asp-action="IniciarSesion">Inicia sesión</a>
+    </p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // El botón de Google usa el tipo de cuenta que está marcado en el formulario
+        document.querySelectorAll("input[name=TipoCuenta]").forEach(function (opcion) {
+            opcion.addEventListener("change", function () {
+                const campo = document.getElementById("tipoCuentaExterna");
+                if (campo) {
+                    campo.value = this.value;
+                }
+            });
+        });
+    </script>
+}

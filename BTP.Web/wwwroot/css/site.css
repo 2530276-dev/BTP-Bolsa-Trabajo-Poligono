@@ -1,0 +1,320 @@
+/* =========================================================
+   BTP · Bolsa de Trabajo Polígono
+   Personalización de Bootstrap 6 (alfa)
+   ========================================================= */
+
+/* ---------- Colores de la marca ----------
+   Bootstrap 6 toma los colores de estas variables.
+   Primario: verde azulado (confianza / comunidad)
+   Acento: ámbar (oportunidad / energía) */
+:root {
+    color-scheme: light;
+
+    --btp-verde-50: #effaf8;
+    --btp-verde-100: #d2f1eb;
+    --btp-verde-200: #a6e2d7;
+    --btp-verde-300: #6fcabb;
+    --btp-verde-500: #0f8a7c;
+    --btp-verde-600: #0b7368;
+    --btp-verde-700: #0a5c54;
+    --btp-verde-900: #073b36;
+
+    --btp-ambar-100: #fdf0d5;
+    --btp-ambar-300: #f6c66a;
+    --btp-ambar-500: #e0981b;
+    --btp-ambar-700: #9a5e05;
+
+    --bs-primary-base: var(--btp-verde-500);
+    --bs-primary-fg: var(--btp-verde-600);
+    --bs-primary-fg-emphasis: var(--btp-verde-900);
+    --bs-primary-bg: var(--btp-verde-600);
+    --bs-primary-bg-subtle: var(--btp-verde-50);
+    --bs-primary-bg-muted: var(--btp-verde-100);
+    --bs-primary-border: var(--btp-verde-300);
+    --bs-primary-focus-ring: color-mix(in oklch, var(--btp-verde-500) 45%, white);
+    --bs-primary-contrast: #ffffff;
+
+    --bs-accent-base: var(--btp-ambar-500);
+    --bs-accent-fg: var(--btp-ambar-700);
+    --bs-accent-fg-emphasis: #6b4103;
+    --bs-accent-bg: var(--btp-ambar-500);
+    --bs-accent-bg-subtle: var(--btp-ambar-100);
+    --bs-accent-bg-muted: #fbe1aa;
+    --bs-accent-border: var(--btp-ambar-300);
+    --bs-accent-contrast: #2b1a00;
+
+    --bs-link-color: var(--btp-verde-600);
+    --bs-link-hover-color: var(--btp-verde-900);
+
+    --btp-fondo-suave: #f6f8f7;
+    --btp-sombra: 0 1px 2px rgb(7 59 54 / 6%), 0 8px 24px rgb(7 59 54 / 8%);
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    background-color: #ffffff;
+}
+
+main {
+    flex: 1 0 auto;
+}
+
+h1,
+h2,
+h3 {
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+}
+
+/* ---------- Barra de navegación ---------- */
+.barra-principal {
+    --bs-navbar-bg: rgb(255 255 255 / 92%);
+    backdrop-filter: saturate(160%) blur(10px);
+}
+
+.barra-principal .nav-link.active {
+    color: var(--btp-verde-600);
+    font-weight: 600;
+}
+
+/* ---------- Portada (hero) ---------- */
+.portada {
+    position: relative;
+    overflow: hidden;
+    background:
+        radial-gradient(1200px 420px at 85% -10%, var(--btp-ambar-100), transparent 60%),
+        linear-gradient(180deg, var(--btp-verde-50), #ffffff 85%);
+}
+
+.portada-titulo {
+    font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--btp-verde-900);
+}
+
+.portada-titulo .resaltado {
+    color: var(--btp-verde-600);
+    background: linear-gradient(transparent 62%, var(--btp-ambar-300) 62%);
+}
+
+.portada-imagen {
+    width: 100%;
+    max-width: 520px;
+    height: auto;
+}
+
+.buscador {
+    background: #ffffff;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    box-shadow: var(--btp-sombra);
+    padding: 0.75rem;
+}
+
+/* ---------- Cifras ---------- */
+.cifra {
+    border-radius: 1rem;
+    background: var(--btp-fondo-suave);
+    padding: 1.25rem 1.5rem;
+    height: 100%;
+}
+
+.cifra-numero {
+    font-size: 2rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--btp-verde-700);
+}
+
+/* ---------- Tarjetas de vacante ---------- */
+.tarjeta-vacante {
+    height: 100%;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+
+.tarjeta-vacante:hover,
+.tarjeta-vacante:focus-within {
+    transform: translateY(-3px);
+    border-color: var(--btp-verde-300);
+    box-shadow: var(--btp-sombra);
+}
+
+.tarjeta-vacante .titulo-vacante {
+    font-size: 1.125rem;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+.tarjeta-vacante .titulo-vacante a {
+    color: inherit;
+    text-decoration: none;
+}
+
+.icono-cuadro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+    background: var(--btp-verde-50);
+    color: var(--btp-verde-600);
+    font-size: 1.25rem;
+}
+
+.icono-cuadro.ambar {
+    background: var(--btp-ambar-100);
+    color: var(--btp-ambar-700);
+}
+
+.salario {
+    font-weight: 700;
+    color: var(--btp-verde-700);
+}
+
+/* ---------- Categorías ---------- */
+.tarjeta-categoria {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    height: 100%;
+    padding: 1rem 1.125rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 1rem;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 0.18s ease, border-color 0.18s ease;
+}
+
+.tarjeta-categoria:hover {
+    background: var(--btp-verde-50);
+    border-color: var(--btp-verde-300);
+}
+
+/* ---------- Pasos "¿Cómo funciona?" ---------- */
+.paso-numero {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 50%;
+    background: var(--btp-ambar-500);
+    color: #2b1a00;
+    font-weight: 800;
+}
+
+.franja-suave {
+    background: var(--btp-fondo-suave);
+}
+
+/* ---------- Formularios ---------- */
+.formulario {
+    max-width: 760px;
+}
+
+.formulario-angosto {
+    max-width: 460px;
+}
+
+.requerido::after {
+    content: " *";
+    color: var(--bs-danger-fg, #c0392b);
+}
+
+.field-validation-error,
+.validation-summary-errors {
+    color: var(--bs-danger-fg, #c0392b);
+    font-size: 0.875rem;
+}
+
+.validation-summary-errors ul {
+    margin-bottom: 0;
+    padding-left: 1.25rem;
+}
+
+.input-validation-error {
+    border-color: var(--bs-danger-border, #e4a0a0) !important;
+}
+
+.opcion-cuenta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    padding: 1rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.875rem;
+    cursor: pointer;
+    height: 100%;
+}
+
+.opcion-cuenta:has(input:checked) {
+    border-color: var(--btp-verde-500);
+    background: var(--btp-verde-50);
+}
+
+/* ---------- Panel de administración ---------- */
+.barra-grafica {
+    height: 0.625rem;
+    border-radius: 999px;
+    background: var(--btp-verde-100);
+    overflow: hidden;
+}
+
+.barra-grafica > span {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--btp-verde-500);
+}
+
+.menu-admin .nav-link {
+    border-radius: 0.625rem;
+}
+
+.menu-admin .nav-link.active {
+    background: var(--btp-verde-600);
+    color: #ffffff;
+}
+
+/* ---------- Pie de página ---------- */
+.pie {
+    background: var(--btp-fondo-suave);
+}
+
+.pie a {
+    color: var(--bs-fg-2);
+    text-decoration: none;
+}
+
+.pie a:hover {
+    color: var(--btp-verde-600);
+}
+
+/* ---------- Texto largo con saltos de línea ---------- */
+.texto-con-saltos {
+    white-space: pre-line;
+}
+
+/* ---------- Animación de entrada ---------- */
+@media (prefers-reduced-motion: no-preference) {
+    .aparecer {
+        animation: aparecer 0.5s ease both;
+    }
+
+    @keyframes aparecer {
+        from {
+            opacity: 0;
+            transform: translateY(8px);
+        }
+
+        to {
+            opacity: 1;
+            transform: none;
+        }
+    }
+}

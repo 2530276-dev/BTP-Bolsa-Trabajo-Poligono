@@ -1,0 +1,17 @@
+# Compilación
+bin/
+obj/
+
+# Visual Studio / VS Code
+.vs/
+*.user
+.vscode/
+
+# Archivos privados de usuarios (CVs y copias de correos en modo prueba)
+BTP.Web/ArchivosPrivados/cv/*
+!BTP.Web/ArchivosPrivados/cv/.gitkeep
+BTP.Web/ArchivosPrivados/correos/
+
+# Nunca subir secretos
+appsettings.*.local.json
+*.env

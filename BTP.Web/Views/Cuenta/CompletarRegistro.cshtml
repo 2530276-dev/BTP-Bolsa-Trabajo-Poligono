@@ -1,0 +1,57 @@
+@model CompletarRegistroViewModel
+@{
+    ViewData["Title"] = "Completa tu registro";
+}
+
+<div class="formulario mx-auto">
+    <h1 class="mb-2">Un paso más</h1>
+    <p class="fg-2 mb-8">
+        <i class="bi bi-google" aria-hidden="true"></i>
+        Entraste con @Model.Proveedor como <strong>@Model.Email</strong>. Dinos cómo usarás BTP.
+    </p>
+
+    <div class="card">
+        <div class="card-body">
+            <form asp-action="CompletarRegistro" method="post" class="d-grid gap-6">
+                <input type="hidden" asp-for="ReturnUrl" />
+                <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+                <fieldset>
+                    <legend class="form-label fw-semibold fs-md">¿Para qué usarás BTP?</legend>
+                    <div class="row g-4">
+                        <div class="md:col-6">
+                            <label class="opcion-cuenta">
+                                <input type="radio" class="radio" asp-for="TipoCuenta" value="@TipoCuenta.Candidato" />
+                                <span>
+                                    <strong class="d-block"><i class="bi bi-person-badge" aria-hidden="true"></i> Busco empleo</strong>
+                                    <span class="fs-sm fg-2">Postúlate a vacantes y sigue tu proceso.</span>
+                                </span>
+                            </label>
+                        </div>
+                        <div class="md:col-6">
+                            <label class="opcion-cuenta">
+                                <input type="radio" class="radio" asp-for="TipoCuenta" value="@TipoCuenta.Empresa" />
+                                <span>
+                                    <strong class="d-block"><i class="bi bi-building" aria-hidden="true"></i> Soy empresa</strong>
+                                    <span class="fs-sm fg-2">Publica vacantes y recibe candidatos.</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <div>
+                    <label asp-for="NombreCompleto" class="form-label requerido"></label>
+                    <input asp-for="NombreCompleto" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="NombreCompleto" class="field-validation-error"></span>
+                </div>
+
+                <button type="submit" class="btn-solid theme-primary btn-lg">Crear mi cuenta</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,68 @@
+@model List<Postulacion>
+@{
+    var vacante = (Vacante)ViewBag.Vacante;
+    ViewData["Title"] = $"Postulantes · {vacante.Titulo}";
+}
+
+<nav aria-label="Ruta de navegación" class="mb-6">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Postulantes</li>
+    </ol>
+</nav>
+
+<div class="mb-7">
+    <h1 class="mb-1">Postulantes</h1>
+    <p class="fg-2 mb-0">
+        <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@vacante.Id">@vacante.Titulo</a>
+        · @Model.Count @(Model.Count == 1 ? "postulación" : "postulaciones")
+    </p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card">
+        <div class="card-body text-center py-11">
+            <i class="bi bi-people fs-4xl fg-3" aria-hidden="true"></i>
+            <h2 class="h5 mt-4">Aún no hay postulantes</h2>
+            <p class="fg-2 mb-0">Cuando alguien se postule aparecerá aquí.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 md:table-stacked">
+                <thead>
+                    <tr>
+                        <th>Candidato</th>
+                        <th>Escolaridad</th>
+                        <th>Fecha</th>
+                        <th>Estatus</th>
+                        <th class="text-end">Acción</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var postulacion in Model)
+                    {
+                        <tr>
+                            <td data-cell="Candidato">
+                                <strong>@postulacion.Candidato?.NombreCompleto</strong>
+                                <div class="fs-sm fg-3">@postulacion.Candidato?.Colonia</div>
+                            </td>
+                            <td data-cell="Escolaridad">@postulacion.Candidato?.Escolaridad.Nombre()</td>
+                            <td data-cell="Fecha">@postulacion.FechaPostulacion.ToString("dd/MM/yyyy")</td>
+                            <td data-cell="Estatus">
+                                <span class="badge badge-subtle @postulacion.Estatus.Tema()">@postulacion.Estatus.Nombre()</span>
+                            </td>
+                            <td data-cell="Acción" class="text-end">
+                                <a asp-action="Revisar" asp-route-id="@postulacion.Id" class="btn-outline theme-primary btn-sm">Revisar</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

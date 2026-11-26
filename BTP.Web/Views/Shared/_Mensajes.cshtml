@@ -1,0 +1,23 @@
+@* Mensajes de TempData después de guardar, aprobar, etc. *@
+@{
+    var mensajes = new List<(string Clave, string Tema, string Icono)>
+    {
+        ("Exito", "theme-success", "bi-check-circle"),
+        ("Aviso", "theme-warning", "bi-exclamation-triangle"),
+        ("Error", "theme-danger", "bi-x-octagon")
+    };
+}
+
+@foreach (var mensaje in mensajes)
+{
+    if (TempData[mensaje.Clave] is string texto && !string.IsNullOrWhiteSpace(texto))
+    {
+        <div class="@(ViewData["SinContenedor"] is true ? "container pt-7" : "")">
+            <div class="alert @mensaje.Tema mb-7" role="alert">
+                <i class="bi @mensaje.Icono" aria-hidden="true"></i>
+                <div class="flex-grow-1">@texto</div>
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+            </div>
+        </div>
+    }
+}

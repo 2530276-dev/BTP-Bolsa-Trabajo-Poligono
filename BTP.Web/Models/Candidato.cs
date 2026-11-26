@@ -1,0 +1,57 @@
+using System.ComponentModel.DataAnnotations;
+using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+
+namespace BTP.Web.Models
+{
+    // Persona que busca empleo (perfil del buscador)
+    public class Candidato
+    {
+        public int Id { get; set; }
+
+        [ValidateNever]
+        public string UsuarioId { get; set; } = string.Empty;
+
+        [ValidateNever]
+        public ApplicationUser? Usuario { get; set; }
+
+        [Required(ErrorMessage = "El nombre es obligatorio.")]
+        [StringLength(120)]
+        [Display(Name = "Nombre completo")]
+        public string NombreCompleto { get; set; } = string.Empty;
+
+        [Required(ErrorMessage = "El teléfono es obligatorio.")]
+        [Phone(ErrorMessage = "Teléfono no válido.")]
+        [StringLength(15)]
+        [Display(Name = "Teléfono")]
+        public string Telefono { get; set; } = string.Empty;
+
+        [DataType(DataType.Date)]
+        [Display(Name = "Fecha de nacimiento")]
+        public DateTime? FechaNacimiento { get; set; }
+
+        [Required(ErrorMessage = "Indica tu colonia.")]
+        [StringLength(100)]
+        [Display(Name = "Colonia")]
+        public string Colonia { get; set; } = string.Empty;
+
+        [Display(Name = "Último grado de estudios")]
+        public Escolaridad Escolaridad { get; set; } = Escolaridad.Secundaria;
+
+        [StringLength(2000)]
+        [DataType(DataType.MultilineText)]
+        [Display(Name = "Experiencia laboral")]
+        public string? ExperienciaLaboral { get; set; }
+
+        [StringLength(500)]
+        [Display(Name = "Habilidades (separadas por coma)")]
+        public string? Habilidades { get; set; }
+
+        // Ruta relativa del CV en PDF dentro de wwwroot/uploads/cv
+        [ValidateNever]
+        [StringLength(260)]
+        [Display(Name = "Currículum (PDF)")]
+        public string? CvRuta { get; set; }
+
+        public ICollection<Postulacion> Postulaciones { get; set; } = new List<Postulacion>();
+    }
+}

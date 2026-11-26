@@ -1,0 +1,68 @@
+@model List<UsuarioListadoViewModel>
+@{
+    ViewData["Title"] = "Usuarios";
+    var filtro = ViewBag.Rol as string;
+}
+
+<h1 class="mb-1">Usuarios</h1>
+<p class="fg-2 mb-7">Cuentas registradas en la bolsa de trabajo.</p>
+
+<partial name="_MenuAdmin" />
+
+<div class="d-flex flex-wrap gap-2 mb-6">
+    <a asp-action="Index" class="btn-sm @(string.IsNullOrEmpty(filtro) ? "btn-solid theme-primary" : "btn-outline theme-secondary")">Todos</a>
+    @foreach (var rol in Roles.Todos)
+    {
+        <a asp-action="Index" asp-route-rol="@rol"
+           class="btn-sm @(filtro == rol ? "btn-solid theme-primary" : "btn-outline theme-secondary")">@rol</a>
+    }
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 md:table-stacked">
+            <thead>
+                <tr>
+                    <th>Nombre</th>
+                    <th>Correo</th>
+                    <th>Rol</th>
+                    <th>Registro</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acción</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var usuario in Model)
+                {
+                    <tr>
+                        <td data-cell="Nombre"><strong>@usuario.NombreCompleto</strong></td>
+                        <td data-cell="Correo">@usuario.Email</td>
+                        <td data-cell="Rol"><span class="badge badge-subtle theme-primary">@usuario.Rol</span></td>
+                        <td data-cell="Registro">@usuario.FechaRegistro.ToString("dd/MM/yyyy")</td>
+                        <td data-cell="Estado">
+                            @if (usuario.Bloqueado)
+                            {
+                                <span class="badge badge-subtle theme-danger">Bloqueado</span>
+                            }
+                            else
+                            {
+                                <span class="badge badge-subtle theme-success">Activo</span>
+                            }
+                        </td>
+                        <td data-cell="Acción" class="text-end">
+                            @if (usuario.Rol != Roles.Administrador)
+                            {
+                                <form asp-action="CambiarBloqueo" asp-route-id="@usuario.Id" method="post"
+                                      data-confirmar="@(usuario.Bloqueado ? "¿Desbloquear esta cuenta?" : "¿Bloquear esta cuenta? La persona no podrá iniciar sesión.")">
+                                    <button type="submit" class="btn-sm @(usuario.Bloqueado ? "btn-subtle theme-success" : "btn-subtle theme-danger")">
+                                        @(usuario.Bloqueado ? "Desbloquear" : "Bloquear")
+                                    </button>
+                                </form>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

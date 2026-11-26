@@ -1,0 +1,92 @@
+@model Vacante
+@{
+    ViewData["Title"] = $"Revisar · {Model.Titulo}";
+    var rechazo = (RechazoViewModel)ViewBag.Rechazo;
+}
+
+<nav aria-label="Ruta de navegación" class="mb-6">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-controller="Panel" asp-action="Index">Panel</a></li>
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Index">Vacantes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Titulo</li>
+    </ol>
+</nav>
+
+<div class="row g-7">
+    <article class="lg:col-7">
+        <h1 class="mb-1">@Model.Titulo</h1>
+        <p class="fg-2 mb-5">
+            <a asp-controller="Empresas" asp-action="Detalles" asp-route-id="@Model.EmpresaId">@Model.Empresa?.NombreComercial</a>
+            (<span class="badge badge-subtle @(Model.Empresa?.Estatus.Tema() ?? "")">@Model.Empresa?.Estatus.Nombre()</span>)
+            · @Model.Categoria?.Nombre
+        </p>
+
+        <div class="card">
+            <div class="card-body">
+                <dl class="row g-3 mb-0">
+                    <dt class="sm:col-4 fg-3 fw-normal">Estatus</dt>
+                    <dd class="sm:col-8 mb-0"><span class="badge badge-subtle @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Sueldo</dt>
+                    <dd class="sm:col-8 mb-0">@EnumHelper.Salario(Model.SalarioMinimo, Model.SalarioMaximo)</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Jornada / modalidad</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Jornada.Nombre() · @Model.Modalidad.Nombre()</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Ubicación</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Ubicacion</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Plazas</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Plazas</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Cierre</dt>
+                    <dd class="sm:col-8 mb-0">@(Model.FechaCierre?.ToString("dd/MM/yyyy") ?? "Sin fecha límite")</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Postulaciones</dt>
+                    <dd class="sm:col-8 mb-0">@Model.Postulaciones.Count</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Descripción</dt>
+                    <dd class="sm:col-8 mb-0 texto-con-saltos">@Model.Descripcion</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Requisitos</dt>
+                    <dd class="sm:col-8 mb-0 texto-con-saltos">@Model.Requisitos</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Prestaciones</dt>
+                    <dd class="sm:col-8 mb-0 texto-con-saltos">@(Model.Prestaciones ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </article>
+
+    <aside class="lg:col-5">
+        <div class="card">
+            <div class="card-body d-grid gap-6">
+                <h2 class="h5 mb-0">Moderación</h2>
+
+                @if (Model.Estatus != EstatusVacante.Publicada && Model.Estatus != EstatusVacante.Cerrada)
+                {
+                    <form asp-action="Publicar" asp-route-id="@Model.Id" method="post" class="d-grid">
+                        <button type="submit" class="btn-solid theme-success">
+                            <i class="bi bi-megaphone" aria-hidden="true"></i> Publicar vacante
+                        </button>
+                    </form>
+                }
+
+                @if (Model.Estatus != EstatusVacante.Rechazada)
+                {
+                    <form asp-action="Rechazar" method="post" class="d-grid gap-4">
+                        <input type="hidden" name="Id" value="@rechazo.Id" />
+                        <div>
+                            <label for="Motivo" class="form-label">Observaciones para la empresa</label>
+                            <textarea id="Motivo" name="Motivo" class="form-control" rows="3" maxlength="300" required
+                                      placeholder="Ej. Indica el sueldo o elimina requisitos discriminatorios (edad, estado civil...).">@rechazo.Motivo</textarea>
+                        </div>
+                        <button type="submit" class="btn-outline theme-danger">Rechazar vacante</button>
+                    </form>
+                }
+                else
+                {
+                    <div class="alert theme-danger mb-0">
+                        <i class="bi bi-chat-left-text" aria-hidden="true"></i>
+                        <div><strong>Observaciones enviadas:</strong> @Model.MotivoRechazo</div>
+                    </div>
+                }
+
+                <a asp-area="" asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@Model.Id" class="btn-text theme-secondary" target="_blank">
+                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Ver como la verá el público
+                </a>
+            </div>
+        </div>
+    </aside>
+</div>

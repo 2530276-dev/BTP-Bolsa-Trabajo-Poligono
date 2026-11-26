@@ -1,0 +1,131 @@
+@model Postulacion
+@{
+    var candidato = Model.Candidato!;
+    var formulario = (CambiarEstatusViewModel)ViewBag.Formulario;
+    ViewData["Title"] = $"Postulación de {candidato.NombreCompleto}";
+
+    // Estatus que la empresa puede asignar (no incluye "Retirada")
+    var opciones = Enum.GetValues<EstatusPostulacion>()
+        .Where(e => e != EstatusPostulacion.Retirada)
+        .Select(e => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(e.Nombre(), e.ToString(), e == formulario.Estatus));
+}
+
+<nav aria-label="Ruta de navegación" class="mb-6">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a></li>
+        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Candidatos" asp-route-id="@Model.VacanteId">Postulantes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@candidato.NombreCompleto</li>
+    </ol>
+</nav>
+
+<div class="row g-9">
+    <section class="lg:col-7">
+        <div class="d-flex align-items-center gap-5 mb-7">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-person"></i></span>
+            <div>
+                <h1 class="h2 mb-1">@candidato.NombreCompleto</h1>
+                <p class="fg-2 mb-0">Se postuló a <strong>@Model.Vacante?.Titulo</strong> el @Model.FechaPostulacion.ToString("dd/MM/yyyy")</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(Model.Mensaje))
+        {
+            <div class="card mb-7">
+                <div class="card-body">
+                    <h2 class="h6"><i class="bi bi-chat-quote" aria-hidden="true"></i> Mensaje del candidato</h2>
+                    <p class="texto-con-saltos mb-0">@Model.Mensaje</p>
+                </div>
+            </div>
+        }
+
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h6 mb-5">Datos del perfil</h2>
+                <dl class="row g-3 mb-0">
+                    <dt class="sm:col-4 fg-3 fw-normal">Teléfono</dt>
+                    <dd class="sm:col-8 mb-0"><a href="tel:@candidato.Telefono">@candidato.Telefono</a></dd>
+
+                    <dt class="sm:col-4 fg-3 fw-normal">Correo</dt>
+                    <dd class="sm:col-8 mb-0"><a href="mailto:@candidato.Usuario?.Email">@candidato.Usuario?.Email</a></dd>
+
+                    <dt class="sm:col-4 fg-3 fw-normal">Colonia</dt>
+                    <dd class="sm:col-8 mb-0">@candidato.Colonia</dd>
+
+                    <dt class="sm:col-4 fg-3 fw-normal">Escolaridad</dt>
+                    <dd class="sm:col-8 mb-0">@candidato.Escolaridad.Nombre()</dd>
+
+                    @if (candidato.FechaNacimiento.HasValue)
+                    {
+                        var edad = DateTime.Today.Year - candidato.FechaNacimiento.Value.Year;
+                        if (candidato.FechaNacimiento.Value.Date > DateTime.Today.AddYears(-edad)) { edad--; }
+                        <dt class="sm:col-4 fg-3 fw-normal">Edad</dt>
+                        <dd class="sm:col-8 mb-0">@edad años</dd>
+                    }
+
+                    <dt class="sm:col-4 fg-3 fw-normal">Experiencia</dt>
+                    <dd class="sm:col-8 mb-0 texto-con-saltos">@(string.IsNullOrWhiteSpace(candidato.ExperienciaLaboral) ? "Sin especificar" : candidato.ExperienciaLaboral)</dd>
+
+                    <dt class="sm:col-4 fg-3 fw-normal">Habilidades</dt>
+                    <dd class="sm:col-8 mb-0">
+                        @if (string.IsNullOrWhiteSpace(candidato.Habilidades))
+                        {
+                            <span>Sin especificar</span>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2">
+                                @foreach (var habilidad in candidato.Habilidades.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                                {
+                                    <span class="badge badge-subtle theme-primary">@habilidad</span>
+                                }
+                            </div>
+                        }
+                    </dd>
+                </dl>
+
+                @if (!string.IsNullOrEmpty(candidato.CvRuta))
+                {
+                    <a asp-controller="Candidatos" asp-action="Cv" asp-route-id="@candidato.Id" class="btn-outline theme-primary mt-7" target="_blank">
+                        <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Ver currículum (PDF)
+                    </a>
+                }
+            </div>
+        </div>
+    </section>
+
+    <aside class="lg:col-5">
+        <div class="card">
+            <div class="card-body">
+                <h2 class="h5 mb-5">Seguimiento</h2>
+
+                @if (Model.Estatus == EstatusPostulacion.Retirada)
+                {
+                    <div class="alert theme-secondary mb-0">
+                        <i class="bi bi-info-circle" aria-hidden="true"></i>
+                        <div>El candidato retiró esta postulación.</div>
+                    </div>
+                }
+                else
+                {
+                    <form asp-action="CambiarEstatus" method="post" class="d-grid gap-5">
+                        <input type="hidden" name="PostulacionId" value="@formulario.PostulacionId" />
+
+                        <div>
+                            <label for="Estatus" class="form-label">Estatus</label>
+                            <select id="Estatus" name="Estatus" class="form-control" asp-items="opciones"></select>
+                        </div>
+
+                        <div>
+                            <label for="NotasEmpresa" class="form-label">Comentarios para el candidato</label>
+                            <textarea id="NotasEmpresa" name="NotasEmpresa" class="form-control" rows="4" maxlength="500"
+                                      placeholder="Ej. Te esperamos el lunes a las 10:00 para entrevista.">@formulario.NotasEmpresa</textarea>
+                            <div class="form-text">El candidato verá este mensaje en «Mis postulaciones».</div>
+                        </div>
+
+                        <button type="submit" class="btn-solid theme-primary">Guardar estatus</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </aside>
+</div>

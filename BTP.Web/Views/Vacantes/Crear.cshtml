@@ -1,0 +1,26 @@
+@model Vacante
+@{
+    ViewData["Title"] = "Publicar vacante";
+}
+
+<div class="formulario mx-auto">
+    <h1 class="mb-2">Publicar vacante</h1>
+    <p class="fg-2 mb-8">El Centro revisará la vacante antes de mostrarla al público.</p>
+
+    <form asp-action="Crear" method="post" class="card">
+        <div class="card-body d-grid gap-7">
+            <partial name="_FormularioVacante" model="Model" />
+
+            <div class="d-flex flex-wrap gap-3">
+                <button type="submit" class="btn-solid theme-primary">
+                    <i class="bi bi-send" aria-hidden="true"></i> Enviar a revisión
+                </button>
+                <a asp-action="MisVacantes" class="btn-outline theme-secondary">Cancelar</a>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

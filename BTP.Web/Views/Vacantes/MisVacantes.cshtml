@@ -1,0 +1,132 @@
+@model List<Vacante>
+@{
+    ViewData["Title"] = "Mis vacantes";
+    var empresa = (Empresa)ViewBag.Empresa;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-7">
+    <div>
+        <h1 class="mb-1">Mis vacantes</h1>
+        <p class="fg-2 mb-0">
+            <i class="bi bi-building" aria-hidden="true"></i> @empresa.NombreComercial ·
+            <span class="badge badge-subtle @empresa.Estatus.Tema()">@empresa.Estatus.Nombre()</span>
+            · <a asp-controller="Empresas" asp-action="Perfil">Editar datos</a>
+        </p>
+    </div>
+
+    @if (empresa.Estatus == EstatusEmpresa.Aprobada)
+    {
+        <a asp-action="Crear" class="btn-solid theme-primary">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i> Publicar vacante
+        </a>
+    }
+</div>
+
+@if (empresa.Estatus == EstatusEmpresa.Pendiente)
+{
+    <div class="alert theme-warning mb-7">
+        <i class="bi bi-hourglass-split" aria-hidden="true"></i>
+        <div>
+            <strong>Tu empresa está en validación.</strong>
+            El Centro revisará tus datos; cuando seas aprobada podrás publicar vacantes.
+        </div>
+    </div>
+}
+else if (empresa.Estatus == EstatusEmpresa.Rechazada)
+{
+    <div class="alert theme-danger mb-7">
+        <i class="bi bi-x-octagon" aria-hidden="true"></i>
+        <div>
+            <strong>Tu registro fue rechazado.</strong>
+            Motivo: @empresa.MotivoRechazo
+            <br /><a asp-controller="Empresas" asp-action="Perfil">Corrige tus datos</a> para enviarlos de nuevo.
+        </div>
+    </div>
+}
+
+@if (Model.Count == 0)
+{
+    <div class="card">
+        <div class="card-body text-center py-11">
+            <i class="bi bi-briefcase fs-4xl fg-3" aria-hidden="true"></i>
+            <h2 class="h5 mt-4">Aún no tienes vacantes</h2>
+            <p class="fg-2 mb-0">Cuando publiques una, aquí verás su estatus y sus postulantes.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0 md:table-stacked">
+                <thead>
+                    <tr>
+                        <th>Puesto</th>
+                        <th>Estatus</th>
+                        <th>Postulantes</th>
+                        <th>Cierre</th>
+                        <th class="text-end">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vacante in Model)
+                    {
+                        var nuevas = vacante.Postulaciones.Count(p => p.Estatus == EstatusPostulacion.Enviada);
+                        <tr>
+                            <td data-cell="Puesto">
+                                <a asp-action="Detalles" asp-route-id="@vacante.Id" class="fw-semibold">@vacante.Titulo</a>
+                                <div class="fs-sm fg-3">@vacante.Categoria?.Nombre</div>
+                                @if (vacante.Estatus == EstatusVacante.Rechazada && !string.IsNullOrEmpty(vacante.MotivoRechazo))
+                                {
+                                    <div class="fs-sm fg-danger"><i class="bi bi-chat-left-text" aria-hidden="true"></i> @vacante.MotivoRechazo</div>
+                                }
+                            </td>
+                            <td data-cell="Estatus">
+                                <span class="badge badge-subtle @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span>
+                            </td>
+                            <td data-cell="Postulantes">
+                                <a asp-controller="Postulaciones" asp-action="Candidatos" asp-route-id="@vacante.Id">
+                                    @vacante.Postulaciones.Count
+                                </a>
+                                @if (nuevas > 0)
+                                {
+                                    <span class="badge theme-accent ms-1">@nuevas nuevas</span>
+                                }
+                            </td>
+                            <td data-cell="Cierre">@(vacante.FechaCierre?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td data-cell="Acciones" class="text-end">
+                                <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
+                                    <a asp-controller="Postulaciones" asp-action="Candidatos" asp-route-id="@vacante.Id" class="btn-subtle theme-primary btn-sm" title="Postulantes">
+                                        <i class="bi bi-people" aria-hidden="true"></i><span class="visually-hidden">Postulantes</span>
+                                    </a>
+                                    <a asp-action="Editar" asp-route-id="@vacante.Id" class="btn-subtle theme-secondary btn-sm" title="Editar">
+                                        <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span>
+                                    </a>
+                                    @if (vacante.Estatus == EstatusVacante.Cerrada)
+                                    {
+                                        <form asp-action="Reabrir" asp-route-id="@vacante.Id" method="post">
+                                            <button type="submit" class="btn-subtle theme-success btn-sm" title="Reabrir">
+                                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="visually-hidden">Reabrir</span>
+                                            </button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <form asp-action="Cerrar" asp-route-id="@vacante.Id" method="post" data-confirmar="¿Cerrar esta vacante? Ya no recibirá postulaciones.">
+                                            <button type="submit" class="btn-subtle theme-warning btn-sm" title="Cerrar">
+                                                <i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden">Cerrar</span>
+                                            </button>
+                                        </form>
+                                    }
+                                    <a asp-action="Eliminar" asp-route-id="@vacante.Id" class="btn-subtle theme-danger btn-sm" title="Eliminar">
+                                        <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Eliminar</span>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+}

@@ -1,0 +1,88 @@
+using BTP.Web.Models;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore;
+
+namespace BTP.Web.Data
+{
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    {
+        public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
+            : base(options)
+        {
+        }
+
+        public DbSet<Empresa> Empresas { get; set; } = null!;
+        public DbSet<Categoria> Categorias { get; set; } = null!;
+        public DbSet<Vacante> Vacantes { get; set; } = null!;
+        public DbSet<Candidato> Candidatos { get; set; } = null!;
+        public DbSet<Postulacion> Postulaciones { get; set; } = null!;
+
+        protected override void OnModelCreating(ModelBuilder builder)
+        {
+            // Configura primero las tablas de Identity (AspNetUsers, AspNetRoles...)
+            base.OnModelCreating(builder);
+
+            // Empresa 1 - 1 Usuario
+            builder.Entity<Empresa>(entidad =>
+            {
+                entidad.HasIndex(e => e.UsuarioId).IsUnique();
+
+                entidad.HasOne(e => e.Usuario)
+                    .WithMany()
+                    .HasForeignKey(e => e.UsuarioId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Candidato 1 - 1 Usuario
+            builder.Entity<Candidato>(entidad =>
+            {
+                entidad.HasIndex(c => c.UsuarioId).IsUnique();
+
+                entidad.HasOne(c => c.Usuario)
+                    .WithMany()
+                    .HasForeignKey(c => c.UsuarioId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Categoria 1 - N Vacantes
+            builder.Entity<Categoria>(entidad =>
+            {
+                entidad.HasIndex(c => c.Nombre).IsUnique();
+            });
+
+            // Empresa 1 - N Vacantes (al borrar la empresa se borran sus vacantes)
+            builder.Entity<Vacante>(entidad =>
+            {
+                entidad.HasOne(v => v.Empresa)
+                    .WithMany(e => e.Vacantes)
+                    .HasForeignKey(v => v.EmpresaId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entidad.HasOne(v => v.Categoria)
+                    .WithMany(c => c.Vacantes)
+                    .HasForeignKey(v => v.CategoriaId)
+                    .IsRequired()
+                    .OnDelete(DeleteBehavior.Restrict);
+
+                entidad.HasIndex(v => v.Estatus);
+            });
+
+            // Vacante 1 - N Postulaciones y Candidato 1 - N Postulaciones
+            builder.Entity<Postulacion>(entidad =>
+            {
+                // Un candidato solo puede postularse una vez a la misma vacante
+                entidad.HasIndex(p => new { p.VacanteId, p.CandidatoId }).IsUnique();
+
+                entidad.HasOne(p => p.Vacante)
+                    .WithMany(v => v.Postulaciones)
+                    .HasForeignKey(p => p.VacanteId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entidad.HasOne(p => p.Candidato)
+                    .WithMany(c => c.Postulaciones)
+                    .HasForeignKey(p => p.CandidatoId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+        }
+    }
+}

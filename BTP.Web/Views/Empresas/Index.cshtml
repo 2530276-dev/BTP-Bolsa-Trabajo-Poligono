@@ -1,0 +1,48 @@
+@model List<Empresa>
+@{
+    ViewData["Title"] = "Empresas";
+    var hoy = (DateTime)ViewBag.Hoy;
+}
+
+<div class="mb-7">
+    <h1 class="mb-1">Empresas participantes</h1>
+    <p class="fg-2 mb-0">Empresas validadas por el Centro de Desarrollo Comunitario Polígono Guadalupe.</p>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="alert theme-info">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <div>Todavía no hay empresas validadas.</div>
+    </div>
+}
+else
+{
+    <div class="row g-5">
+        @foreach (var empresa in Model)
+        {
+            var activas = empresa.Vacantes.Count(v => v.Estatus == EstatusVacante.Publicada && (v.FechaCierre == null || v.FechaCierre >= hoy));
+            <div class="md:col-6 lg:col-4">
+                <article class="card tarjeta-vacante">
+                    <div class="card-body d-flex flex-column gap-4">
+                        <div class="d-flex align-items-center gap-4">
+                            <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi bi-building"></i></span>
+                            <div class="min-w-0">
+                                <h2 class="titulo-vacante">
+                                    <a asp-action="Detalles" asp-route-id="@empresa.Id" class="stretched-link">@empresa.NombreComercial</a>
+                                </h2>
+                                <p class="fg-2 mb-0">@empresa.Giro</p>
+                            </div>
+                        </div>
+                        <p class="fs-sm fg-2 mb-0">
+                            <i class="bi bi-geo-alt" aria-hidden="true"></i> @empresa.Direccion
+                        </p>
+                        <div class="mt-auto">
+                            <span class="badge badge-subtle theme-primary">@activas @(activas == 1 ? "vacante activa" : "vacantes activas")</span>
+                        </div>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

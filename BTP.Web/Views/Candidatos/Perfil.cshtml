@@ -1,0 +1,84 @@
+@model PerfilCandidatoViewModel
+@{
+    var esNuevo = Model.Candidato.Id == 0;
+    ViewData["Title"] = esNuevo ? "Completa tu perfil" : "Mi perfil";
+}
+
+<div class="formulario mx-auto">
+    <h1 class="mb-2">@ViewData["Title"]</h1>
+    <p class="fg-2 mb-8">Las empresas verán estos datos solo cuando te postules a una de sus vacantes.</p>
+
+    <form asp-action="Perfil" method="post" enctype="multipart/form-data" class="card">
+        <div class="card-body d-grid gap-7">
+            <input type="hidden" asp-for="Candidato.Id" />
+            <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
+
+            <div class="row g-5">
+                <div class="md:col-8">
+                    <label asp-for="Candidato.NombreCompleto" class="form-label requerido"></label>
+                    <input asp-for="Candidato.NombreCompleto" class="form-control" autocomplete="name" />
+                    <span asp-validation-for="Candidato.NombreCompleto" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="Candidato.Telefono" class="form-label requerido"></label>
+                    <input asp-for="Candidato.Telefono" class="form-control" type="tel" placeholder="10 dígitos" autocomplete="tel" />
+                    <span asp-validation-for="Candidato.Telefono" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="Candidato.FechaNacimiento" class="form-label"></label>
+                    <input asp-for="Candidato.FechaNacimiento" class="form-control" type="date" />
+                    <span asp-validation-for="Candidato.FechaNacimiento" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="Candidato.Colonia" class="form-label requerido"></label>
+                    <input asp-for="Candidato.Colonia" class="form-control" placeholder="Ej. Polígono Guadalupe" />
+                    <span asp-validation-for="Candidato.Colonia" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="Candidato.Escolaridad" class="form-label requerido"></label>
+                    <select asp-for="Candidato.Escolaridad" asp-items="Html.GetEnumSelectList<Escolaridad>()" class="form-control"></select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Candidato.ExperienciaLaboral" class="form-label"></label>
+                    <textarea asp-for="Candidato.ExperienciaLaboral" class="form-control" rows="4"
+                              placeholder="Empleos anteriores, tiempo y actividades. Si es tu primer empleo, cuéntalo aquí."></textarea>
+                    <span asp-validation-for="Candidato.ExperienciaLaboral" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Candidato.Habilidades" class="form-label"></label>
+                    <input asp-for="Candidato.Habilidades" class="form-control" placeholder="Ej. atención a clientes, manejo de caja, Excel" />
+                    <span asp-validation-for="Candidato.Habilidades" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="ArchivoCv" class="form-label"></label>
+                    <input asp-for="ArchivoCv" class="form-control" type="file" accept="application/pdf,.pdf" data-nombre-archivo="nombreCv" />
+                    <span asp-validation-for="ArchivoCv" class="field-validation-error"></span>
+                    <div class="form-text">
+                        <span id="nombreCv"></span>
+                        @if (!string.IsNullOrEmpty(Model.Candidato.CvRuta))
+                        {
+                            <span>
+                                Ya tienes un CV guardado:
+                                <a asp-action="Cv" asp-route-id="@Model.Candidato.Id" target="_blank">ver PDF</a>.
+                                Si subes otro, se reemplaza.
+                            </span>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-solid theme-primary justify-self-start">Guardar perfil</button>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

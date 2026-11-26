@@ -1,0 +1,200 @@
+﻿@using BTP.Web.Helpers
+@{
+    var area = ViewContext.RouteData.Values["area"]?.ToString();
+    var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
+    var accion = ViewContext.RouteData.Values["action"]?.ToString();
+
+    string Activo(string ctrl, string? act = null, string? enArea = null)
+    {
+        var mismaArea = string.Equals(area ?? "", enArea ?? "", StringComparison.OrdinalIgnoreCase);
+        var mismoCtrl = string.Equals(controlador, ctrl, StringComparison.OrdinalIgnoreCase);
+        var mismaAccion = act == null || string.Equals(accion, act, StringComparison.OrdinalIgnoreCase);
+        return mismaArea && mismoCtrl && mismaAccion ? "active" : "";
+    }
+}
+<!DOCTYPE html>
+<html lang="es-MX" data-bs-theme="light">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Bolsa de Trabajo Polígono (BTP): vacantes de empleo del Centro de Desarrollo Comunitario Polígono Guadalupe, Tulancingo, Hidalgo." />
+    <title>@ViewData["Title"] · BTP Bolsa de Trabajo Polígono</title>
+
+    <link rel="icon" type="image/svg+xml" href="~/img/logo-btp.svg" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+
+    <header class="navbar lg:navbar-expand sticky-top border-bottom barra-principal">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index">
+                <img src="~/img/logo-btp.svg" alt="" width="40" height="40" />
+                <span class="d-flex flex-column lh-1">
+                    <strong class="fs-lg">BTP</strong>
+                    <span class="fs-xs fg-3">Bolsa de Trabajo Polígono</span>
+                </span>
+            </a>
+
+            <button class="navbar-toggler btn-icon" type="button"
+                    data-bs-toggle="drawer" data-bs-target="#menuPrincipal"
+                    aria-controls="menuPrincipal" aria-label="Abrir menú">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <dialog class="drawer drawer-end" id="menuPrincipal" aria-labelledby="menuPrincipalTitulo">
+                <div class="drawer-header">
+                    <h2 class="drawer-title fs-lg" id="menuPrincipalTitulo">Menú</h2>
+                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                </div>
+
+                <div class="drawer-body">
+                    <ul class="navbar-nav">
+                        <li class="nav-item">
+                            <a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Activo("Vacantes", "Index")" asp-area="" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link @Activo("Empresas", "Index")" asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a>
+                        </li>
+
+                        @if (User.IsInRole(Roles.Candidato))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Postulaciones", "MisPostulaciones")" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">Mis postulaciones</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(Roles.Empresa))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
+                            </li>
+                        }
+
+                        @if (User.IsInRole(Roles.Administrador))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @(area == "Admin" ? "active" : "")" asp-area="Admin" asp-controller="Panel" asp-action="Index">
+                                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Panel
+                                </a>
+                            </li>
+                        }
+
+                        <li class="nav-item">
+                            <a class="nav-link @Activo("Home", "AcercaDe")" asp-area="" asp-controller="Home" asp-action="AcercaDe">Acerca de</a>
+                        </li>
+                    </ul>
+
+                    <div class="d-flex flex-wrap align-items-center gap-3 lg:ms-auto mt-6 lg:mt-0">
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            <div class="position-relative">
+                                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">
+                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
+                                    @User.Identity.Name
+                                    <i class="bi bi-chevron-down fs-xs" aria-hidden="true"></i>
+                                </button>
+                                <div class="menu">
+                                    @if (User.IsInRole(Roles.Candidato))
+                                    {
+                                        <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Perfil">
+                                            <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil y CV
+                                        </a>
+                                        <a class="menu-item" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">
+                                            <i class="bi bi-send-check" aria-hidden="true"></i> Mis postulaciones
+                                        </a>
+                                    }
+                                    @if (User.IsInRole(Roles.Empresa))
+                                    {
+                                        <a class="menu-item" asp-area="" asp-controller="Empresas" asp-action="Perfil">
+                                            <i class="bi bi-building" aria-hidden="true"></i> Datos de la empresa
+                                        </a>
+                                        <a class="menu-item" asp-area="" asp-controller="Vacantes" asp-action="Crear">
+                                            <i class="bi bi-plus-circle" aria-hidden="true"></i> Publicar vacante
+                                        </a>
+                                    }
+                                    @if (User.IsInRole(Roles.Administrador))
+                                    {
+                                        <a class="menu-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">
+                                            <i class="bi bi-speedometer2" aria-hidden="true"></i> Panel de administración
+                                        </a>
+                                    }
+                                    <hr class="menu-divider" />
+                                    <form asp-area="" asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
+                                        <button type="submit" class="menu-item fg-danger">
+                                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        }
+                        else
+                        {
+                            <a class="btn-text theme-primary btn-sm" asp-area="" asp-controller="Cuenta" asp-action="IniciarSesion">Iniciar sesión</a>
+                            <a class="btn-solid theme-primary btn-sm" asp-area="" asp-controller="Cuenta" asp-action="Registro">Crear cuenta</a>
+                        }
+                    </div>
+                </div>
+            </dialog>
+        </div>
+    </header>
+
+    <main id="contenido" class="pb-12">
+        @if (ViewData["SinContenedor"] is true)
+        {
+            <partial name="_Mensajes" />
+            @RenderBody()
+        }
+        else
+        {
+            <div class="container pt-9">
+                <partial name="_Mensajes" />
+                @RenderBody()
+            </div>
+        }
+    </main>
+
+    <footer class="pie border-top py-10">
+        <div class="container">
+            <div class="row g-7">
+                <div class="md:col-6">
+                    <div class="d-flex align-items-center gap-3 mb-4">
+                        <img src="~/img/logo-btp.svg" alt="" width="32" height="32" />
+                        <strong>Bolsa de Trabajo Polígono</strong>
+                    </div>
+                    <p class="fg-2 mb-0">
+                        Un servicio del Centro de Desarrollo Comunitario Polígono Guadalupe para conectar
+                        a las personas de Tulancingo con empleos cercanos y empresas confiables.
+                    </p>
+                </div>
+                <div class="sm:col-6 md:col-3">
+                    <h2 class="fs-sm fw-semibold text-uppercase fg-3">Explora</h2>
+                    <ul class="list-unstyled d-grid gap-2 mb-0">
+                        <li><a asp-area="" asp-controller="Vacantes" asp-action="Index">Buscar vacantes</a></li>
+                        <li><a asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a></li>
+                        <li><a asp-area="" asp-controller="Cuenta" asp-action="Registro" asp-route-tipo="Empresa">Publicar vacantes</a></li>
+                    </ul>
+                </div>
+                <div class="sm:col-6 md:col-3">
+                    <h2 class="fs-sm fw-semibold text-uppercase fg-3">Contacto</h2>
+                    <ul class="list-unstyled d-grid gap-2 mb-0 fg-2">
+                        <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Polígono Guadalupe, Tulancingo, Hgo.</li>
+                        <li><i class="bi bi-clock" aria-hidden="true"></i> Lunes a viernes, 9:00 a 15:00</li>
+                    </ul>
+                </div>
+            </div>
+            <p class="fs-sm fg-3 mt-9 mb-0">&copy; @DateTime.Now.Year BTP · Proyecto de la Universidad Politécnica de Tulancingo</p>
+        </div>
+    </footer>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script type="module" src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

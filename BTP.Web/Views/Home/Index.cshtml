@@ -1,0 +1,186 @@
+﻿@model InicioViewModel
+@{
+    ViewData["Title"] = "Inicio";
+    ViewData["SinContenedor"] = true;
+}
+
+<!-- Portada con buscador -->
+<section class="portada py-12">
+    <div class="container">
+        <div class="row align-items-center g-9">
+            <div class="lg:col-7 aparecer">
+                <span class="badge badge-subtle theme-accent mb-5">
+                    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Polígono Guadalupe · Tulancingo, Hgo.
+                </span>
+
+                <h1 class="portada-titulo mb-5">
+                    Encuentra un <span class="resaltado">empleo cerca</span> de tu colonia
+                </h1>
+
+                <p class="fs-lg fg-2 mb-8">
+                    La Bolsa de Trabajo Polígono reúne vacantes de empresas validadas por el
+                    Centro de Desarrollo Comunitario. Postúlate gratis y da seguimiento a tu solicitud.
+                </p>
+
+                <form asp-controller="Vacantes" asp-action="Index" method="get" class="buscador" role="search">
+                    <div class="row g-3 align-items-center">
+                        <div class="md:col">
+                            <label for="q" class="visually-hidden">Puesto o palabra clave</label>
+                            <input id="q" name="Q" type="search" class="form-control" placeholder="Ej. barbero, uñas, velas, señas..." />
+                        </div>
+                        <div class="md:col-4">
+                            <label for="categoria" class="visually-hidden">Categoría</label>
+                            <select id="categoria" name="CategoriaId" class="form-control">
+                                <option value="">Todas las categorías</option>
+                                @foreach (var categoria in Model.Categorias)
+                                {
+                                    <option value="@categoria.Id">@categoria.Nombre</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="md:col-auto d-grid">
+                            <button type="submit" class="btn-solid theme-primary">
+                                <i class="bi bi-search" aria-hidden="true"></i> Buscar
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <div class="lg:col-5 d-none lg:d-block text-center">
+                <!-- Puedes cambiar esta imagen por una foto del Centro -->
+                <img src="~/img/portada-comunidad.svg" alt="Personas de la comunidad frente a negocios locales" class="portada-imagen" width="520" height="400" />
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container">
+    <partial name="_Mensajes" />
+
+    <!-- Cifras -->
+    <section class="row g-5 mt-2" aria-label="Cifras de la bolsa de trabajo">
+        <div class="col-6 md:col-3">
+            <div class="cifra">
+                <div class="cifra-numero">@Model.VacantesActivas</div>
+                <div class="fg-2">Vacantes activas</div>
+            </div>
+        </div>
+        <div class="col-6 md:col-3">
+            <div class="cifra">
+                <div class="cifra-numero">@Model.EmpresasAprobadas</div>
+                <div class="fg-2">Empresas validadas</div>
+            </div>
+        </div>
+        <div class="col-6 md:col-3">
+            <div class="cifra">
+                <div class="cifra-numero">@Model.Candidatos</div>
+                <div class="fg-2">Personas registradas</div>
+            </div>
+        </div>
+        <div class="col-6 md:col-3">
+            <div class="cifra">
+                <div class="cifra-numero">@Model.Contrataciones</div>
+                <div class="fg-2">Contrataciones</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Vacantes recientes -->
+    <section class="mt-12">
+        <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-7">
+            <div>
+                <h2 class="h3 mb-1">Vacantes recientes</h2>
+                <p class="fg-2 mb-0">Las últimas ofertas publicadas por empresas de la zona.</p>
+            </div>
+            <a asp-controller="Vacantes" asp-action="Index" class="btn-outline theme-primary btn-sm">
+                Ver todas <i class="bi bi-arrow-right" aria-hidden="true"></i>
+            </a>
+        </div>
+
+        @if (Model.UltimasVacantes.Count == 0)
+        {
+            <div class="alert theme-info">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <div>Todavía no hay vacantes publicadas. ¡Vuelve pronto!</div>
+            </div>
+        }
+        else
+        {
+            <div class="row g-5">
+                @foreach (var vacante in Model.UltimasVacantes)
+                {
+                    <div class="md:col-6 lg:col-4">
+                        <partial name="_TarjetaVacante" model="vacante" />
+                    </div>
+                }
+            </div>
+        }
+    </section>
+
+    <!-- Categorías -->
+    <section class="mt-12">
+        <h2 class="h3 mb-1">Busca por área</h2>
+        <p class="fg-2 mb-7">Elige el tipo de trabajo que te interesa.</p>
+
+        <div class="row g-4">
+            @foreach (var categoria in Model.Categorias)
+            {
+                <div class="col-12 sm:col-6 lg:col-3">
+                    <a class="tarjeta-categoria" asp-controller="Vacantes" asp-action="Index" asp-route-CategoriaId="@categoria.Id">
+                        <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi @categoria.Icono"></i></span>
+                        <span>
+                            <strong class="d-block">@categoria.Nombre</strong>
+                            <span class="fs-sm fg-3">@categoria.Total @(categoria.Total == 1 ? "vacante" : "vacantes")</span>
+                        </span>
+                    </a>
+                </div>
+            }
+        </div>
+    </section>
+</div>
+
+<!-- Cómo funciona -->
+<section class="franja-suave mt-12 py-12">
+    <div class="container">
+        <div class="row g-9">
+            <div class="lg:col-6">
+                <h2 class="h3 mb-7"><i class="bi bi-person-check fg-primary" aria-hidden="true"></i> Si buscas empleo</h2>
+                <ol class="list-unstyled d-grid gap-6 mb-7">
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">1</span>
+                        <div><strong>Crea tu cuenta gratis</strong><br /><span class="fg-2">Solo necesitas un correo.</span></div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">2</span>
+                        <div><strong>Completa tu perfil</strong><br /><span class="fg-2">Escolaridad, experiencia y, si tienes, tu CV en PDF.</span></div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">3</span>
+                        <div><strong>Postúlate y da seguimiento</strong><br /><span class="fg-2">Verás si te llaman a entrevista.</span></div>
+                    </li>
+                </ol>
+                <a class="btn-solid theme-primary" asp-controller="Cuenta" asp-action="Registro" asp-route-tipo="Candidato">Quiero buscar empleo</a>
+            </div>
+
+            <div class="lg:col-6">
+                <h2 class="h3 mb-7"><i class="bi bi-building-check fg-accent" aria-hidden="true"></i> Si tienes una empresa</h2>
+                <ol class="list-unstyled d-grid gap-6 mb-7">
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">1</span>
+                        <div><strong>Registra tu empresa</strong><br /><span class="fg-2">El Centro valida tus datos.</span></div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">2</span>
+                        <div><strong>Publica tus vacantes</strong><br /><span class="fg-2">Se revisan antes de mostrarse.</span></div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">3</span>
+                        <div><strong>Recibe postulaciones</strong><br /><span class="fg-2">Revisa perfiles y actualiza su estatus.</span></div>
+                    </li>
+                </ol>
+                <a class="btn-outline theme-primary" asp-controller="Cuenta" asp-action="Registro" asp-route-tipo="Empresa">Registrar mi empresa</a>
+            </div>
+        </div>
+    </div>
+</section>

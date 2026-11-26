@@ -29,7 +29,13 @@
                     <span asp-validation-for="ConfirmarPassword" class="field-validation-error"></span>
                 </div>
 
-                <p class="form-text mb-0">Mínimo 8 caracteres, con al menos una mayúscula, una minúscula y un número.</p>
+                <ul class="list-unstyled d-grid gap-1 mb-0 fs-sm reglas-contrasena" data-reglas-para="Password" aria-live="polite">
+                    <li data-regla="largo"><i class="bi bi-circle" aria-hidden="true"></i> Mínimo 8 caracteres</li>
+                    <li data-regla="minuscula"><i class="bi bi-circle" aria-hidden="true"></i> Una letra minúscula (a-z)</li>
+                    <li data-regla="mayuscula"><i class="bi bi-circle" aria-hidden="true"></i> Una letra mayúscula (A-Z)</li>
+                    <li data-regla="numero"><i class="bi bi-circle" aria-hidden="true"></i> Un número (0-9)</li>
+                    <li data-regla="especial"><i class="bi bi-circle" aria-hidden="true"></i> Un carácter especial (! # $ @@ % & * ?)</li>
+                </ul>
 
                 <button type="submit" class="btn-solid theme-primary btn-lg">Guardar contraseña</button>
             </form>

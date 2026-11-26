@@ -11,6 +11,7 @@ obj/
 BTP.Web/ArchivosPrivados/cv/*
 !BTP.Web/ArchivosPrivados/cv/.gitkeep
 BTP.Web/ArchivosPrivados/correos/
+BTP.Web/ArchivosPrivados/llaves/
 
 # Nunca subir secretos
 appsettings.*.local.json

@@ -32,31 +32,32 @@
             <div class="row g-5">
                 <div class="md:col-6">
                     <label asp-for="NombreComercial" class="form-label requerido"></label>
-                    <input asp-for="NombreComercial" class="form-control" />
+                    <input asp-for="NombreComercial" class="form-control" data-comodin="alfanumerico" />
                     <span asp-validation-for="NombreComercial" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-6">
                     <label asp-for="Giro" class="form-label requerido"></label>
-                    <input asp-for="Giro" class="form-control" placeholder="Ej. Comercio, Alimentos, Manufactura" />
+                    <input asp-for="Giro" class="form-control" data-comodin="alfabetico" placeholder="Ej. Comercio, Alimentos, Manufactura" />
                     <span asp-validation-for="Giro" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-8">
                     <label asp-for="RazonSocial" class="form-label"></label>
-                    <input asp-for="RazonSocial" class="form-control" />
+                    <input asp-for="RazonSocial" class="form-control" data-comodin="alfanumerico" />
                     <span asp-validation-for="RazonSocial" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-4">
                     <label asp-for="Rfc" class="form-label"></label>
-                    <input asp-for="Rfc" class="form-control text-uppercase" maxlength="13" />
+                    <input asp-for="Rfc" class="form-control text-uppercase" data-comodin="rfc" maxlength="13" placeholder="XXXX666666XXX" />
+                    <div class="form-text">X = letra o número · 6 = número. Personas morales usan 3 letras al inicio.</div>
                     <span asp-validation-for="Rfc" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-6">
                     <label asp-for="Telefono" class="form-label requerido"></label>
-                    <input asp-for="Telefono" class="form-control" type="tel" placeholder="10 dígitos" />
+                    <input asp-for="Telefono" class="form-control" data-mascara="666-666-6666" inputmode="numeric" maxlength="12" type="tel" placeholder="666-666-6666" />
                     <span asp-validation-for="Telefono" class="field-validation-error"></span>
                 </div>
 
@@ -68,7 +69,7 @@
 
                 <div class="col-12">
                     <label asp-for="Direccion" class="form-label requerido"></label>
-                    <input asp-for="Direccion" class="form-control" placeholder="Calle, número, colonia" />
+                    <input asp-for="Direccion" class="form-control" data-comodin="alfanumerico" placeholder="Calle, número, colonia" />
                     <span asp-validation-for="Direccion" class="field-validation-error"></span>
                 </div>
 

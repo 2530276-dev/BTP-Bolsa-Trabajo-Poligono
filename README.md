@@ -28,6 +28,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Servicio de correo | `Services/ServicioCorreoSmtp.cs`: bienvenida, recuperación de contraseña, nueva postulación, cambio de estatus, empresa aprobada/rechazada, vacante publicada/rechazada |
 | Personalización acorde al contexto | Colores, textos, categorías y datos de ejemplo basados en los talleres del Centro |
 | Diseño limpio y flujo lógico | Registro → perfil → postulación → seguimiento; empresa → validación → vacante → revisión → publicación |
+| Comodines de captura | Máscaras visibles: `6` = número, `X` = letra o número. Teléfono `666-666-6666`, RFC `XXXX666666XXX`, fechas `DD/MM/AAAA`; nombres solo letras y direcciones alfanuméricas. Se filtran al escribir y se validan en el servidor (`Helpers/Comodines.cs`) |
 
 ## Módulos
 
@@ -103,11 +104,11 @@ dotnet user-secrets set "Correo:Remitente" "tucuenta@gmail.com"
 
 | Rol | Correo | Contraseña |
 |---|---|---|
-| Administrador | admin@btp.mx | Admin1234 |
-| Empresa (aprobada) · Barbería Don Chuy | empresa@demo.mx | Demo1234 |
-| Empresa (aprobada) · Karla Nails Studio | unas@demo.mx | Demo1234 |
-| Empresa (pendiente) · Velas Luz de Tulancingo | velas@demo.mx | Demo1234 |
-| Candidato | candidato@demo.mx | Demo1234 |
+| Administrador | admin@btp.mx | Admin1234! |
+| Empresa (aprobada) · Barbería Don Chuy | empresa@demo.mx | Demo1234! |
+| Empresa (aprobada) · Karla Nails Studio | unas@demo.mx | Demo1234! |
+| Empresa (pendiente) · Velas Luz de Tulancingo | velas@demo.mx | Demo1234! |
+| Candidato | candidato@demo.mx | Demo1234! |
 
 Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la bandeja de Mailtrap.
 
@@ -121,7 +122,7 @@ Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la
 
 ## Pruebas
 
-El proyecto `BTP.Tests` tiene **71 pruebas automatizadas** (xUnit) de modelos, validaciones, servicio de correo y controladores.
+El proyecto `BTP.Tests` tiene **119 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
 Se ejecutan desde la carpeta de `BTP.sln` con:
 
 ```powershell
@@ -129,6 +130,10 @@ dotnet test
 ```
 
 El plan completo, con las pruebas manuales ejecutadas y pendientes, está en [PRUEBAS.md](PRUEBAS.md).
+
+## Llevarlo a producción
+
+LocalDB es solo para desarrollo. Las opciones de servidor, la configuración, los respaldos y la lista de verificación antes de entregarlo al Centro están en [DESPLIEGUE.md](DESPLIEGUE.md).
 
 ## Subir a GitHub (repositorio público)
 
@@ -147,6 +152,8 @@ Antes de subir, revisa que `appsettings.json` **no** tenga claves reales (deben 
 ## Estructura
 
 ```
+Scripts/                    respaldo-base-datos.sql (respaldo y restauración de SQL Server)
+
 BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 ├── Apoyo/                  Base de datos de prueba, correo falso y configuración de controladores
 ├── Unitarias/              Modelos, validaciones, helpers y servicio de correo
@@ -154,7 +161,7 @@ BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 
 BTP.Web/
 ├── Areas/Admin/            Panel del Centro (Panel, Empresas, Vacantes, Categorías, Usuarios)
-├── ArchivosPrivados/       CVs en PDF y copias de correos en modo prueba (no se suben a GitHub)
+├── ArchivosPrivados/       CVs, llaves de cifrado y copias de correos de prueba (no se suben a GitHub)
 ├── Controllers/            Home, Cuenta (correo y Google), Vacantes, Postulaciones, Empresas, Candidatos
 ├── Data/                   ApplicationDbContext (relaciones) y SeedData (datos iniciales)
 ├── Helpers/                Roles, textos de enums y errores de Identity en español

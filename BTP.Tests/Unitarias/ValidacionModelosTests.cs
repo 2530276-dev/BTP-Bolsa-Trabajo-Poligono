@@ -92,8 +92,8 @@ namespace BTP.Tests.Unitarias
             {
                 NombreCompleto = "Rosa Pérez",
                 Email = "rosa@correo.mx",
-                Password = "Rosa2026x",
-                ConfirmarPassword = "Otra2026x"
+                Password = "Rosa2026x!",
+                ConfirmarPassword = "Otra2026x!"
             };
 
             Assert.True(TieneErrorEn(Validar(registro), nameof(RegistroViewModel.ConfirmarPassword)));

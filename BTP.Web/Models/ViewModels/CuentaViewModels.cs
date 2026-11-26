@@ -1,3 +1,4 @@
+using BTP.Web.Helpers;
 using System.ComponentModel.DataAnnotations;
 
 namespace BTP.Web.Models.ViewModels
@@ -7,6 +8,7 @@ namespace BTP.Web.Models.ViewModels
         [Required(ErrorMessage = "Escribe tu nombre completo.")]
         [StringLength(120)]
         [Display(Name = "Nombre completo")]
+        [RegularExpression(Comodines.Alfabetico, ErrorMessage = Comodines.MensajeAlfabetico)]
         public string NombreCompleto { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El correo es obligatorio.")]
@@ -16,6 +18,7 @@ namespace BTP.Web.Models.ViewModels
 
         [Required(ErrorMessage = "La contraseña es obligatoria.")]
         [StringLength(100, MinimumLength = 8, ErrorMessage = "Mínimo {2} caracteres.")]
+        [RegularExpression(Comodines.Contrasena, ErrorMessage = Comodines.MensajeContrasena)]
         [DataType(DataType.Password)]
         [Display(Name = "Contraseña")]
         public string Password { get; set; } = string.Empty;

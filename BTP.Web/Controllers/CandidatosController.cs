@@ -19,13 +19,18 @@ namespace BTP.Web.Controllers
         private readonly UserManager<ApplicationUser> _userManager;
         private readonly string _carpetaCv;
 
-        public CandidatosController(ApplicationDbContext context, UserManager<ApplicationUser> userManager, IWebHostEnvironment entorno)
+        public CandidatosController(
+            ApplicationDbContext context,
+            UserManager<ApplicationUser> userManager,
+            IWebHostEnvironment entorno,
+            IConfiguration configuracion)
         {
             _context = context;
             _userManager = userManager;
 
-            // Los CV se guardan FUERA de wwwroot para que no sean públicos
-            _carpetaCv = Path.Combine(entorno.ContentRootPath, "ArchivosPrivados", "cv");
+            // Los CV se guardan FUERA de wwwroot para que no sean públicos.
+            // En el servidor la carpeta se configura con "Archivos:CarpetaPrivada".
+            _carpetaCv = Path.Combine(RutasPrivadas.Carpeta(configuracion, entorno.ContentRootPath), "cv");
         }
 
         // GET: /Candidatos/Perfil
@@ -90,7 +95,7 @@ namespace BTP.Web.Controllers
             }
 
             candidato.NombreCompleto = datos.NombreCompleto.Trim();
-            candidato.Telefono = datos.Telefono;
+            candidato.Telefono = Comodines.SoloDigitos(datos.Telefono);
             candidato.FechaNacimiento = datos.FechaNacimiento;
             candidato.Colonia = datos.Colonia;
             candidato.Escolaridad = datos.Escolaridad;

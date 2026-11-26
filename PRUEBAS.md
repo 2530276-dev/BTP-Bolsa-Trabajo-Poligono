@@ -34,9 +34,11 @@ En VS Code con C# Dev Kit: ícono del matraz (**Testing**) en la barra lateral �
 | 7 | **VacantesController** | `Controladores/VacantesControllerTests.cs` | 8 | Solo se ven vacantes publicadas y vigentes, filtros, búsqueda, paginación, empresa pendiente no publica, una empresa no edita vacantes ajenas, cerrar vacante |
 | 8 | **PostulacionesController** | `Controladores/PostulacionesControllerTests.cs` | 8 | Postularse y avisar a la empresa, no duplicar, pedir perfil, no postular a vacante cerrada, cambio de estatus con aviso al candidato, otra empresa no puede cambiarlo, reglas para retirar |
 | 9 | **Panel de administración** | `Controladores/AdminControllersTests.cs` | 7 | Aprobar/rechazar empresas con correo, motivo obligatorio, publicar vacantes solo de empresas aprobadas, categorías con vacantes no se borran, nombres repetidos |
-| | **Total** | | **71** (incluye casos de cada `[Theory]`) | |
+| 10 | **Comodines, máscaras y contraseña** | `Unitarias/ComodinesTests.cs` | 47 | Máscaras `666-666-6666`, `XXXX666666XXX` y `DD/MM/AAAA`; numérico, alfabético, alfanumérico y RFC; fechas inexistentes (31/02) rechazadas; contraseña con 8+ caracteres, minúscula, mayúscula, número y carácter especial; el inicio de sesión no bloquea cuentas existentes |
+| 11 | **EmpresasController** | `Controladores/EmpresasControllerTests.cs` | 1 | El teléfono se guarda sin la máscara (solo dígitos) y el RFC en mayúsculas |
+| | **Total** | | **119** (incluye casos de cada `[Theory]`) | |
 
-**Resultado de la última ejecución:** 71 de 71 correctas (0 fallidas).
+**Resultado de la última ejecución:** 119 de 119 correctas (0 fallidas).
 
 Además se comprobó que las pruebas **detectan errores**: al introducir a propósito dos fallos en el código (permitir postulaciones duplicadas y tratar como vencida una vacante que cierra hoy), fallaron exactamente las 2 pruebas correspondientes.
 
@@ -47,6 +49,7 @@ Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda
 | ID | Caso de prueba | Pasos principales | Resultado esperado | Estado |
 |---|---|---|---|---|
 | PM-01 | Registro con correo y contraseña | Crear cuenta → *Busco empleo* → llenar datos | Entra a *Completa tu perfil* y llega correo de bienvenida | ⏳ Pendiente |
+| PM-01b | Reglas de la contraseña | En *Crear cuenta* escribir `Rosa2026` y luego agregar `#` | La lista palomea cada regla; sin carácter especial no deja crear la cuenta | ⏳ Pendiente |
 | PM-02 | Inicio de sesión con **Google** (usuario nuevo) | *Continuar con Google* → elegir cuenta → *Un paso más* | Cuenta creada con el nombre de Google | ✅ Ejecutada |
 | PM-03 | Correo de bienvenida | Después de PM-02, revisar Mailtrap | Llega *Bienvenido a la Bolsa de Trabajo Polígono* | ✅ Ejecutada |
 | PM-04 | Solicitar recuperación de contraseña | *¿Olvidaste tu contraseña?* → correo | Llega *Restablece tu contraseña de BTP* a Mailtrap | ✅ Ejecutada |
@@ -65,8 +68,9 @@ Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda
 | PM-17 | Bloquear y desbloquear usuario | Panel → Usuarios → Bloquear → intentar entrar | La cuenta bloqueada no puede iniciar sesión | ⏳ Pendiente |
 | PM-18 | Acceso denegado por rol | Como candidato abrir `/Admin/Panel` | Página *No tienes permiso* | ⏳ Pendiente |
 | PM-19 | Diseño responsivo | Abrir BTP en el celular o con F12 → vista móvil | El menú se vuelve botón y el contenido se acomoda | ⏳ Pendiente |
+| PM-20 | Comodines y máscaras de captura | En *Mi perfil* escribir `7759876543` en Teléfono, `02112003` en Fecha de nacimiento y números en Nombre; en *Datos de la empresa* escribir el RFC en minúsculas | Teléfono `775-987-6543`, fecha `02/11/2003`, el nombre no acepta números y el RFC se pasa a mayúsculas; `31/02/2026` muestra error | ⏳ Pendiente |
 
-**Resumen manual:** 10 ejecutadas · 9 pendientes · 19 en total.
+**Resumen manual:** 10 ejecutadas · 11 pendientes · 21 en total.
 
 ### Pendientes fuera del alcance de esta entrega
 
@@ -78,5 +82,5 @@ Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda
 
 | Tipo | Ejecutadas | Aprobadas | Pendientes |
 |---|---|---|---|
-| Pruebas unitarias automatizadas (xUnit) | 71 | 71 | 0 |
-| Pruebas manuales | 10 | 10 | 9 |
+| Pruebas unitarias automatizadas (xUnit) | 119 | 119 | 0 |
+| Pruebas manuales | 10 | 10 | 11 |

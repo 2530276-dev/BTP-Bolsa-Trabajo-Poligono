@@ -16,25 +16,25 @@
             <div class="row g-5">
                 <div class="md:col-8">
                     <label asp-for="Candidato.NombreCompleto" class="form-label requerido"></label>
-                    <input asp-for="Candidato.NombreCompleto" class="form-control" autocomplete="name" />
+                    <input asp-for="Candidato.NombreCompleto" class="form-control" data-comodin="alfabetico" autocomplete="name" />
                     <span asp-validation-for="Candidato.NombreCompleto" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-4">
                     <label asp-for="Candidato.Telefono" class="form-label requerido"></label>
-                    <input asp-for="Candidato.Telefono" class="form-control" type="tel" placeholder="10 dígitos" autocomplete="tel" />
+                    <input asp-for="Candidato.Telefono" class="form-control" data-mascara="666-666-6666" inputmode="numeric" maxlength="12" type="tel" placeholder="666-666-6666" autocomplete="tel" />
                     <span asp-validation-for="Candidato.Telefono" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-4">
                     <label asp-for="Candidato.FechaNacimiento" class="form-label"></label>
-                    <input asp-for="Candidato.FechaNacimiento" class="form-control" type="date" />
+                    <input asp-for="Candidato.FechaNacimiento" class="form-control" type="text" asp-format="{0:dd/MM/yyyy}" data-mascara="DD/MM/AAAA" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" />
                     <span asp-validation-for="Candidato.FechaNacimiento" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-4">
                     <label asp-for="Candidato.Colonia" class="form-label requerido"></label>
-                    <input asp-for="Candidato.Colonia" class="form-control" placeholder="Ej. Polígono Guadalupe" />
+                    <input asp-for="Candidato.Colonia" class="form-control" data-comodin="alfanumerico" placeholder="Ej. Polígono Guadalupe" />
                     <span asp-validation-for="Candidato.Colonia" class="field-validation-error"></span>
                 </div>
 
@@ -52,7 +52,7 @@
 
                 <div class="col-12">
                     <label asp-for="Candidato.Habilidades" class="form-label"></label>
-                    <input asp-for="Candidato.Habilidades" class="form-control" placeholder="Ej. atención a clientes, manejo de caja, Excel" />
+                    <input asp-for="Candidato.Habilidades" class="form-control" data-comodin="alfanumerico" placeholder="Ej. atención a clientes, manejo de caja, Excel" />
                     <span asp-validation-for="Candidato.Habilidades" class="field-validation-error"></span>
                 </div>
 

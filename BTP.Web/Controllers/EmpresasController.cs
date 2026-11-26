@@ -89,6 +89,12 @@ namespace BTP.Web.Controllers
 
             datos.Rfc = string.IsNullOrWhiteSpace(datos.Rfc) ? null : datos.Rfc.Trim().ToUpperInvariant();
 
+            // El teléfono se guarda solo con dígitos (la máscara 666-666-6666 es solo visual)
+            if (ModelState.IsValid)
+            {
+                datos.Telefono = Comodines.SoloDigitos(datos.Telefono);
+            }
+
             if (!ModelState.IsValid)
             {
                 datos.Id = empresa?.Id ?? 0;

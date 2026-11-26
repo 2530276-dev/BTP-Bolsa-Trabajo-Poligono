@@ -5,15 +5,22 @@ using BTP.Web.Data;
 using BTP.Web.Helpers;
 using BTP.Web.Models;
 using BTP.Web.Services;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Base de datos SQL Server (cadena en appsettings.json)
-var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection")
-    ?? throw new InvalidOperationException("No se encontró la cadena de conexión 'DefaultConnection'.");
+// Base de datos SQL Server (cadena en appsettings.json, user-secrets o variable de entorno del servidor)
+var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection");
+
+if (string.IsNullOrWhiteSpace(cadenaConexion))
+{
+    throw new InvalidOperationException(
+        "Falta la cadena de conexión 'ConnectionStrings:DefaultConnection'. Revisa DESPLIEGUE.md.");
+}
 
 builder.Services.AddDbContext<ApplicationDbContext>(opciones =>
     opciones.UseSqlServer(cadenaConexion));
@@ -29,7 +36,7 @@ builder.Services
         opciones.Password.RequireDigit = true;
         opciones.Password.RequireLowercase = true;
         opciones.Password.RequireUppercase = true;
-        opciones.Password.RequireNonAlphanumeric = false;
+        opciones.Password.RequireNonAlphanumeric = true;
 
         opciones.Lockout.MaxFailedAccessAttempts = 5;
         opciones.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
@@ -37,6 +44,19 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddErrorDescriber<IdentityErroresEspanol>()
     .AddDefaultTokenProviders();
+
+// Llaves de cifrado de cookies y enlaces guardadas en disco:
+// así las sesiones y los enlaces de "olvidé mi contraseña" siguen funcionando después de reiniciar el servidor
+var carpetaPrivada = RutasPrivadas.Carpeta(builder.Configuration, builder.Environment.ContentRootPath);
+
+builder.Services
+    .AddDataProtection()
+    .SetApplicationName("BTP")
+    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(carpetaPrivada, "llaves")));
+
+// Si el servidor está detrás de un proxy (Azure, Nginx, etc.), respeta el https original
+builder.Services.Configure<ForwardedHeadersOptions>(opciones =>
+    opciones.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto);
 
 // Los enlaces para restablecer contraseña vencen en 3 horas
 builder.Services.Configure<DataProtectionTokenProviderOptions>(opciones =>
@@ -55,6 +75,7 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
             opciones.ClientId = googleClientId;
             opciones.ClientSecret = googleClientSecret;
             // URL que se registra en Google Cloud: http://localhost:5231/signin-google
+            // (en el servidor: https://TU-DOMINIO/signin-google)
             opciones.CallbackPath = "/signin-google";
         });
 }
@@ -72,13 +93,28 @@ builder.Services.ConfigureApplicationCookie(opciones =>
     opciones.SlidingExpiration = true;
 });
 
-builder.Services.AddControllersWithViews();
+builder.Services.AddControllersWithViews(opciones =>
+{
+    // Mensajes en español cuando un dato no se puede convertir (por ejemplo una fecha 31/02/2026)
+    var mensajes = opciones.ModelBindingMessageProvider;
+    mensajes.SetAttemptedValueIsInvalidAccessor((valor, campo) => $"«{valor}» no es válido para {campo}. Revisa el formato.");
+    mensajes.SetValueIsInvalidAccessor(valor => $"«{valor}» no es un valor válido.");
+    mensajes.SetValueMustBeANumberAccessor(campo => $"{campo} debe ser un número.");
+    mensajes.SetValueMustNotBeNullAccessor(campo => $"{campo} es obligatorio.");
+    mensajes.SetMissingBindRequiredValueAccessor(campo => $"Falta el valor de {campo}.");
+    mensajes.SetNonPropertyAttemptedValueIsInvalidAccessor(valor => $"«{valor}» no es válido.");
+    mensajes.SetUnknownValueIsInvalidAccessor(campo => $"El valor de {campo} no es válido.");
+    mensajes.SetNonPropertyUnknownValueIsInvalidAccessor(() => "El valor no es válido.");
+    mensajes.SetNonPropertyValueMustBeANumberAccessor(() => "El campo debe ser un número.");
+});
 
 // Escribe acentos y ñ tal cual en el HTML (sin convertirlos a &#xE1;)
 builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(opciones =>
     opciones.TextEncoderSettings = new TextEncoderSettings(UnicodeRanges.All));
 
 var app = builder.Build();
+
+app.UseForwardedHeaders();
 
 // Formato mexicano para fechas y moneda ($8,000.00)
 var culturaMx = new CultureInfo("es-MX");
@@ -115,7 +151,7 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Migraciones, roles, administrador, categorías y datos de demostración
+// Migraciones, roles, administrador, categorías y (solo en desarrollo) datos de demostración
 await SeedData.InicializarAsync(app.Services);
 
 app.Run();

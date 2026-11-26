@@ -1,3 +1,4 @@
+using BTP.Web.Helpers;
 using System.ComponentModel.DataAnnotations;
 
 namespace BTP.Web.Models
@@ -10,6 +11,7 @@ namespace BTP.Web.Models
         [Required(ErrorMessage = "El nombre es obligatorio.")]
         [StringLength(60, ErrorMessage = "Máximo {1} caracteres.")]
         [Display(Name = "Nombre")]
+        [RegularExpression(Comodines.Alfabetico, ErrorMessage = Comodines.MensajeAlfabetico)]
         public string Nombre { get; set; } = string.Empty;
 
         [StringLength(200)]

@@ -1,3 +1,4 @@
+using BTP.Web.Helpers;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
@@ -26,6 +27,7 @@ namespace BTP.Web.Models
         [Required(ErrorMessage = "El título es obligatorio.")]
         [StringLength(100, MinimumLength = 5, ErrorMessage = "Entre {2} y {1} caracteres.")]
         [Display(Name = "Puesto")]
+        [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
         public string Titulo { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "Describe las actividades del puesto.")]
@@ -66,6 +68,7 @@ namespace BTP.Web.Models
         [Required(ErrorMessage = "Indica la ubicación.")]
         [StringLength(150)]
         [Display(Name = "Ubicación")]
+        [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
         public string Ubicacion { get; set; } = "Tulancingo, Hgo.";
 
         [Range(1, 100, ErrorMessage = "Entre {1} y {2} plazas.")]

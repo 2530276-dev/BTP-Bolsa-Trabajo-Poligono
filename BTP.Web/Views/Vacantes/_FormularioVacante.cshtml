@@ -7,7 +7,7 @@
 <div class="row g-5">
     <div class="md:col-8">
         <label asp-for="Titulo" class="form-label requerido"></label>
-        <input asp-for="Titulo" class="form-control" placeholder="Ej. Ayudante de cocina" />
+        <input asp-for="Titulo" class="form-control" data-comodin="alfanumerico" placeholder="Ej. Ayudante de cocina" />
         <span asp-validation-for="Titulo" class="field-validation-error"></span>
     </div>
 
@@ -67,7 +67,7 @@
 
     <div class="md:col-6">
         <label asp-for="Ubicacion" class="form-label requerido"></label>
-        <input asp-for="Ubicacion" class="form-control" />
+        <input asp-for="Ubicacion" class="form-control" data-comodin="alfanumerico" />
         <span asp-validation-for="Ubicacion" class="field-validation-error"></span>
     </div>
 
@@ -79,7 +79,7 @@
 
     <div class="sm:col-6 md:col-3">
         <label asp-for="FechaCierre" class="form-label"></label>
-        <input asp-for="FechaCierre" class="form-control" type="date" />
+        <input asp-for="FechaCierre" class="form-control" type="text" asp-format="{0:dd/MM/yyyy}" data-mascara="DD/MM/AAAA" inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" />
         <span asp-validation-for="FechaCierre" class="field-validation-error"></span>
     </div>
 </div>

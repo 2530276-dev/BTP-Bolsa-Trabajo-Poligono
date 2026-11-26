@@ -16,6 +16,7 @@ namespace BTP.Web.Data
 
             var contexto = proveedor.GetRequiredService<ApplicationDbContext>();
             var configuracion = proveedor.GetRequiredService<IConfiguration>();
+            var entorno = proveedor.GetRequiredService<IHostEnvironment>();
             var userManager = proveedor.GetRequiredService<UserManager<ApplicationUser>>();
             var roleManager = proveedor.GetRequiredService<RoleManager<IdentityRole>>();
 
@@ -40,7 +41,14 @@ namespace BTP.Web.Data
 
             // 2. Usuario administrador (datos en appsettings.json)
             var correoAdmin = configuracion["Administrador:Correo"] ?? "admin@btp.mx";
-            var passwordAdmin = configuracion["Administrador:Password"] ?? "Admin1234";
+            var passwordAdmin = configuracion["Administrador:Password"] ?? "Admin1234!";
+
+            // En el servidor real no se permite la contraseña de ejemplo
+            if (entorno.IsProduction() && (string.IsNullOrWhiteSpace(passwordAdmin) || passwordAdmin == "Admin1234" || passwordAdmin == "Admin1234!"))
+            {
+                throw new InvalidOperationException(
+                    "En producción configura una contraseña segura en 'Administrador:Password' (ver DESPLIEGUE.md).");
+            }
 
             await CrearUsuarioAsync(userManager, correoAdmin, passwordAdmin,
                 "Administración Centro Polígono Guadalupe", Roles.Administrador);
@@ -61,8 +69,10 @@ namespace BTP.Web.Data
                 await contexto.SaveChangesAsync();
             }
 
-            // 4. Datos de demostración (se pueden desactivar en appsettings.json)
-            if (configuracion.GetValue<bool>("SembrarDatosDemo") && !await contexto.Empresas.AnyAsync())
+            // 4. Datos de demostración: nunca en producción, aunque se active por error
+            var sembrarDemo = configuracion.GetValue<bool>("SembrarDatosDemo") && !entorno.IsProduction();
+
+            if (sembrarDemo && !await contexto.Empresas.AnyAsync())
             {
                 await SembrarDemoAsync(contexto, userManager);
             }
@@ -106,7 +116,7 @@ namespace BTP.Web.Data
 
         private static async Task SembrarDemoAsync(ApplicationDbContext contexto, UserManager<ApplicationUser> userManager)
         {
-            const string passwordDemo = "Demo1234";
+            const string passwordDemo = "Demo1234!";
 
             var categorias = await contexto.Categorias.ToDictionaryAsync(c => c.Nombre, c => c.Id);
 

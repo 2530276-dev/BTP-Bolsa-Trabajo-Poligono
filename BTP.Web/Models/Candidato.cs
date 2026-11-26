@@ -1,3 +1,4 @@
+using BTP.Web.Helpers;
 using System.ComponentModel.DataAnnotations;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
 
@@ -17,12 +18,13 @@ namespace BTP.Web.Models
         [Required(ErrorMessage = "El nombre es obligatorio.")]
         [StringLength(120)]
         [Display(Name = "Nombre completo")]
+        [RegularExpression(Comodines.Alfabetico, ErrorMessage = Comodines.MensajeAlfabetico)]
         public string NombreCompleto { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "El teléfono es obligatorio.")]
-        [Phone(ErrorMessage = "Teléfono no válido.")]
         [StringLength(15)]
         [Display(Name = "Teléfono")]
+        [RegularExpression(Comodines.Telefono, ErrorMessage = Comodines.MensajeTelefono)]
         public string Telefono { get; set; } = string.Empty;
 
         [DataType(DataType.Date)]
@@ -32,6 +34,7 @@ namespace BTP.Web.Models
         [Required(ErrorMessage = "Indica tu colonia.")]
         [StringLength(100)]
         [Display(Name = "Colonia")]
+        [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
         public string Colonia { get; set; } = string.Empty;
 
         [Display(Name = "Último grado de estudios")]
@@ -44,6 +47,7 @@ namespace BTP.Web.Models
 
         [StringLength(500)]
         [Display(Name = "Habilidades (separadas por coma)")]
+        [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
         public string? Habilidades { get; set; }
 
         // Ruta relativa del CV en PDF dentro de wwwroot/uploads/cv

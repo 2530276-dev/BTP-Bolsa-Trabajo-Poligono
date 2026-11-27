@@ -192,6 +192,23 @@
         </div>
     </footer>
 
+    <!-- Ventana de confirmación con el diseño de BTP (la usan los formularios con data-confirmar) -->
+    <dialog class="dialog" id="dialogoConfirmar" aria-labelledby="dialogoConfirmarTitulo" aria-describedby="dialogoConfirmarMensaje">
+        <div class="dialog-header">
+            <h2 class="dialog-title fs-lg d-flex align-items-center gap-3" id="dialogoConfirmarTitulo">
+                <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi bi-question-lg"></i></span>
+                <span data-dialogo="titulo">¿Estás seguro?</span>
+            </h2>
+        </div>
+        <div class="dialog-body">
+            <p class="mb-0 fg-2" id="dialogoConfirmarMensaje" data-dialogo="mensaje"></p>
+        </div>
+        <div class="dialog-footer">
+            <button type="button" class="btn-outline theme-secondary" data-dialogo="cancelar">Cancelar</button>
+            <button type="button" class="btn-solid theme-danger" data-dialogo="aceptar">Sí, continuar</button>
+        </div>
+    </dialog>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script type="module" src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

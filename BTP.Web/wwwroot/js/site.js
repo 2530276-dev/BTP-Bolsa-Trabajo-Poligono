@@ -1,12 +1,59 @@
 ﻿// BTP · scripts generales del sitio
 
-// Pide confirmación en formularios marcados con data-confirmar="mensaje"
+// ===== Ventana de confirmación =====
+// Los formularios con data-confirmar="mensaje" piden confirmación antes de enviarse.
+// Opcionales: data-confirmar-titulo, data-confirmar-boton y data-confirmar-tema (theme-danger, theme-warning...).
 document.addEventListener("submit", function (evento) {
     const formulario = evento.target;
     const mensaje = formulario.getAttribute("data-confirmar");
 
-    if (mensaje && !window.confirm(mensaje)) {
-        evento.preventDefault();
+    if (!mensaje || formulario.dataset.confirmado === "si") {
+        return;
+    }
+
+    evento.preventDefault();
+
+    const dialogo = document.getElementById("dialogoConfirmar");
+
+    // Si el navegador no soporta <dialog>, usa la confirmación normal
+    if (!dialogo || typeof dialogo.showModal !== "function") {
+        if (window.confirm(mensaje)) {
+            formulario.dataset.confirmado = "si";
+            formulario.requestSubmit();
+        }
+        return;
+    }
+
+    const aceptar = dialogo.querySelector('[data-dialogo="aceptar"]');
+
+    dialogo.querySelector('[data-dialogo="titulo"]').textContent =
+        formulario.getAttribute("data-confirmar-titulo") || "¿Estás seguro?";
+    dialogo.querySelector('[data-dialogo="mensaje"]').textContent = mensaje;
+    aceptar.textContent = formulario.getAttribute("data-confirmar-boton") || "Sí, continuar";
+    aceptar.className = "btn-solid " + (formulario.getAttribute("data-confirmar-tema") || "theme-danger");
+
+    dialogo.formularioPendiente = formulario;
+    dialogo.showModal();
+    dialogo.querySelector('[data-dialogo="cancelar"]').focus();
+});
+
+document.addEventListener("click", function (evento) {
+    const dialogo = document.getElementById("dialogoConfirmar");
+
+    if (!dialogo || !dialogo.open) {
+        return;
+    }
+
+    const accion = evento.target.closest("[data-dialogo]")?.getAttribute("data-dialogo");
+
+    if (accion === "aceptar") {
+        const formulario = dialogo.formularioPendiente;
+        dialogo.close();
+        formulario.dataset.confirmado = "si";
+        formulario.requestSubmit();
+    } else if (accion === "cancelar" || evento.target === dialogo) {
+        // Cancelar o clic fuera de la ventana
+        dialogo.close();
     }
 });
 

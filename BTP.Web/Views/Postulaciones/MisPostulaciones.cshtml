@@ -58,7 +58,9 @@ else
                     @if (postulacion.Estatus is EstatusPostulacion.Enviada or EstatusPostulacion.EnRevision)
                     {
                         <form asp-action="Retirar" asp-route-id="@postulacion.Id" method="post" class="mt-5"
-                              data-confirmar="¿Retirar tu postulación? La empresa ya no la verá como activa.">
+                              data-confirmar="La empresa ya no la verá como activa y no podrás deshacerlo."
+                              data-confirmar-titulo="¿Retirar tu postulación?"
+                              data-confirmar-boton="Sí, retirar">
                             <button type="submit" class="btn-text theme-danger btn-sm">
                                 <i class="bi bi-x-circle" aria-hidden="true"></i> Retirar postulación
                             </button>

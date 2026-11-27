@@ -112,7 +112,7 @@ else
                                     }
                                     else
                                     {
-                                        <form asp-action="Cerrar" asp-route-id="@vacante.Id" method="post" data-confirmar="¿Cerrar esta vacante? Ya no recibirá postulaciones.">
+                                        <form asp-action="Cerrar" asp-route-id="@vacante.Id" method="post" data-confirmar="Ya no recibirá postulaciones. Podrás reabrirla después." data-confirmar-titulo="¿Cerrar «@vacante.Titulo»?" data-confirmar-boton="Sí, cerrar" data-confirmar-tema="theme-warning">
                                             <button type="submit" class="btn-subtle theme-warning btn-sm" title="Cerrar">
                                                 <i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden">Cerrar</span>
                                             </button>

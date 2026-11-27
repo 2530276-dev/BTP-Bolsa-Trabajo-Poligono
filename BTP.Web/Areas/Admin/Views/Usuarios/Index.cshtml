@@ -53,7 +53,10 @@
                             @if (usuario.Rol != Roles.Administrador)
                             {
                                 <form asp-action="CambiarBloqueo" asp-route-id="@usuario.Id" method="post"
-                                      data-confirmar="@(usuario.Bloqueado ? "¿Desbloquear esta cuenta?" : "¿Bloquear esta cuenta? La persona no podrá iniciar sesión.")">
+                                      data-confirmar="@(usuario.Bloqueado ? "La persona podrá volver a iniciar sesión." : "La persona no podrá iniciar sesión hasta que la desbloquees.")"
+                                      data-confirmar-titulo="@(usuario.Bloqueado ? $"¿Desbloquear a {usuario.NombreCompleto}?" : $"¿Bloquear a {usuario.NombreCompleto}?")"
+                                      data-confirmar-boton="@(usuario.Bloqueado ? "Sí, desbloquear" : "Sí, bloquear")"
+                                      data-confirmar-tema="@(usuario.Bloqueado ? "theme-success" : "theme-danger")">
                                     <button type="submit" class="btn-sm @(usuario.Bloqueado ? "btn-subtle theme-success" : "btn-subtle theme-danger")">
                                         @(usuario.Bloqueado ? "Desbloquear" : "Bloquear")
                                     </button>

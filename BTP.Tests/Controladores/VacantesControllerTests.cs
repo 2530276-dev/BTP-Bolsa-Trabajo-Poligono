@@ -156,6 +156,26 @@ namespace BTP.Tests.Controladores
             Assert.Equal(EstatusVacante.Cerrada, (await _e.Db.Vacantes.SingleAsync()).Estatus);
         }
 
+        [Fact]
+        public async Task MisVacantes_SoloMuestraLasDeSuEmpresa()
+        {
+            var usuarioBarberia = await _e.CrearUsuarioAsync("empresa@demo.mx");
+            var usuarioUnas = await _e.CrearUsuarioAsync("unas@demo.mx");
+            var barberia = await _e.CrearEmpresaAsync(usuarioBarberia, nombre: "Barbería Don Chuy");
+            var unas = await _e.CrearEmpresaAsync(usuarioUnas, nombre: "Karla Nails Studio");
+            var categoria = await _e.CrearCategoriaAsync();
+
+            await _e.CrearVacanteAsync(barberia, categoria, "Barbero o barbera");
+            await _e.CrearVacanteAsync(unas, categoria, "Aplicadora de uñas");
+            await _e.CrearVacanteAsync(unas, categoria, "Recepcionista con LSM", EstatusVacante.EnRevision);
+
+            var resultado = await Controlador(usuarioBarberia, Roles.Empresa).MisVacantes();
+
+            var vista = Assert.IsType<ViewResult>(resultado);
+            var vacantes = Assert.IsType<List<Vacante>>(vista.Model);
+            Assert.Equal("Barbero o barbera", Assert.Single(vacantes).Titulo);
+        }
+
         public void Dispose() => _e.Dispose();
     }
 }

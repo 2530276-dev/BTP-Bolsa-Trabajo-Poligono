@@ -122,7 +122,7 @@ Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la
 
 ## Pruebas
 
-El proyecto `BTP.Tests` tiene **119 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
+El proyecto `BTP.Tests` tiene **120 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
 Se ejecutan desde la carpeta de `BTP.sln` con:
 
 ```powershell

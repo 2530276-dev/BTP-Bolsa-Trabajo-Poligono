@@ -49,7 +49,7 @@ Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda
 | ID | Caso de prueba | Pasos principales | Resultado esperado | Estado |
 |---|---|---|---|---|
 | PM-01 | Registro con correo y contraseña | Crear cuenta → *Busco empleo* → llenar datos | Entra a *Completa tu perfil* y llega correo de bienvenida | ⏳ Pendiente |
-| PM-01b | Reglas de la contraseña | En *Crear cuenta* escribir `Rosa2026` y luego agregar `#` | La lista palomea cada regla; sin carácter especial no deja crear la cuenta | ⏳ Pendiente |
+| PM-01b | Reglas de la contraseña | En *Crear cuenta* escribir `Rosa2026` y luego agregar `#` | La lista palomea cada regla; sin carácter especial no deja crear la cuenta |✅ ejecutada |
 | PM-02 | Inicio de sesión con **Google** (usuario nuevo) | *Continuar con Google* → elegir cuenta → *Un paso más* | Cuenta creada con el nombre de Google | ✅ Ejecutada |
 | PM-03 | Correo de bienvenida | Después de PM-02, revisar Mailtrap | Llega *Bienvenido a la Bolsa de Trabajo Polígono* | ✅ Ejecutada |
 | PM-04 | Solicitar recuperación de contraseña | *¿Olvidaste tu contraseña?* → correo | Llega *Restablece tu contraseña de BTP* a Mailtrap | ✅ Ejecutada |
@@ -68,7 +68,7 @@ Actualiza la columna **Estado** cada vez que el equipo ejecute un caso, y guarda
 | PM-17 | Bloquear y desbloquear usuario | Panel → Usuarios → Bloquear → intentar entrar | La cuenta bloqueada no puede iniciar sesión | ⏳ Pendiente |
 | PM-18 | Acceso denegado por rol | Como candidato abrir `/Admin/Panel` | Página *No tienes permiso* | ⏳ Pendiente |
 | PM-19 | Diseño responsivo | Abrir BTP en el celular o con F12 → vista móvil | El menú se vuelve botón y el contenido se acomoda | ⏳ Pendiente |
-| PM-20 | Comodines y máscaras de captura | En *Mi perfil* escribir `7759876543` en Teléfono, `02112003` en Fecha de nacimiento y números en Nombre; en *Datos de la empresa* escribir el RFC en minúsculas | Teléfono `775-987-6543`, fecha `02/11/2003`, el nombre no acepta números y el RFC se pasa a mayúsculas; `31/02/2026` muestra error | ⏳ Pendiente |
+| PM-20 | Comodines y máscaras de captura | En *Mi perfil* escribir `7759876543` en Teléfono, `02112003` en Fecha de nacimiento y números en Nombre; en *Datos de la empresa* escribir el RFC en minúsculas | Teléfono `775-987-6543`, fecha `02/11/2003`, el nombre no acepta números y el RFC se pasa a mayúsculas; `31/02/2026` muestra error | ✅ Ejecutada |
 
 **Resumen manual:** 10 ejecutadas · 11 pendientes · 21 en total.
 

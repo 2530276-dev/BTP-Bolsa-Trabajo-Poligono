@@ -239,10 +239,10 @@ namespace BTP.Web.Data
                 },
                 new Vacante
                 {
-                    EmpresaId = barberia.Id,
+                    EmpresaId = velas.Id,
                     CategoriaId = categorias["Velas y artesanías"],
                     Titulo = "Elaboración de velas aromáticas por pedido",
-                    Descripcion = "Producir velas aromáticas para venta en la barbería y en temporada navideña.",
+                    Descripcion = "Producir velas aromáticas y decorativas para venta en tianguis y pedidos de temporada.",
                     Requisitos = "Haber tomado el taller de velas. Se puede trabajar desde casa.",
                     SalarioMinimo = 3000,
                     Jornada = TipoJornada.PorHoras,

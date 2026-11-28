@@ -74,7 +74,10 @@
                 </div>
             </div>
 
-            <button type="submit" class="btn-solid theme-primary justify-self-start">Guardar perfil</button>
+            <div class="d-flex flex-wrap gap-3">
+                <button type="submit" class="btn-solid theme-primary">Guardar perfil</button>
+                <a asp-controller="Vacantes" asp-action="Index" class="btn-outline theme-secondary" data-regresar>Cancelar</a>
+            </div>
         </div>
     </form>
 </div>

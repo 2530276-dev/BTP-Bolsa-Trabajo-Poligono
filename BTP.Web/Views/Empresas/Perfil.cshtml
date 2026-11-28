@@ -88,10 +88,7 @@
 
             <div class="d-flex flex-wrap gap-3">
                 <button type="submit" class="btn-solid theme-primary">@(esNueva ? "Enviar a validación" : "Guardar cambios")</button>
-                @if (!esNueva)
-                {
-                    <a asp-controller="Vacantes" asp-action="MisVacantes" class="btn-outline theme-secondary">Cancelar</a>
-                }
+                <a asp-controller="Vacantes" asp-action="MisVacantes" class="btn-outline theme-secondary" data-regresar>Cancelar</a>
             </div>
         </div>
     </form>

@@ -1,5 +1,29 @@
 ﻿// BTP · scripts generales del sitio
 
+// ===== Botón "Regresar" =====
+// Regresa a la pantalla anterior del historial si venía de BTP;
+// si se abrió directo (por ejemplo desde un correo), va a la dirección del enlace.
+document.addEventListener("click", function (evento) {
+    const boton = evento.target.closest("[data-regresar]");
+
+    if (!boton) {
+        return;
+    }
+
+    let vieneDeBtp = false;
+
+    try {
+        vieneDeBtp = document.referrer !== "" && new URL(document.referrer).origin === window.location.origin;
+    } catch (error) {
+        vieneDeBtp = false;
+    }
+
+    if (vieneDeBtp && window.history.length > 1) {
+        evento.preventDefault();
+        window.history.back();
+    }
+});
+
 // ===== Ventana de confirmación =====
 // Los formularios con data-confirmar="mensaje" piden confirmación antes de enviarse.
 // Opcionales: data-confirmar-titulo, data-confirmar-boton y data-confirmar-tema (theme-danger, theme-warning...).

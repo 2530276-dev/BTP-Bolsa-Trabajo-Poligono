@@ -122,6 +122,10 @@ namespace BTP.Web.Controllers
             var urlRegreso = Url.Action(nameof(CallbackExterno), "Cuenta", new { returnUrl, tipo });
             var propiedades = _signInManager.ConfigureExternalAuthenticationProperties(proveedor, urlRegreso);
 
+            // Google siempre muestra el selector de cuentas ("Elige una cuenta" / "Usar otra cuenta"),
+            // aunque el navegador ya tenga una sesión de Google abierta
+            propiedades.SetParameter("prompt", "select_account");
+
             return Challenge(propiedades, proveedor);
         }
 

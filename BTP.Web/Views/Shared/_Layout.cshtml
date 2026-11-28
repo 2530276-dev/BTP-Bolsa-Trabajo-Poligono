@@ -11,6 +11,14 @@
         var mismaAccion = act == null || string.Equals(accion, act, StringComparison.OrdinalIgnoreCase);
         return mismaArea && mismoCtrl && mismaAccion ? "active" : "";
     }
+
+    // Botón "Regresar": en todas las pantallas menos la página de inicio.
+    // Si no hay página anterior en el historial, lleva a esta dirección de respaldo.
+    var esInicio = string.IsNullOrEmpty(area) && controlador == "Home" && accion == "Index";
+    var urlRespaldo = ViewData["UrlRegresar"] as string
+        ?? (area == "Admin" && controlador != "Panel"
+            ? Url.Action("Index", "Panel", new { area = "Admin" })
+            : Url.Action("Index", "Home", new { area = "" }));
 }
 <!DOCTYPE html>
 <html lang="es-MX" data-bs-theme="light">
@@ -154,6 +162,14 @@
         {
             <div class="container pt-9">
                 <partial name="_Mensajes" />
+
+                @if (!esInicio)
+                {
+                    <a href="@urlRespaldo" class="btn-outline theme-secondary btn-sm mb-6 boton-regresar" data-regresar>
+                        <i class="bi bi-arrow-left" aria-hidden="true"></i> Regresar
+                    </a>
+                }
+
                 @RenderBody()
             </div>
         }

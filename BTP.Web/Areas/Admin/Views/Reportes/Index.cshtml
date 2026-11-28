@@ -1,0 +1,281 @@
+@model ReporteMensualViewModel
+@{
+    ViewData["Title"] = $"Reporte mensual · {Model.NombreMes}";
+
+    var mesAnterior = new DateTime(Model.Anio, Model.Mes, 1).AddMonths(-1);
+    var mesSiguiente = new DateTime(Model.Anio, Model.Mes, 1).AddMonths(1);
+    var hayMesSiguiente = mesSiguiente <= new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+    var maximoDia = Math.Max(1, Model.PostulacionesPorDia.DefaultIfEmpty(0).Max());
+    var maximoCategoria = Math.Max(1, Model.PostulacionesPorCategoria.Select(c => c.Total).DefaultIfEmpty(0).Max());
+    var nombresMeses = new System.Globalization.CultureInfo("es-MX").DateTimeFormat.MonthNames;
+    var tiposActividad = Model.Actividad.Select(e => e.Tipo).Distinct().OrderBy(t => t).ToList();
+
+    // Diferencia contra el mes anterior: texto y color
+    (string Texto, string Clase, string Icono) Comparar(int actual, int anterior)
+    {
+        var diferencia = actual - anterior;
+
+        if (diferencia > 0)
+        {
+            return ($"+{diferencia} vs mes anterior", "fg-success", "bi-arrow-up-right");
+        }
+
+        if (diferencia < 0)
+        {
+            return ($"{diferencia} vs mes anterior", "fg-danger", "bi-arrow-down-right");
+        }
+
+        return ("Igual que el mes anterior", "fg-3", "bi-dash");
+    }
+
+    var desgloseUsuarios = $"{Model.Actual.CandidatosNuevos} {(Model.Actual.CandidatosNuevos == 1 ? "candidato" : "candidatos")} · "
+        + $"{Model.Actual.EmpresasNuevas} {(Model.Actual.EmpresasNuevas == 1 ? "empresa" : "empresas")}";
+
+    var indicadores = new List<(string Titulo, string? Detalle, int Actual, int Anterior, string Icono)>
+    {
+        ("Usuarios nuevos", desgloseUsuarios, Model.Actual.UsuariosNuevos, Model.Anterior.UsuariosNuevos, "bi-person-plus"),
+        ("Vacantes publicadas", null, Model.Actual.VacantesPublicadas, Model.Anterior.VacantesPublicadas, "bi-briefcase"),
+        ("Postulaciones", null, Model.Actual.Postulaciones, Model.Anterior.Postulaciones, "bi-send"),
+        ("Contrataciones", $"{Model.Actual.TasaContratacion}% de las postulaciones", Model.Actual.Contrataciones, Model.Anterior.Contrataciones, "bi-trophy")
+    };
+}
+
+<!-- Encabezado: título, mes y acciones en una sola barra -->
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-5 mb-8">
+    <div>
+        <h1 class="mb-1">Reporte mensual</h1>
+        <p class="fg-2 mb-0">Lo que pasó en la Bolsa de Trabajo Polígono en <strong>@Model.NombreMes</strong>.</p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 no-imprimir">
+        <form asp-action="Index" method="get" class="selector-mes" id="formularioMes">
+            <a asp-action="Index" asp-route-anio="@mesAnterior.Year" asp-route-mes="@mesAnterior.Month" class="btn-outline theme-secondary" title="Mes anterior">
+                <i class="bi bi-chevron-left" aria-hidden="true"></i><span class="visually-hidden">Mes anterior</span>
+            </a>
+
+            <select name="mes" class="form-control" aria-label="Mes" data-enviar-al-cambiar>
+                @for (var m = 1; m <= 12; m++)
+                {
+                    var nombre = char.ToUpper(nombresMeses[m - 1][0]) + nombresMeses[m - 1][1..];
+
+                    if (m == Model.Mes)
+                    {
+                        <option value="@m" selected>@nombre</option>
+                    }
+                    else
+                    {
+                        <option value="@m">@nombre</option>
+                    }
+                }
+            </select>
+
+            <select name="anio" class="form-control" aria-label="Año" data-enviar-al-cambiar>
+                @for (var a = DateTime.Today.Year; a >= DateTime.Today.Year - 3; a--)
+                {
+                    if (a == Model.Anio)
+                    {
+                        <option value="@a" selected>@a</option>
+                    }
+                    else
+                    {
+                        <option value="@a">@a</option>
+                    }
+                }
+            </select>
+
+            @if (hayMesSiguiente)
+            {
+                <a asp-action="Index" asp-route-anio="@mesSiguiente.Year" asp-route-mes="@mesSiguiente.Month" class="btn-outline theme-secondary" title="Mes siguiente">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i><span class="visually-hidden">Mes siguiente</span>
+                </a>
+            }
+            else
+            {
+                <span class="btn-outline theme-secondary disabled" aria-disabled="true" title="Es el mes actual">
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </span>
+            }
+
+            <noscript><button type="submit" class="btn-solid theme-primary">Ver</button></noscript>
+        </form>
+
+        <button type="button" class="btn-outline theme-secondary" onclick="window.print()">
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir / PDF
+        </button>
+        <a asp-action="ExportarCsv" asp-route-anio="@Model.Anio" asp-route-mes="@Model.Mes" class="btn-solid theme-primary">
+            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel (CSV)
+        </a>
+    </div>
+</div>
+
+<!-- Indicadores -->
+<section class="row g-4 mb-9" aria-label="Indicadores del mes">
+    @foreach (var indicador in indicadores)
+    {
+        var comparacion = Comparar(indicador.Actual, indicador.Anterior);
+        <div class="col-6 lg:col-3">
+            <div class="cifra h-100">
+                <div class="d-flex justify-content-between align-items-start">
+                    <div class="cifra-numero">@indicador.Actual</div>
+                    <i class="bi @indicador.Icono fs-xl fg-3" aria-hidden="true"></i>
+                </div>
+                <div class="fg-2">@indicador.Titulo</div>
+                @if (indicador.Detalle != null)
+                {
+                    <div class="fs-sm fg-3">@indicador.Detalle</div>
+                }
+                <div class="fs-xs mt-2 @comparacion.Clase">
+                    <i class="bi @comparacion.Icono" aria-hidden="true"></i> @comparacion.Texto
+                </div>
+            </div>
+        </div>
+    }
+</section>
+
+<!-- Postulaciones por día -->
+<section class="card mb-9">
+    <div class="card-header"><strong>Postulaciones por día</strong></div>
+    <div class="card-body">
+        @if (Model.Actual.Postulaciones == 0)
+        {
+            <p class="fg-2 mb-0">No hubo postulaciones en este mes.</p>
+        }
+        else
+        {
+            <div class="grafica-dias" role="img" aria-label="Gráfica de postulaciones por día de @Model.NombreMes">
+                @for (var i = 0; i < Model.PostulacionesPorDia.Count; i++)
+                {
+                    var total = Model.PostulacionesPorDia[i];
+                    var altura = total * 100 / maximoDia;
+                    <div class="columna-dia" title="Día @(i + 1): @total postulaciones">
+                        <span class="barra-dia" style="height: @altura%"></span>
+                        <span class="etiqueta-dia">@((i + 1) % 5 == 0 || i == 0 ? (i + 1).ToString() : "")</span>
+                    </div>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+<div class="row g-7 mb-9">
+    <!-- Categorías -->
+    <div class="lg:col-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>Postulaciones por taller / categoría</strong></div>
+            <div class="card-body d-grid gap-4">
+                @if (Model.PostulacionesPorCategoria.Count == 0)
+                {
+                    <p class="fg-2 mb-0">Sin datos en este mes.</p>
+                }
+                @foreach (var categoria in Model.PostulacionesPorCategoria)
+                {
+                    <div>
+                        <div class="d-flex justify-content-between fs-sm mb-1">
+                            <span><i class="bi @categoria.Icono fg-3" aria-hidden="true"></i> @categoria.Nombre</span>
+                            <strong>@categoria.Total</strong>
+                        </div>
+                        <div class="barra-grafica" role="img" aria-label="@categoria.Nombre: @categoria.Total postulaciones">
+                            <span style="width: @(categoria.Total * 100 / maximoCategoria)%"></span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <!-- Vacantes más solicitadas -->
+    <div class="lg:col-6">
+        <div class="card h-100">
+            <div class="card-header"><strong>Vacantes más solicitadas</strong></div>
+            <ul class="list-group list-group-flush">
+                @if (Model.VacantesMasSolicitadas.Count == 0)
+                {
+                    <li class="list-group-item fg-2">Sin postulaciones en este mes.</li>
+                }
+                @foreach (var vacante in Model.VacantesMasSolicitadas)
+                {
+                    <li class="list-group-item d-flex justify-content-between align-items-center gap-3">
+                        <span>
+                            <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@vacante.Id">@vacante.Titulo</a>
+                            <span class="d-block fs-sm fg-3">@vacante.Empresa</span>
+                        </span>
+                        <span class="badge badge-subtle theme-primary">@vacante.Postulaciones @(vacante.Postulaciones == 1 ? "postulación" : "postulaciones")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Bitácora de actividad -->
+<section class="card">
+    <div class="card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <strong>Actividad del mes (@Model.Actividad.Count)</strong>
+
+            @if (tiposActividad.Count > 1)
+            {
+                <div class="d-flex flex-wrap gap-2 no-imprimir" role="group" aria-label="Filtrar actividad">
+                    <button type="button" class="btn-solid theme-primary btn-sm" data-filtro-actividad="">Todo</button>
+                    @foreach (var tipo in tiposActividad)
+                    {
+                        <button type="button" class="btn-outline theme-secondary btn-sm" data-filtro-actividad="@tipo">@tipo</button>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Model.Actividad.Count == 0)
+    {
+        <div class="card-body fg-2">No hubo actividad registrada en este mes.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush" id="listaActividad">
+            @foreach (var evento in Model.Actividad)
+            {
+                <li class="list-group-item d-flex gap-4 align-items-start" data-tipo="@evento.Tipo">
+                    <span class="icono-cuadro" aria-hidden="true"><i class="bi @evento.Icono"></i></span>
+                    <div class="flex-grow-1">
+                        <div class="d-flex flex-wrap gap-2 align-items-center mb-1">
+                            <span class="badge badge-subtle theme-secondary">@evento.Tipo</span>
+                            <span class="fs-sm fg-3">@evento.Fecha.ToString("dd/MM/yyyy HH:mm")</span>
+                        </div>
+                        <div>@evento.Descripcion</div>
+                    </div>
+                    @if (evento.Controlador != null && evento.Id != null)
+                    {
+                        <a asp-controller="@evento.Controlador" asp-action="Detalles" asp-route-id="@evento.Id" class="btn-text theme-primary btn-sm no-imprimir">Ver</a>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        // Al cambiar el mes o el año se carga el reporte sin botón extra
+        document.querySelectorAll("[data-enviar-al-cambiar]").forEach(function (lista) {
+            lista.addEventListener("change", function () {
+                document.getElementById("formularioMes").submit();
+            });
+        });
+
+        // Filtra la bitácora por tipo de evento
+        document.querySelectorAll("[data-filtro-actividad]").forEach(function (boton) {
+            boton.addEventListener("click", function () {
+                const tipo = this.getAttribute("data-filtro-actividad");
+
+                document.querySelectorAll("#listaActividad [data-tipo]").forEach(function (fila) {
+                    fila.hidden = tipo !== "" && fila.getAttribute("data-tipo") !== tipo;
+                });
+
+                document.querySelectorAll("[data-filtro-actividad]").forEach(function (otro) {
+                    otro.className = (otro === boton ? "btn-solid theme-primary" : "btn-outline theme-secondary") + " btn-sm";
+                });
+            });
+        });
+    </script>
+}

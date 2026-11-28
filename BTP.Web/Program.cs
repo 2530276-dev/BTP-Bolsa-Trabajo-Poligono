@@ -84,6 +84,9 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
 builder.Services.Configure<OpcionesCorreo>(builder.Configuration.GetSection("Correo"));
 builder.Services.AddScoped<IServicioCorreo, ServicioCorreoSmtp>();
 
+// Reporte mensual del administrador
+builder.Services.AddScoped<ServicioReportes>();
+
 builder.Services.ConfigureApplicationCookie(opciones =>
 {
     opciones.LoginPath = "/Cuenta/IniciarSesion";

@@ -7,8 +7,6 @@
 <h1 class="mb-1">Vacantes</h1>
 <p class="fg-2 mb-7">Revisa que cada vacante tenga información clara y legal antes de publicarla.</p>
 
-<partial name="_MenuAdmin" />
-
 <div class="d-flex flex-wrap gap-2 mb-6">
     <a asp-action="Index" class="btn-sm @(filtro == null ? "btn-solid theme-primary" : "btn-outline theme-secondary")">Todas</a>
     @foreach (var estatus in Enum.GetValues<EstatusVacante>())

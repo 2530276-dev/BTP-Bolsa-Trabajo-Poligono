@@ -60,42 +60,58 @@
 
                 <div class="drawer-body">
                     <ul class="navbar-nav">
-                        <li class="nav-item">
-                            <a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Activo("Vacantes", "Index")" asp-area="" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link @Activo("Empresas", "Index")" asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a>
-                        </li>
-
-                        @if (User.IsInRole(Roles.Candidato))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Postulaciones", "MisPostulaciones")" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">Mis postulaciones</a>
-                            </li>
-                        }
-
-                        @if (User.IsInRole(Roles.Empresa))
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
-                            </li>
-                        }
-
                         @if (User.IsInRole(Roles.Administrador))
                         {
+                            // El administrador ve directamente las secciones de su panel (un solo menú)
                             <li class="nav-item">
-                                <a class="nav-link @(area == "Admin" ? "active" : "")" asp-area="Admin" asp-controller="Panel" asp-action="Index">
-                                    <i class="bi bi-speedometer2" aria-hidden="true"></i> Panel
-                                </a>
+                                <a class="nav-link @Activo("Panel", null, "Admin")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Resumen</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Empresas", null, "Admin")" asp-area="Admin" asp-controller="Empresas" asp-action="Index">Empresas</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Vacantes", null, "Admin")" asp-area="Admin" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Categorias", null, "Admin")" asp-area="Admin" asp-controller="Categorias" asp-action="Index">Categorías</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Usuarios", null, "Admin")" asp-area="Admin" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Reportes", null, "Admin")" asp-area="Admin" asp-controller="Reportes" asp-action="Index">Reporte mensual</a>
                             </li>
                         }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Vacantes", "Index")" asp-area="" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Empresas", "Index")" asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a>
+                            </li>
 
-                        <li class="nav-item">
-                            <a class="nav-link @Activo("Home", "AcercaDe")" asp-area="" asp-controller="Home" asp-action="AcercaDe">Acerca de</a>
-                        </li>
+                            @if (User.IsInRole(Roles.Candidato))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Postulaciones", "MisPostulaciones")" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">Mis postulaciones</a>
+                                </li>
+                            }
+
+                            @if (User.IsInRole(Roles.Empresa))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
+                                </li>
+                            }
+
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Home", "AcercaDe")" asp-area="" asp-controller="Home" asp-action="AcercaDe">Acerca de</a>
+                            </li>
+                        }
                     </ul>
 
                     <div class="d-flex flex-wrap align-items-center gap-3 lg:ms-auto mt-6 lg:mt-0">
@@ -108,13 +124,11 @@
                                     <i class="bi bi-chevron-down fs-xs" aria-hidden="true"></i>
                                 </button>
                                 <div class="menu">
+                                    @* Solo opciones de la cuenta; la navegación está en la barra *@
                                     @if (User.IsInRole(Roles.Candidato))
                                     {
                                         <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Perfil">
                                             <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil y CV
-                                        </a>
-                                        <a class="menu-item" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">
-                                            <i class="bi bi-send-check" aria-hidden="true"></i> Mis postulaciones
                                         </a>
                                     }
                                     @if (User.IsInRole(Roles.Empresa))
@@ -122,14 +136,11 @@
                                         <a class="menu-item" asp-area="" asp-controller="Empresas" asp-action="Perfil">
                                             <i class="bi bi-building" aria-hidden="true"></i> Datos de la empresa
                                         </a>
-                                        <a class="menu-item" asp-area="" asp-controller="Vacantes" asp-action="Crear">
-                                            <i class="bi bi-plus-circle" aria-hidden="true"></i> Publicar vacante
-                                        </a>
                                     }
                                     @if (User.IsInRole(Roles.Administrador))
                                     {
-                                        <a class="menu-item" asp-area="Admin" asp-controller="Panel" asp-action="Index">
-                                            <i class="bi bi-speedometer2" aria-hidden="true"></i> Panel de administración
+                                        <a class="menu-item" asp-area="" asp-controller="Home" asp-action="Index">
+                                            <i class="bi bi-globe2" aria-hidden="true"></i> Ver el sitio público
                                         </a>
                                     }
                                     <hr class="menu-divider" />
@@ -188,15 +199,7 @@
                         a las personas de Tulancingo con empleos cercanos y empresas confiables.
                     </p>
                 </div>
-                <div class="sm:col-6 md:col-3">
-                    <h2 class="fs-sm fw-semibold text-uppercase fg-3">Explora</h2>
-                    <ul class="list-unstyled d-grid gap-2 mb-0">
-                        <li><a asp-area="" asp-controller="Vacantes" asp-action="Index">Buscar vacantes</a></li>
-                        <li><a asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a></li>
-                        <li><a asp-area="" asp-controller="Cuenta" asp-action="Registro" asp-route-tipo="Empresa">Publicar vacantes</a></li>
-                    </ul>
-                </div>
-                <div class="sm:col-6 md:col-3">
+                <div class="md:col-6 lg:col-4 lg:ms-auto">
                     <h2 class="fs-sm fw-semibold text-uppercase fg-3">Contacto</h2>
                     <ul class="list-unstyled d-grid gap-2 mb-0 fg-2">
                         <li><i class="bi bi-geo-alt" aria-hidden="true"></i> Polígono Guadalupe, Tulancingo, Hgo.</li>

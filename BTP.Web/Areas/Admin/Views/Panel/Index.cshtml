@@ -5,10 +5,8 @@
     var totalPostulaciones = Math.Max(1, Model.Postulaciones);
 }
 
-<h1 class="mb-1">Panel de administración</h1>
-<p class="fg-2 mb-7">Centro de Desarrollo Comunitario Polígono Guadalupe</p>
-
-<partial name="_MenuAdmin" />
+<h1 class="mb-1">Resumen</h1>
+<p class="fg-2 mb-7">Totales de la bolsa de trabajo desde que empezó a funcionar.</p>
 
 <!-- Tarjetas de resumen -->
 <div class="row g-5 mb-9">
@@ -42,12 +40,7 @@
     <!-- Pendientes -->
     <div class="lg:col-6">
         <div class="card h-100">
-            <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <strong>Empresas pendientes</strong>
-                    <a asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente" class="fs-sm">Ver todas</a>
-                </div>
-            </div>
+            <div class="card-header"><strong>Empresas pendientes</strong></div>
             <ul class="list-group list-group-flush">
                 @if (Model.UltimasEmpresasPendientes.Count == 0)
                 {
@@ -69,12 +62,7 @@
 
     <div class="lg:col-6">
         <div class="card h-100">
-            <div class="card-header">
-                <div class="d-flex justify-content-between align-items-center">
-                    <strong>Vacantes en revisión</strong>
-                    <a asp-controller="Vacantes" asp-action="Index" asp-route-estatus="@EstatusVacante.EnRevision" class="fs-sm">Ver todas</a>
-                </div>
-            </div>
+            <div class="card-header"><strong>Vacantes en revisión</strong></div>
             <ul class="list-group list-group-flush">
                 @if (Model.UltimasVacantesEnRevision.Count == 0)
                 {

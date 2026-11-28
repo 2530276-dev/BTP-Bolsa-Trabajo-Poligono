@@ -4,13 +4,6 @@
     ViewData["Title"] = vacante.Titulo;
 }
 
-<nav aria-label="Ruta de navegación" class="mb-6">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Index">Vacantes</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@vacante.Titulo</li>
-    </ol>
-</nav>
-
 @if (!vacante.EstaVigente)
 {
     <div class="alert theme-warning mb-7">

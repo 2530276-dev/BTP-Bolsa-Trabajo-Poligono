@@ -272,15 +272,6 @@ h3 {
     background: var(--btp-verde-500);
 }
 
-.menu-admin .nav-link {
-    border-radius: 0.625rem;
-}
-
-.menu-admin .nav-link.active {
-    background: var(--btp-verde-600);
-    color: #ffffff;
-}
-
 /* ---------- Pie de página ---------- */
 .pie {
     background: var(--btp-fondo-suave);
@@ -316,5 +307,84 @@ h3 {
             opacity: 1;
             transform: none;
         }
+    }
+}
+
+/* ---------- Reporte mensual ---------- */
+.selector-mes {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.selector-mes select {
+    width: auto;
+}
+
+.selector-mes .disabled {
+    opacity: 0.4;
+    pointer-events: none;
+}
+
+.grafica-dias {
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 180px;
+    padding-bottom: 1.25rem;
+}
+
+.columna-dia {
+    position: relative;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+}
+
+.barra-dia {
+    display: block;
+    min-height: 2px;
+    border-radius: 4px 4px 0 0;
+    background: var(--btp-verde-500);
+}
+
+.columna-dia:hover .barra-dia {
+    background: var(--btp-ambar-500);
+}
+
+.etiqueta-dia {
+    position: absolute;
+    bottom: -1.25rem;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    color: var(--bs-fg-3, #6b7280);
+}
+
+/* ---------- Impresión (Imprimir / guardar como PDF) ---------- */
+@media print {
+    .barra-principal,
+    .pie,
+    .boton-regresar,
+    .no-imprimir,
+    .alert {
+        display: none !important;
+    }
+
+    body {
+        background: #ffffff;
+    }
+
+    .card,
+    .cifra {
+        break-inside: avoid;
+    }
+
+    .barra-dia,
+    .barra-grafica > span {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
     }
 }

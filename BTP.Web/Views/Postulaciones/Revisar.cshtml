@@ -10,14 +10,6 @@
         .Select(e => new Microsoft.AspNetCore.Mvc.Rendering.SelectListItem(e.Nombre(), e.ToString(), e == formulario.Estatus));
 }
 
-<nav aria-label="Ruta de navegación" class="mb-6">
-    <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a></li>
-        <li class="breadcrumb-item"><a class="breadcrumb-link" asp-action="Candidatos" asp-route-id="@Model.VacanteId">Postulantes</a></li>
-        <li class="breadcrumb-item active" aria-current="page">@candidato.NombreCompleto</li>
-    </ol>
-</nav>
-
 <div class="row g-9">
     <section class="lg:col-7">
         <div class="d-flex align-items-center gap-5 mb-7">

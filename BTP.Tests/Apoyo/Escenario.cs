@@ -46,19 +46,32 @@ namespace BTP.Tests.Apoyo
 
         // ----- Datos de ejemplo -----
 
-        public async Task<ApplicationUser> CrearUsuarioAsync(string correo, string nombre = "Usuario de prueba")
+        public async Task<ApplicationUser> CrearUsuarioAsync(string correo, string nombre = "Usuario de prueba", DateTime? fechaRegistro = null)
         {
             var usuario = new ApplicationUser
             {
                 UserName = correo,
                 Email = correo,
-                NombreCompleto = nombre
+                NombreCompleto = nombre,
+                FechaRegistro = fechaRegistro ?? DateTime.Now
             };
 
             var resultado = await Usuarios.CreateAsync(usuario, "Prueba2026");
             Assert.True(resultado.Succeeded, string.Join(", ", resultado.Errors.Select(e => e.Description)));
 
             return usuario;
+        }
+
+        public async Task AsignarRolAsync(ApplicationUser usuario, string rol)
+        {
+            var roles = _alcance.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+
+            if (!await roles.RoleExistsAsync(rol))
+            {
+                await roles.CreateAsync(new IdentityRole(rol));
+            }
+
+            await Usuarios.AddToRoleAsync(usuario, rol);
         }
 
         public async Task<Categoria> CrearCategoriaAsync(string nombre = "Barbería")

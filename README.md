@@ -38,7 +38,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Vacantes y búsqueda | Público / Empresa | Buscar con filtros y paginación. La empresa crea, edita, cierra, reabre y elimina sus vacantes |
 | Postulaciones | Candidato / Empresa | El candidato se postula y ve su estatus. La empresa revisa perfil y CV y cambia el estatus; el candidato recibe un correo |
 | Empresas | Empresa / Público | Registro de datos de la empresa. Directorio público de empresas aprobadas |
-| Panel de administración | Administrador | Valida empresas, modera vacantes, CRUD de categorías, bloqueo de usuarios y reportes |
+| Panel de administración | Administrador | Valida empresas, modera vacantes, CRUD de categorías, bloqueo de usuarios y **reporte mensual** (indicadores vs mes anterior, gráfica por día, bitácora, exportar a Excel/PDF) |
 
 ## Cómo ejecutarlo
 
@@ -117,12 +117,12 @@ Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la
 1. **Crear cuenta → Continuar con Google** → elegir *Busco empleo* → el correo de bienvenida aparece en Mailtrap.
 2. Completar el perfil, subir un CV en PDF y postularse a *Barbero o barbera*.
 3. Entrar como **empresa@demo.mx** → *Mis vacantes* → *Postulantes* → *Revisar* → cambiar a **Entrevista** con un comentario → el correo al candidato aparece en Mailtrap.
-4. Entrar como **admin@btp.mx** → *Panel* → aprobar *Velas Luz de Tulancingo* y publicar la vacante en revisión.
+4. Entrar como **admin@btp.mx** → *Empresas* → aprobar *Velas Luz de Tulancingo*, y en *Vacantes* publicar la que está en revisión.
 5. Cerrar sesión → *¿Olvidaste tu contraseña?* → abrir el enlace del correo y crear una nueva.
 
 ## Pruebas
 
-El proyecto `BTP.Tests` tiene **120 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
+El proyecto `BTP.Tests` tiene **129 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
 Se ejecutan desde la carpeta de `BTP.sln` con:
 
 ```powershell
@@ -160,14 +160,14 @@ BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 └── Controladores/          Vacantes, postulaciones y panel de administración
 
 BTP.Web/
-├── Areas/Admin/            Panel del Centro (Panel, Empresas, Vacantes, Categorías, Usuarios)
+├── Areas/Admin/            Panel del Centro (Resumen, Empresas, Vacantes, Categorías, Usuarios, Reporte mensual)
 ├── ArchivosPrivados/       CVs, llaves de cifrado y copias de correos de prueba (no se suben a GitHub)
 ├── Controllers/            Home, Cuenta (correo y Google), Vacantes, Postulaciones, Empresas, Candidatos
 ├── Data/                   ApplicationDbContext (relaciones) y SeedData (datos iniciales)
 ├── Helpers/                Roles, textos de enums y errores de Identity en español
 ├── Migrations/             Migraciones de Entity Framework
 ├── Models/                 Entidades con Data Annotations y ViewModels
-├── Services/               Servicio de correo (SMTP) y plantillas HTML de los correos
+├── Services/               Servicio de correo (SMTP), plantillas de los correos y reporte mensual
 ├── Views/                  Vistas Razor con Bootstrap 6 alfa
 └── wwwroot/
     ├── css/site.css        Colores y estilos propios (variables --bs-primary-*)

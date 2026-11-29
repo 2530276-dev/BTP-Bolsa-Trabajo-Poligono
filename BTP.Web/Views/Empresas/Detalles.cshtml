@@ -30,6 +30,10 @@
 
                 <ul class="list-unstyled d-grid gap-2 mb-0 fs-sm">
                     <li><i class="bi bi-geo-alt fg-3" aria-hidden="true"></i> @Model.Direccion</li>
+                    @if (!string.IsNullOrWhiteSpace(Model.PersonaContacto))
+                    {
+                        <li><i class="bi bi-person fg-3" aria-hidden="true"></i> Contacto: @Model.PersonaContacto</li>
+                    }
                     <li><i class="bi bi-telephone fg-3" aria-hidden="true"></i> <a href="tel:@Model.Telefono">@Model.Telefono</a></li>
                     <li><i class="bi bi-envelope fg-3" aria-hidden="true"></i> <a href="mailto:@Model.CorreoContacto">@Model.CorreoContacto</a></li>
                     @if (!string.IsNullOrWhiteSpace(Model.SitioWeb))

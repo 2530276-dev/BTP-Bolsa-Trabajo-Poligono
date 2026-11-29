@@ -34,6 +34,16 @@ namespace BTP.Web.Helpers
         public const string MensajeContrasena = "La contraseña debe tener mínimo 8 caracteres, con al menos una minúscula, una mayúscula, un número y un carácter especial (por ejemplo ! # $ @).";
 
         // Deja solo los dígitos: "775-123-4567" -> "7751234567" (así se guarda en la base de datos)
+        // Muestra un teléfono de 10 dígitos con la máscara 666-666-6666
+        public static string FormatoTelefono(string? valor)
+        {
+            var digitos = SoloDigitos(valor);
+
+            return digitos.Length == 10
+                ? $"{digitos[..3]}-{digitos[3..6]}-{digitos[6..]}"
+                : valor ?? string.Empty;
+        }
+
         public static string SoloDigitos(string? valor)
         {
             return new string((valor ?? string.Empty).Where(char.IsDigit).ToArray());

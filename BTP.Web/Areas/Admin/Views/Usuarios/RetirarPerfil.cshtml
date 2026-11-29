@@ -1,0 +1,21 @@
+@model ModeracionViewModel
+@{
+    // BTP-RN-20: retirar un perfil con contenido inapropiado
+    ViewData["Title"] = "Retirar perfil";
+    ViewData["Accion"] = "RetirarPerfil";
+    ViewData["Boton"] = "Retirar perfil";
+}
+
+<div class="formulario">
+    <h1 class="mb-2">Retirar perfil</h1>
+    <p class="fg-2 mb-7">
+        El perfil dejará de aparecer en el buscador de negocios. La cuenta sigue activa y la persona
+        verá el motivo en su perfil para que pueda corregirlo.
+    </p>
+
+    <partial name="_FormularioModeracion" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

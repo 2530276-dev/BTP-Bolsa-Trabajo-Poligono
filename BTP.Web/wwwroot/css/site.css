@@ -388,3 +388,76 @@ h3 {
         print-color-adjust: exact;
     }
 }
+
+/* El espacio entre columnas grandes (g-9) no debe salirse del borde en pantallas chicas */
+main {
+    overflow-x: clip;
+}
+
+/* ---------- Menú lateral en celular ----------
+   Cerrado, el menú queda escondido a la derecha y algunos celulares lo cuentan
+   como parte de la página (se ve alejada o se mueve de lado). Se oculta del todo
+   mientras está cerrado; al abrirse conserva su animación de entrada. */
+/* Se usa la misma medida que Bootstrap 6 para expandir la barra: el ancho de la propia barra
+   (container query), no el de la ventana. La barra se expande desde 1280 px (xl) para que quepan los menús de negocio y administrador. */
+@container (width < 1280px) {
+    .barra-principal .drawer:not([open]) {
+        display: none;
+    }
+
+    @starting-style {
+        .barra-principal .drawer[open] {
+            transform: translateX(calc(100% + var(--bs-drawer-inset)));
+        }
+    }
+}
+
+/* ---------- Perfil del participante ---------- */
+.caja-privacidad {
+    padding: 1.25rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    background: var(--btp-verde-50, #f0f8f6);
+}
+
+.caja-privacidad legend {
+    float: none;
+    width: auto;
+    font-size: 1rem;
+}
+
+/* ---------- Portafolio de fotos (BTP-RN-07) ---------- */
+.galeria {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 1rem;
+}
+
+.galeria-foto {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--bs-border-color);
+    border-radius: 0.75rem;
+    background: var(--bs-bg-body);
+}
+
+.galeria-foto img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+}
+
+.galeria-foto figcaption {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+.insignia-verificada {
+    color: var(--btp-verde-500);
+    font-weight: 600;
+}

@@ -17,8 +17,8 @@ namespace BTP.Web.Models
         [ValidateNever]
         public Empresa? Empresa { get; set; }
 
-        [Required(ErrorMessage = "Selecciona una categoría.")]
-        [Display(Name = "Categoría")]
+        [Required(ErrorMessage = "Selecciona el taller o área del puesto.")]
+        [Display(Name = "Taller o área")]
         public int? CategoriaId { get; set; }
 
         [ValidateNever]
@@ -58,6 +58,20 @@ namespace BTP.Web.Models
         [DataType(DataType.Currency)]
         [Display(Name = "Salario máximo mensual")]
         public decimal? SalarioMaximo { get; set; }
+
+        // BTP-RN-08: empleo, aprendiz o por encargo
+        [Display(Name = "Tipo de puesto")]
+        public TipoPuesto TipoPuesto { get; set; } = TipoPuesto.Empleo;
+
+        // BTP-RN-08: habilidades que busca el negocio (separadas por coma)
+        [StringLength(300, ErrorMessage = "Máximo {1} caracteres.")]
+        [Display(Name = "Habilidades solicitadas")]
+        [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
+        public string? HabilidadesSolicitadas { get; set; }
+
+        // BTP-RN-10: franjas de horario del puesto (Mañana, Tarde, Fines de semana)
+        [Display(Name = "Horario")]
+        public Horario Horario { get; set; } = Horario.Ninguno;
 
         [Display(Name = "Jornada")]
         public TipoJornada Jornada { get; set; } = TipoJornada.TiempoCompleto;

@@ -1,0 +1,161 @@
+@model PerfilParticipanteViewModel
+@{
+    // BTP-RN-14, BTP-RN-15 y BTP-RI-06: perfil del participante visto por un negocio
+    var candidato = Model.Candidato;
+    ViewData["Title"] = candidato.NombreCompleto;
+    var talleresVerificados = Model.ConstanciasVerificadas.Select(c => c.CategoriaId).ToHashSet();
+}
+
+<div class="row g-9">
+    <article class="lg:col-8">
+        <div class="d-flex align-items-center gap-4 mb-6">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-person"></i></span>
+            <div>
+                <h1 class="h2 mb-1">@candidato.NombreCompleto</h1>
+                <div class="fg-2">@candidato.Colonia · @candidato.Escolaridad.Nombre()</div>
+            </div>
+        </div>
+
+        <h2 class="h5">Talleres que cursó en el Centro</h2>
+        @if (Model.Talleres.Count == 0)
+        {
+            <p class="fg-2 mb-8">No indicó talleres.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled d-grid gap-2 mb-8">
+                @foreach (var taller in Model.Talleres)
+                {
+                    <li>
+                        <i class="bi @taller.Icono fg-3" aria-hidden="true"></i> @taller.Nombre
+                        @if (talleresVerificados.Contains(taller.Id))
+                        {
+                            <span class="insignia-verificada fs-sm ms-2">
+                                <i class="bi bi-patch-check-fill" aria-hidden="true"></i> Verificada por el Centro
+                            </span>
+                        }
+                    </li>
+                }
+            </ul>
+        }
+
+        <div class="row g-5 mb-8">
+            <div class="md:col-6">
+                <h2 class="h5">Habilidades</h2>
+                @if (string.IsNullOrWhiteSpace(candidato.Habilidades))
+                {
+                    <p class="fg-2 mb-0">Sin habilidades registradas.</p>
+                }
+                else
+                {
+                    <div class="d-flex flex-wrap gap-2">
+                        @foreach (var habilidad in candidato.Habilidades.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+                        {
+                            <span class="badge badge-subtle theme-primary">@habilidad</span>
+                        }
+                    </div>
+                }
+            </div>
+            <div class="md:col-6">
+                <h2 class="h5">Disponibilidad</h2>
+                <p class="mb-0"><i class="bi bi-calendar-week fg-3" aria-hidden="true"></i> @candidato.Disponibilidad.Texto()</p>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrWhiteSpace(candidato.ExperienciaLaboral))
+        {
+            <h2 class="h5">Experiencia</h2>
+            <p class="texto-con-saltos mb-8">@candidato.ExperienciaLaboral</p>
+        }
+
+        <h2 class="h5">Constancias verificadas</h2>
+        @if (Model.ConstanciasVerificadas.Count == 0)
+        {
+            <p class="fg-2 mb-8">Todavía no tiene constancias verificadas por el Centro.</p>
+        }
+        else
+        {
+            <ul class="list-unstyled d-grid gap-2 mb-8">
+                @foreach (var constancia in Model.ConstanciasVerificadas)
+                {
+                    <li>
+                        <span class="insignia-verificada"><i class="bi bi-patch-check-fill" aria-hidden="true"></i></span>
+                        @constancia.Categoria?.Nombre
+                        <a asp-controller="Candidatos" asp-action="Constancia" asp-route-id="@constancia.Id" target="_blank" class="fs-sm ms-2">Ver constancia</a>
+                    </li>
+                }
+            </ul>
+        }
+
+        <h2 class="h5">Portafolio</h2>
+        @if (Model.Fotos.Count == 0)
+        {
+            <p class="fg-2 mb-0">Sin fotos de trabajos.</p>
+        }
+        else
+        {
+            <div class="galeria">
+                @foreach (var foto in Model.Fotos)
+                {
+                    <figure class="galeria-foto">
+                        <a href="/Candidatos/Foto/@foto.Id" target="_blank">
+                            <img src="/Candidatos/Foto/@foto.Id" alt="@foto.Descripcion" loading="lazy" />
+                        </a>
+                        <figcaption><span>@foto.Descripcion</span></figcaption>
+                    </figure>
+                }
+            </div>
+        }
+    </article>
+
+    <aside class="lg:col-4">
+        <div class="card sticky-top" style="top: 6rem;">
+            <div class="card-body d-grid gap-5">
+                <div>
+                    <h2 class="h6 mb-3">Contacto</h2>
+                    @if (Model.Telefono == null && Model.Correo == null)
+                    {
+                        <p class="fs-sm fg-2 mb-0">Esta persona prefiere que la contactes por mensaje desde BTP.</p>
+                    }
+                    else
+                    {
+                        <ul class="list-unstyled d-grid gap-2 mb-0">
+                            @if (Model.Telefono != null)
+                            {
+                                <li><i class="bi bi-telephone fg-3" aria-hidden="true"></i> <a href="tel:@Model.Telefono">@Comodines.FormatoTelefono(Model.Telefono)</a></li>
+                            }
+                            @if (Model.Correo != null)
+                            {
+                                <li><i class="bi bi-envelope fg-3" aria-hidden="true"></i> <a href="mailto:@Model.Correo">@Model.Correo</a></li>
+                            }
+                        </ul>
+                    }
+                </div>
+
+                @if (Model.PuedeVerCv)
+                {
+                    <a asp-controller="Candidatos" asp-action="Cv" asp-route-id="@candidato.Id" target="_blank" class="btn-outline theme-secondary">
+                        <i class="bi bi-file-earmark-person" aria-hidden="true"></i> Ver CV
+                    </a>
+                }
+
+                <!-- BTP-RN-15: mensaje por correo sin mostrar el correo del participante -->
+                <form asp-action="Contactar" method="post" class="d-grid gap-3" data-borrador="contactar-@candidato.Id">
+                    <input type="hidden" asp-for="Contacto.CandidatoId" />
+                    <label asp-for="Contacto.Mensaje" class="form-label mb-0"></label>
+                    <textarea asp-for="Contacto.Mensaje" class="form-control" rows="5" maxlength="1000"
+                              placeholder="Cuéntale qué puesto ofreces, horario y cómo localizarte."></textarea>
+                    <span asp-validation-for="Contacto.Mensaje" class="field-validation-error"></span>
+                    <button type="submit" class="btn-solid theme-primary">
+                        <i class="bi bi-send" aria-hidden="true"></i> Contactar
+                    </button>
+                    <p class="fs-xs fg-3 mb-0">Le llegará por correo con los datos de contacto de tu negocio.</p>
+                </form>
+            </div>
+        </div>
+    </aside>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

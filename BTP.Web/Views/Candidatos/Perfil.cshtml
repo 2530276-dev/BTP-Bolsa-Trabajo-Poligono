@@ -6,9 +6,32 @@
 
 <div class="formulario mx-auto">
     <h1 class="mb-2">@ViewData["Title"]</h1>
-    <p class="fg-2 mb-8">Las empresas verán estos datos solo cuando te postules a una de sus vacantes.</p>
+    <p class="fg-2 mb-8">
+        Las empresas verán estos datos cuando te postules a una de sus vacantes
+        o, si tú lo autorizas abajo, en el buscador de participantes.
+    </p>
 
-    <form asp-action="Perfil" method="post" enctype="multipart/form-data" class="card">
+    @* BTP-RN-20: si el Centro retiró el perfil, la persona ve el motivo *@
+    @if (Model.Candidato.PerfilRetirado)
+    {
+        <div class="alert theme-warning mb-7">
+            <i class="bi bi-eye-slash" aria-hidden="true"></i>
+            <div>
+                <strong>El Centro retiró tu perfil del buscador de negocios.</strong>
+                Motivo: @Model.Candidato.MotivoRetiro
+                Corrige tu información y comunícate con el Centro para que lo revise.
+            </div>
+        </div>
+    }
+
+    @if (!esNuevo)
+    {
+        <a asp-action="Documentos" class="btn-outline theme-primary mb-7">
+            <i class="bi bi-patch-check" aria-hidden="true"></i> Constancias y portafolio
+        </a>
+    }
+
+    <form asp-action="Perfil" method="post" enctype="multipart/form-data" class="card" data-borrador="perfil-candidato">
         <div class="card-body d-grid gap-7">
             <input type="hidden" asp-for="Candidato.Id" />
             <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
@@ -56,6 +79,41 @@
                     <span asp-validation-for="Candidato.Habilidades" class="field-validation-error"></span>
                 </div>
 
+                <!-- BTP-RN-05: talleres cursados en el Centro -->
+                <fieldset class="col-12">
+                    <legend class="form-label">@Html.DisplayNameFor(m => m.TalleresSeleccionados)</legend>
+                    <div class="row g-3">
+                        @foreach (var taller in Model.TalleresDisponibles)
+                        {
+                            var idCasilla = $"taller{taller.Id}";
+                            <div class="sm:col-6 d-flex align-items-center gap-3">
+                                <input type="checkbox" class="check" id="@idCasilla" name="TalleresSeleccionados" value="@taller.Id"
+                                       checked="@Model.TalleresSeleccionados.Contains(taller.Id)" />
+                                <label for="@idCasilla">
+                                    <i class="bi @taller.Icono fg-3" aria-hidden="true"></i> @taller.Nombre
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <span asp-validation-for="TalleresSeleccionados" class="field-validation-error"></span>
+                </fieldset>
+
+                <!-- BTP-RN-05: disponibilidad de horario -->
+                <fieldset class="col-12">
+                    <legend class="form-label">@Html.DisplayNameFor(m => m.HorariosSeleccionados)</legend>
+                    <div class="d-flex flex-wrap gap-6">
+                        @foreach (var franja in EnumHelper.FranjasDeHorario)
+                        {
+                            var idCasilla = $"horario{(int)franja}";
+                            <div class="d-flex align-items-center gap-3">
+                                <input type="checkbox" class="check" id="@idCasilla" name="HorariosSeleccionados" value="@franja"
+                                       checked="@Model.HorariosSeleccionados.Contains(franja)" />
+                                <label for="@idCasilla">@franja.Nombre()</label>
+                            </div>
+                        }
+                    </div>
+                </fieldset>
+
                 <div class="col-12">
                     <label asp-for="ArchivoCv" class="form-label"></label>
                     <input asp-for="ArchivoCv" class="form-control" type="file" accept="application/pdf,.pdf" data-nombre-archivo="nombreCv" />
@@ -73,6 +131,33 @@
                     </div>
                 </div>
             </div>
+
+            <!-- BTP-RN-13 / BTP-RN-15: privacidad, todo apagado por defecto -->
+            <fieldset class="caja-privacidad">
+                <legend class="fw-semibold mb-1"><i class="bi bi-shield-lock" aria-hidden="true"></i> Privacidad</legend>
+                <p class="fs-sm fg-2 mb-4">Tú decides qué ven los negocios en el buscador de participantes.</p>
+
+                <div class="d-grid gap-4">
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="switch"><input asp-for="Candidato.MostrarPerfilANegocios" type="checkbox" role="switch" /></div>
+                        <label asp-for="Candidato.MostrarPerfilANegocios">
+                            @Html.DisplayNameFor(m => m.Candidato.MostrarPerfilANegocios)
+                            <span class="d-block fs-sm fg-3">Apareces en «Buscar participantes» con tus talleres, habilidades, constancias verificadas y portafolio.</span>
+                        </label>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="switch"><input asp-for="Candidato.MostrarTelefono" type="checkbox" role="switch" /></div>
+                        <label asp-for="Candidato.MostrarTelefono"></label>
+                    </div>
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="switch"><input asp-for="Candidato.MostrarCorreo" type="checkbox" role="switch" /></div>
+                        <label asp-for="Candidato.MostrarCorreo">
+                            @Html.DisplayNameFor(m => m.Candidato.MostrarCorreo)
+                            <span class="d-block fs-sm fg-3">Si no lo muestras, los negocios pueden escribirte con el botón «Contactar» sin ver tu correo.</span>
+                        </label>
+                    </div>
+                </div>
+            </fieldset>
 
             <div class="d-flex flex-wrap gap-3">
                 <button type="submit" class="btn-solid theme-primary">Guardar perfil</button>

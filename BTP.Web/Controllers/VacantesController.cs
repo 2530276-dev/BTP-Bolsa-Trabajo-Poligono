@@ -38,9 +38,12 @@ namespace BTP.Web.Controllers
             if (!string.IsNullOrWhiteSpace(filtro.Q))
             {
                 var texto = filtro.Q.Trim();
+                // BTP-RN-10: también busca en las habilidades solicitadas y los requisitos
                 consulta = consulta.Where(v =>
                     v.Titulo.Contains(texto) ||
                     v.Descripcion.Contains(texto) ||
+                    v.Requisitos.Contains(texto) ||
+                    (v.HabilidadesSolicitadas != null && v.HabilidadesSolicitadas.Contains(texto)) ||
                     v.Empresa!.NombreComercial.Contains(texto));
             }
 
@@ -59,6 +62,19 @@ namespace BTP.Web.Controllers
                 consulta = consulta.Where(v => v.Jornada == filtro.Jornada);
             }
 
+            // BTP-RN-10: tipo de puesto (por ejemplo "Aprendiz")
+            if (filtro.TipoPuesto.HasValue)
+            {
+                consulta = consulta.Where(v => v.TipoPuesto == filtro.TipoPuesto);
+            }
+
+            // BTP-RN-10: vacantes que incluyen la franja de horario elegida
+            if (filtro.Horario.HasValue && filtro.Horario != Horario.Ninguno)
+            {
+                var franja = filtro.Horario.Value;
+                consulta = consulta.Where(v => (v.Horario & franja) == franja);
+            }
+
             filtro.TotalResultados = await consulta.CountAsync();
             filtro.TotalPaginas = Math.Max(1, (int)Math.Ceiling(filtro.TotalResultados / (double)VacantesPorPagina));
             filtro.Pagina = Math.Clamp(filtro.Pagina, 1, filtro.TotalPaginas);
@@ -70,7 +86,7 @@ namespace BTP.Web.Controllers
                 .ToListAsync();
 
             ViewBag.Categorias = new SelectList(
-                await _context.Categorias.OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", filtro.CategoriaId);
+                await _context.Categorias.Where(c => !c.Inactivo).OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", filtro.CategoriaId);
 
             return View(filtro);
         }
@@ -172,7 +188,8 @@ namespace BTP.Web.Controllers
         [Authorize(Roles = Roles.Empresa)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Crear(
-            [Bind("CategoriaId,Titulo,Descripcion,Requisitos,Prestaciones,SalarioMinimo,SalarioMaximo,Jornada,Modalidad,Ubicacion,Plazas,FechaCierre")] Vacante vacante)
+            [Bind("CategoriaId,Titulo,Descripcion,Requisitos,Prestaciones,SalarioMinimo,SalarioMaximo,TipoPuesto,HabilidadesSolicitadas,Jornada,Modalidad,Ubicacion,Plazas,FechaCierre")] Vacante vacante,
+            List<Horario>? horarios = null)
         {
             var empresa = await ObtenerEmpresaActualAsync();
             var redireccion = ValidarEmpresaPuedePublicar(empresa);
@@ -181,6 +198,8 @@ namespace BTP.Web.Controllers
             {
                 return redireccion;
             }
+
+            vacante.Horario = EnumHelper.Combinar(horarios);
 
             if (!ModelState.IsValid)
             {
@@ -196,6 +215,7 @@ namespace BTP.Web.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Exito"] = "Vacante enviada. El Centro la revisará antes de publicarla.";
+            TempData["BorradorEnviado"] = "vacante-nueva";
             return RedirectToAction(nameof(MisVacantes));
         }
 
@@ -219,7 +239,8 @@ namespace BTP.Web.Controllers
         [Authorize(Roles = Roles.Empresa)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Editar(int id,
-            [Bind("Id,CategoriaId,Titulo,Descripcion,Requisitos,Prestaciones,SalarioMinimo,SalarioMaximo,Jornada,Modalidad,Ubicacion,Plazas,FechaCierre")] Vacante datos)
+            [Bind("Id,CategoriaId,Titulo,Descripcion,Requisitos,Prestaciones,SalarioMinimo,SalarioMaximo,TipoPuesto,HabilidadesSolicitadas,Jornada,Modalidad,Ubicacion,Plazas,FechaCierre")] Vacante datos,
+            List<Horario>? horarios = null)
         {
             if (id != datos.Id)
             {
@@ -235,6 +256,7 @@ namespace BTP.Web.Controllers
 
             if (!ModelState.IsValid)
             {
+                datos.Horario = EnumHelper.Combinar(horarios);
                 datos.Estatus = vacante.Estatus;
                 await CargarCategoriasAsync(datos.CategoriaId);
                 return View(datos);
@@ -247,6 +269,9 @@ namespace BTP.Web.Controllers
             vacante.Prestaciones = datos.Prestaciones;
             vacante.SalarioMinimo = datos.SalarioMinimo;
             vacante.SalarioMaximo = datos.SalarioMaximo;
+            vacante.TipoPuesto = datos.TipoPuesto;
+            vacante.HabilidadesSolicitadas = datos.HabilidadesSolicitadas;
+            vacante.Horario = EnumHelper.Combinar(horarios);
             vacante.Jornada = datos.Jornada;
             vacante.Modalidad = datos.Modalidad;
             vacante.Ubicacion = datos.Ubicacion;
@@ -263,6 +288,7 @@ namespace BTP.Web.Controllers
             await _context.SaveChangesAsync();
 
             TempData["Exito"] = "Cambios guardados. La vacante vuelve a revisión del Centro.";
+            TempData["BorradorEnviado"] = $"vacante-{vacante.Id}";
             return RedirectToAction(nameof(MisVacantes));
         }
 
@@ -279,10 +305,17 @@ namespace BTP.Web.Controllers
                 return NotFound();
             }
 
+            // BTP-RN-09: solo se pausa una vacante publicada
+            if (vacante.Estatus != EstatusVacante.Publicada)
+            {
+                TempData["Error"] = "Solo puedes pausar una vacante publicada.";
+                return RedirectToAction(nameof(MisVacantes));
+            }
+
             vacante.Estatus = EstatusVacante.Cerrada;
             await _context.SaveChangesAsync();
 
-            TempData["Exito"] = $"La vacante «{vacante.Titulo}» se cerró y ya no recibe postulaciones.";
+            TempData["Exito"] = $"La vacante «{vacante.Titulo}» quedó en pausa: ya no se ve en el listado, pero conservas sus postulaciones.";
             return RedirectToAction(nameof(MisVacantes));
         }
 
@@ -299,7 +332,10 @@ namespace BTP.Web.Controllers
                 return NotFound();
             }
 
-            vacante.Estatus = EstatusVacante.EnRevision;
+            // BTP-RN-09: al reanudar vuelve a publicarse (el Centro ya la había aprobado).
+            // Si la empresa ya no está aprobada, regresa a revisión.
+            var empresaAprobada = vacante.Empresa?.Estatus == EstatusEmpresa.Aprobada;
+            vacante.Estatus = empresaAprobada ? EstatusVacante.Publicada : EstatusVacante.EnRevision;
 
             if (vacante.FechaCierre.HasValue && vacante.FechaCierre.Value.Date < DateTime.Today)
             {
@@ -308,7 +344,9 @@ namespace BTP.Web.Controllers
 
             await _context.SaveChangesAsync();
 
-            TempData["Exito"] = "La vacante se reabrió y está en revisión.";
+            TempData["Exito"] = empresaAprobada
+                ? $"La vacante «{vacante.Titulo}» se reanudó y ya se ve en el listado."
+                : "La vacante se reanudó y quedó en revisión del Centro.";
             return RedirectToAction(nameof(MisVacantes));
         }
 
@@ -387,10 +425,17 @@ namespace BTP.Web.Controllers
             return null;
         }
 
+        // BTP-RN-17: solo talleres activos (y el que ya tenía la vacante, aunque se haya desactivado)
         private async Task CargarCategoriasAsync(int? seleccionada = null)
         {
             ViewData["CategoriaId"] = new SelectList(
-                await _context.Categorias.OrderBy(c => c.Nombre).ToListAsync(), "Id", "Nombre", seleccionada);
+                await _context.Categorias
+                    .Where(c => !c.Inactivo || c.Id == seleccionada)
+                    .OrderBy(c => c.Nombre)
+                    .ToListAsync(),
+                "Id",
+                "Nombre",
+                seleccionada);
         }
     }
 }

@@ -25,7 +25,8 @@ namespace BTP.Web.Models
         [Display(Name = "Rechazada")]
         Rechazada = 2,
 
-        [Display(Name = "Cerrada")]
+        // BTP-RN-09: la empresa la pausa; no se ve en el listado público pero conserva sus postulaciones
+        [Display(Name = "Pausada")]
         Cerrada = 3
     }
 
@@ -50,6 +51,19 @@ namespace BTP.Web.Models
         Retirada = 5
     }
 
+    // BTP-RN-06 / BTP-RN-18: revisión de constancias por el Centro
+    public enum EstatusConstancia
+    {
+        [Display(Name = "Pendiente de verificación")]
+        Pendiente = 0,
+
+        [Display(Name = "Verificada por el Centro")]
+        Verificada = 1,
+
+        [Display(Name = "Rechazada")]
+        Rechazada = 2
+    }
+
     public enum TipoJornada
     {
         [Display(Name = "Tiempo completo")]
@@ -63,6 +77,19 @@ namespace BTP.Web.Models
 
         [Display(Name = "Fin de semana")]
         FinDeSemana = 3
+    }
+
+    // BTP-RN-08: tipo de puesto que ofrece el negocio
+    public enum TipoPuesto
+    {
+        [Display(Name = "Empleo")]
+        Empleo = 0,
+
+        [Display(Name = "Aprendiz")]
+        Aprendiz = 1,
+
+        [Display(Name = "Por encargo o proyecto")]
+        PorEncargo = 2
     }
 
     public enum Modalidad
@@ -96,6 +123,23 @@ namespace BTP.Web.Models
 
         [Display(Name = "Posgrado")]
         Posgrado = 5
+    }
+
+    // BTP-RN-05 y BTP-RN-10: franjas de horario. Se guardan combinadas (por ejemplo Mañana + Tarde = 3)
+    [Flags]
+    public enum Horario
+    {
+        [Display(Name = "Sin indicar")]
+        Ninguno = 0,
+
+        [Display(Name = "Mañana")]
+        Manana = 1,
+
+        [Display(Name = "Tarde")]
+        Tarde = 2,
+
+        [Display(Name = "Fines de semana")]
+        FinesDeSemana = 4
     }
 
     public enum TipoCuenta

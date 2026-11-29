@@ -37,9 +37,18 @@ En VS Code con C# Dev Kit: ícono del matraz (**Testing**) en la barra lateral �
 | 10 | **Comodines, máscaras y contraseña** | `Unitarias/ComodinesTests.cs` | 47 | Máscaras `666-666-6666`, `XXXX666666XXX` y `DD/MM/AAAA`; numérico, alfabético, alfanumérico y RFC; fechas inexistentes (31/02) rechazadas; contraseña con 8+ caracteres, minúscula, mayúscula, número y carácter especial; el inicio de sesión no bloquea cuentas existentes |
 | 11 | **EmpresasController** | `Controladores/EmpresasControllerTests.cs` | 1 | El teléfono se guarda sin la máscara (solo dígitos) y el RFC en mayúsculas |
 | 12 | **Reporte mensual** | `Unitarias/ReportesTests.cs` | 9 | Solo cuenta lo del mes elegido y lo compara con el anterior, postulaciones por día, contrataciones, usuarios por rol, bitácora ordenada y sin eventos repetidos, vacantes más solicitadas, CSV con acentos y mes inválido |
-| | **Total** | | **129** (incluye casos de cada `[Theory]`) | |
+| 13 | **Talleres y perfil** (BTP-RN-02, RN-05) | `Unitarias/TalleresYPerfilTests.cs` | 7 | Persona de contacto obligatoria y solo letras, disponibilidad combinada (Mañana + Tarde), privacidad apagada por defecto |
+| 14 | **Catálogo de talleres y perfil** (BTP-RN-17, RN-05) | `Controladores/TalleresYPerfilControllerTests.cs` | 5 | Activar/desactivar taller, no borrar talleres con historial, guardar talleres cursados, disponibilidad y privacidad |
+| 15 | **Validación de archivos** (BTP-RNN-03, RI-04) | `Unitarias/ValidadorArchivosTests.cs` | 12 | Tipo real por contenido (un programa renombrado .pdf se rechaza), tamaño máximo con el motivo exacto, KB/MB |
+| 16 | **Constancias y portafolio** (BTP-RN-06, RN-07, RN-18) | `Controladores/ConstanciasControllerTests.cs` | 10 | Subida pendiente de verificación, máximo 8 fotos, solo el dueño borra, verificar/rechazar con correo y motivo obligatorio, permisos para ver archivos |
+| 17 | **Ofertas** (BTP-RN-08, RN-09, RN-10, RNN-06) | `Controladores/OfertasControllerTests.cs` | 10 | Filtros por tipo de puesto (Aprendiz) y horario, búsqueda por habilidad, sin resultados, pausar y reanudar |
+| 18 | **Buscador de participantes** (BTP-RN-13, RN-14, RN-15, RI-06) | `Controladores/ParticipantesControllerTests.cs` | 10 | Privacidad (solo perfiles autorizados, sin retirados ni suspendidos), filtros, paginación, datos de contacto autorizados, contactar por correo |
+| 19 | **Seguridad** (BTP-RNN-01, RNN-07, RNN-08) | `Unitarias/SeguridadTests.cs` | 11 | Bloqueo al tercer intento por 10 minutos, mensajes con tiempo e intentos restantes, mensaje de cuenta suspendida, inactividad de 15 minutos |
+| 20 | **Moderación** (BTP-RN-19, RN-20) | `Controladores/ModeracionControllerTests.cs` | 6 | Suspender con motivo obligatorio, no suspender administradores, reactivar, retirar y restaurar perfil |
+| 21 | **Exportaciones** (BTP-RI-05) | `Unitarias/ExportacionesTests.cs` | 7 | Filtros de periodo y estatus de participantes, negocios, ofertas y postulaciones; CSV con acentos y protegido contra fórmulas |
+| | **Total** | | **207** (incluye casos de cada `[Theory]`) | |
 
-**Resultado de la última ejecución:** 129 de 129 correctas (0 fallidas).
+**Resultado de la última ejecución:** 207 de 207 correctas (0 fallidas).
 
 Además se comprobó que las pruebas **detectan errores**: al introducir a propósito dos fallos en el código (permitir postulaciones duplicadas y tratar como vencida una vacante que cierra hoy), fallaron exactamente las 2 pruebas correspondientes.
 
@@ -58,21 +67,84 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | PM-07 | Completar perfil de candidato | Llenar teléfono, colonia, escolaridad | *Tu perfil se guardó correctamente* | ✅ Ejecutada |
 | PM-08 | Subir CV en PDF | Perfil → elegir PDF → guardar → *ver PDF* | Se abre el PDF; un archivo que no es PDF se rechaza | ✅ Ejecutada |
 | PM-09 | Consultar vacantes disponibles | Menú *Vacantes* | Se ven solo las vacantes publicadas de los talleres | ✅ Ejecutada |
-| PM-10 | Buscar y filtrar vacantes | Escribir *velas*, elegir categoría o modalidad | Solo aparecen las que coinciden | ✅ Ejecutada |
+| PM-10 | Buscar y filtrar vacantes | Escribir *velas*, elegir taller o modalidad | Solo aparecen las que coinciden | ✅ Ejecutada |
 | PM-11 | Postularse a una vacante | Detalle de *Barbero o barbera* → mensaje → *Postularme* | Aparece en *Mis postulaciones* como *Enviada* | ✅ Ejecutada |
 | PM-12 | Aviso a la empresa por correo | Después de PM-11, revisar Mailtrap | Llega *Nueva postulación: Barbero o barbera* | ✅ Ejecutada |
 | PM-13 | Empresa revisa y cambia estatus | `empresa@demo.mx` → Postulantes → Revisar → *Entrevista* | El estatus cambia a *Entrevista* | ✅ Ejecutada |
 | PM-14 | Aviso de cambio de estatus al candidato | Después de PM-13, revisar Mailtrap y *Mis postulaciones* | Llega el correo con el comentario de la empresa | ✅ Ejecutada |
-| PM-15 | Inicio de sesión del administrador | `admin@btp.mx` | La barra muestra solo el menú del administrador: *Resumen, Empresas, Vacantes, Categorías, Usuarios, Reporte mensual* | ✅ Ejecutada |
+| PM-15 | Inicio de sesión del administrador | `admin@btp.mx` | La barra muestra solo el menú del administrador: *Resumen, Empresas, Vacantes, Talleres, Constancias, Usuarios, Reportes* | ⏳ Pendiente (cambió el menú) |
 | PM-16 | Aprobar empresa pendiente | *Empresas* → *Velas Luz de Tulancingo* → Aprobar | Estatus *Aprobada* y correo a la empresa | ✅ Ejecutada |
 | PM-17 | Publicar vacante en revisión | *Vacantes* → *Elaboración de velas* → Publicar | Aparece en el listado público y llega correo | ✅ Ejecutada |
-| PM-18 | Bloquear y desbloquear usuario | *Usuarios* → Bloquear → intentar entrar | La cuenta bloqueada no puede iniciar sesión | ✅ Ejecutada |
+| PM-18 | Suspender y reactivar usuario (BTP-RN-19) | *Usuarios* → *Suspender* → escribir motivo → intentar entrar → *Reactivar* | La cuenta suspendida no puede entrar y ve el motivo; al reactivarla vuelve a entrar | ⏳ Pendiente (ahora pide motivo) |
 | PM-19 | Acceso denegado por rol | Como candidato abrir `/Admin/Panel` | Página *No tienes permiso* | ✅ Ejecutada |
-| PM-20 | Diseño responsivo | Abrir BTP en el celular o con F12 → vista móvil | El menú se vuelve botón y el contenido se acomoda | ✅ Ejecutada |
+| PM-20 | Diseño responsivo | Abrir BTP en el celular o con F12 → vista móvil | El menú se vuelve botón ☰ y el contenido se acomoda; ninguna pantalla se sale de lado (se revisaron 20 pantallas de los 3 roles a 360 px) | ✅ Ejecutada |
 | PM-21 | Comodines y máscaras de captura | En *Mi perfil* escribir `7759876543` en Teléfono, `02112003` en Fecha de nacimiento y números en Nombre; en *Datos de la empresa* escribir el RFC en minúsculas | Teléfono `775-987-6543`, fecha `02/11/2003`, el nombre no acepta números y el RFC se pasa a mayúsculas; `31/02/2026` muestra error | ✅ Ejecutada |
-| PM-22 | Reporte mensual del administrador | `admin@btp.mx` → *Reporte mensual* → cambiar de mes → *Descargar Excel (CSV)* → *Imprimir / PDF* | Se ven indicadores vs mes anterior, gráfica por día y bitácora; el CSV abre en Excel con acentos | ✅ Ejecutada |
+| PM-22 | Reporte mensual del administrador | `admin@btp.mx` → *Reportes* → cambiar de mes → *Excel (CSV)* → *Descargar PDF* | Se ven indicadores vs mes anterior, gráfica por día y bitácora; el CSV abre en Excel con acentos y el PDF se descarga directo | ✅ Ejecutada |
 
-**Resumen manual:** 22 ejecutadas · 22 aprobadas · 0 pendientes.
+| PM-23 | Catálogo de talleres (BTP-RN-17) | `admin@btp.mx` → *Talleres* → *Nuevo taller* «Repostería» → *Desactivar* → revisar el filtro de *Vacantes* y *Mi perfil* → *Activar* | Inactivo ya no aparece en filtros ni formularios; activo vuelve a aparecer. Un taller con historial no se puede eliminar | ⏳ Pendiente |
+| PM-24 | Persona de contacto del negocio (BTP-RN-02) | `empresa@demo.mx` → *Datos de la empresa* → borrar *Persona de contacto* → Guardar; luego escribir `Luis 2`; luego `Luis Hernández` | Sin dato: «Escribe el nombre de la persona de contacto»; con números: solo letras; con nombre: se guarda y el Centro lo ve en *Empresas* | ⏳ Pendiente |
+| PM-25 | Perfil del participante (BTP-RN-05) | `candidato@demo.mx` → *Mi perfil* → marcar talleres y horarios → Guardar → volver a *Mi perfil* | Los talleres y la disponibilidad quedan marcados | ⏳ Pendiente |
+| PM-26 | Subir constancias (BTP-RN-06, RNN-03, RI-04) | Menú de la cuenta → *Constancias y portafolio* → elegir taller → subir un PDF; luego un `.txt` renombrado a `.pdf`; luego un archivo de más de 2 MB | El PDF queda «Pendiente de verificación»; el falso dice «El contenido del archivo no es PDF, JPG o PNG válido…»; el grande dice cuánto pesa y el máximo | ⏳ Pendiente |
+| PM-27 | Portafolio de fotos (BTP-RN-07, RNN-03) | *Constancias y portafolio* → descripción + foto JPG/PNG → *Agregar foto* → borrar una; intentar una foto de más de 3 MB | La foto aparece en la galería y se puede borrar; la grande se rechaza con su motivo; con 8 fotos ya no deja subir otra | ⏳ Pendiente |
+| PM-28 | Validación de constancias por el Centro (BTP-RN-18) | `admin@btp.mx` → *Constancias* → *Ver archivo* → *Verificar*; en otra, *Rechazar* sin motivo y luego con motivo; revisar Mailtrap | Sin motivo no deja rechazar; llegan los correos; el participante ve «Verificada por el Centro» o el motivo | ⏳ Pendiente |
+| PM-29 | Tipo de puesto y habilidades (BTP-RN-08) | `empresa@demo.mx` → *Publicar vacante* → Tipo *Aprendiz*, habilidades y horario → el Centro la publica → abrir el detalle | El detalle muestra «Aprendiz», el horario y las habilidades | ⏳ Pendiente |
+| PM-30 | Filtros nuevos de ofertas (BTP-RN-10, RNN-06) | *Vacantes* → Tipo de puesto *Aprendiz*; Horario *Fines de semana*; palabra `fade`; palabra `repostería` | Solo aparecen las que coinciden; sin coincidencias se ve «No encontramos vacantes con esos filtros» | ⏳ Pendiente |
+| PM-31 | Pausar y reanudar oferta (BTP-RN-09) | *Mis vacantes* → ⏸ *Pausar* → confirmar → revisar *Vacantes* y *Postulantes* → ▶ *Reanudar* | Pausada no se ve en el listado pero conserva sus postulaciones; al reanudar vuelve a publicarse | ⏳ Pendiente |
+| PM-32 | Buscador de participantes (BTP-RN-13) | `empresa@demo.mx` → *Buscar participantes* → filtrar por *Barbería* y por habilidad `gel`; entrar como `velas@demo.mx` (pendiente) | Aparecen José y María, no Daniela (perfil privado); los filtros funcionan; un negocio no aprobado ve el aviso | ⏳ Pendiente |
+| PM-33 | Perfil completo para el negocio (BTP-RN-14) | En el buscador abrir a *María Fernanda López* | Se ven talleres con insignia «Verificada por el Centro», habilidades, disponibilidad, constancias verificadas y portafolio | ⏳ Pendiente |
+| PM-34 | Contacto con el participante (BTP-RN-15, RI-06) | En el perfil de María: revisar el teléfono → escribir mensaje → *Contactar* → revisar Mailtrap | Solo se ve el teléfono (ella no autorizó el correo); le llega el mensaje con los datos del negocio | ⏳ Pendiente |
+| PM-35 | Cuenta suspendida (BTP-RN-19, RNN-08) | `admin@btp.mx` → *Usuarios* → *Suspender* a `daniela@demo.mx` con motivo → entrar como Daniela | Ve «Tu cuenta está suspendida. Motivo: …» | ⏳ Pendiente |
+| PM-36 | Retirar perfil inapropiado (BTP-RN-20) | *Usuarios* → *Retirar perfil* de `jose@demo.mx` con motivo → revisar el buscador como negocio → entrar como José → *Restaurar perfil* | Ya no aparece en el buscador; José ve el aviso con el motivo en su perfil | ⏳ Pendiente |
+| PM-37 | Bloqueo por intentos fallidos (BTP-RNN-01) | Iniciar sesión como `jose@demo.mx` con contraseña incorrecta 3 veces y luego con la correcta | Avisa cuántos intentos quedan; al tercero bloquea 10 minutos y dice el tiempo restante; el Centro puede *Reactivar* | ⏳ Pendiente |
+| PM-38 | Cierre por inactividad (BTP-RNN-07) | Iniciar sesión y no tocar nada 14 minutos; luego esperar 1 minuto más | A los 14 minutos aparece «Tu sesión se cerrará en 1 minuto»; a los 15 manda a *Iniciar sesión* con «Tu sesión se cerró por inactividad» | ⏳ Pendiente |
+| PM-39 | Conservar formularios si falla la conexión (BTP-RNN-09) | *Publicar vacante* → escribir datos → recargar; luego F12 → *Red* → *Sin conexión* → *Enviar* → volver a conectar → abrir otra vez *Publicar vacante* | Se recupera lo escrito con un aviso; nunca se guardan contraseñas ni archivos | ⏳ Pendiente |
+| PM-40 | Exportaciones en Excel y PDF (BTP-RI-05) | *Reportes* → *Exportar datos* → cada tipo con periodo y estatus → *Excel (CSV)* y *PDF*; poner «Desde» después de «Hasta» | Se descargan los archivos con acentos y filtros; con fechas invertidas aparece el aviso | ⏳ Pendiente |
+| PM-41 | Compatibilidad de navegadores (BTP-RI-02) | Repetir PM-01, PM-11, PM-26, PM-32 y PM-40 en **Chrome**, **Firefox** y **Edge** (en **Safari** solo si hay una Mac o un iPhone disponible) | Todo funciona y se ve igual en cada navegador | ⏳ Pendiente |
+
+**Resumen manual:** 41 casos · 20 ejecutados y aprobados · 21 pendientes (PM-15 y PM-18 se deben repetir porque cambió su pantalla).
+
+> Los casos PM-23 a PM-40 también se recorrieron en el navegador con un script automático (28/11/2026) y pasaron; quedan como *Pendiente* para que el equipo los ejecute a mano en la PC con LocalDB y guarde su evidencia.
+
+## Trazabilidad de requerimientos (IEEE 830)
+
+| Requerimiento | Casos manuales | Pruebas unitarias |
+|---|---|---|
+| BTP-RN-01 Registro | PM-01, PM-02 | `ComodinesTests`, `ValidacionModelosTests` |
+| BTP-RN-02 Registro del negocio | PM-24 | `TalleresYPerfilTests` |
+| BTP-RN-03 Inicio de sesión con Google | PM-03 | — (depende de Google) |
+| BTP-RN-04 Recuperar contraseña | PM-05, PM-06 | `CorreoTests` |
+| BTP-RN-05 Perfil del participante | PM-25 | `TalleresYPerfilTests`, `TalleresYPerfilControllerTests` |
+| BTP-RN-06 Constancias | PM-26 | `ValidadorArchivosTests`, `ConstanciasControllerTests` |
+| BTP-RN-07 Portafolio | PM-27 | `ConstanciasControllerTests` |
+| BTP-RN-08 Ofertas (tipo de puesto y habilidades) | PM-29 | `OfertasControllerTests` |
+| BTP-RN-09 Pausar ofertas | PM-31 | `OfertasControllerTests`, `VacantesControllerTests` |
+| BTP-RN-10 Buscar y filtrar ofertas | PM-09, PM-10, PM-30 | `OfertasControllerTests`, `VacantesControllerTests` |
+| BTP-RN-11 Postularse | PM-11 | `PostulacionesControllerTests` |
+| BTP-RN-12 Seguimiento de postulaciones | PM-13 | `PostulacionesControllerTests` |
+| BTP-RN-13 Buscador de participantes | PM-32 | `ParticipantesControllerTests` |
+| BTP-RN-14 Perfil completo para negocios | PM-33 | `ParticipantesControllerTests` |
+| BTP-RN-15 Contacto con el participante | PM-34 | `ParticipantesControllerTests` |
+| BTP-RN-16 Avisos por correo | PM-14 | `CorreoTests`, `PostulacionesControllerTests` |
+| BTP-RN-17 Catálogo de talleres | PM-23 | `TalleresYPerfilControllerTests` |
+| BTP-RN-18 Validación de constancias | PM-28 | `ConstanciasControllerTests` |
+| BTP-RN-19 Suspender cuentas | PM-18, PM-35 | `ModeracionControllerTests`, `SeguridadTests` |
+| BTP-RN-20 Retirar perfiles | PM-36 | `ModeracionControllerTests`, `ParticipantesControllerTests` |
+| BTP-RNN-01 Bloqueo por intentos | PM-37 | `SeguridadTests` |
+| BTP-RNN-03 Formatos y tamaños de archivo | PM-26, PM-27 | `ValidadorArchivosTests` |
+| BTP-RNN-04 Validación con mensajes claros | PM-21 | `ComodinesTests`, `ValidadorArchivosTests` |
+| BTP-RNN-05 Moderación de empresas y vacantes | PM-16, PM-17 | `AdminControllersTests` |
+| BTP-RNN-06 Aviso sin resultados | PM-30 | `OfertasControllerTests` |
+| BTP-RNN-07 Cierre por inactividad | PM-38 | `SeguridadTests` |
+| BTP-RNN-08 Mensaje de cuenta suspendida | PM-35 | `SeguridadTests`, `ModeracionControllerTests` |
+| BTP-RNN-09 Conservar formularios | PM-39 | — (se prueba en el navegador) |
+| BTP-RI-01 Diseño responsivo | PM-20 | — |
+| BTP-RI-02 Navegadores | PM-41 | — |
+| BTP-RI-03 Servicio de correo | PM-14 | `CorreoTests` |
+| BTP-RI-04 Subida de archivos | PM-26, PM-27 | `ValidadorArchivosTests` |
+| BTP-RI-05 Reportes en PDF y Excel | PM-22, PM-40 | `ReportesTests`, `ExportacionesTests` |
+| BTP-RI-06 Datos de contacto autorizados | PM-34 | `ParticipantesControllerTests` |
+
+> Los requerimientos que no aparecen (por ejemplo BTP-RNN-02) no venían en la lista de pendientes ni tenían caso de prueba; agréguenlos aquí con su caso cuando revisen el documento IEEE 830.
 
 ### Pendientes fuera del alcance de esta entrega
 
@@ -84,5 +156,5 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 
 | Tipo | Ejecutadas | Aprobadas | Pendientes |
 |---|---|---|---|
-| Pruebas unitarias automatizadas (xUnit) | 129 | 129 | 0 |
-| Pruebas manuales | 22 | 22 | 0 |
+| Pruebas unitarias automatizadas (xUnit) | 207 | 207 | 0 |
+| Pruebas manuales | 20 | 20 | 21 |

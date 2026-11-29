@@ -50,6 +50,31 @@ namespace BTP.Web.Models
         [RegularExpression(Comodines.Alfanumerico, ErrorMessage = Comodines.MensajeAlfanumerico)]
         public string? Habilidades { get; set; }
 
+        // BTP-RN-05: franjas en las que puede trabajar (Mañana, Tarde, Fines de semana)
+        [Display(Name = "Disponibilidad de horario")]
+        public Horario Disponibilidad { get; set; } = Horario.Ninguno;
+
+        // BTP-RN-13: privacidad. Solo aparece en el buscador de negocios si lo autoriza (apagado por defecto)
+        [Display(Name = "Mostrar mi perfil a los negocios")]
+        public bool MostrarPerfilANegocios { get; set; }
+
+        // BTP-RN-15 / BTP-RI-06: datos de contacto que los negocios pueden ver
+        [Display(Name = "Mostrar mi teléfono a los negocios")]
+        public bool MostrarTelefono { get; set; }
+
+        [Display(Name = "Mostrar mi correo a los negocios")]
+        public bool MostrarCorreo { get; set; }
+
+        // BTP-RN-20: el Centro puede retirar un perfil con contenido inapropiado
+        [ValidateNever]
+        [Display(Name = "Perfil retirado por el Centro")]
+        public bool PerfilRetirado { get; set; }
+
+        [ValidateNever]
+        [StringLength(300)]
+        [Display(Name = "Motivo del retiro")]
+        public string? MotivoRetiro { get; set; }
+
         // Ruta relativa del CV en PDF dentro de wwwroot/uploads/cv
         [ValidateNever]
         [StringLength(260)]
@@ -57,5 +82,14 @@ namespace BTP.Web.Models
         public string? CvRuta { get; set; }
 
         public ICollection<Postulacion> Postulaciones { get; set; } = new List<Postulacion>();
+
+        // BTP-RN-05: talleres del Centro que cursó
+        public ICollection<TallerCursado> TalleresCursados { get; set; } = new List<TallerCursado>();
+
+        // BTP-RN-06: constancias de los talleres
+        public ICollection<Constancia> Constancias { get; set; } = new List<Constancia>();
+
+        // BTP-RN-07: fotos de sus trabajos
+        public ICollection<FotoPortafolio> Fotos { get; set; } = new List<FotoPortafolio>();
     }
 }

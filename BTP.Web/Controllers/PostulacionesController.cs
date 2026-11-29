@@ -92,6 +92,7 @@ namespace BTP.Web.Controllers
             }
 
             TempData["Exito"] = "¡Postulación enviada! Puedes ver su avance en «Mis postulaciones».";
+            TempData["BorradorEnviado"] = $"postular-{vacante.Id}";
             return RedirectToAction(nameof(MisPostulaciones));
         }
 

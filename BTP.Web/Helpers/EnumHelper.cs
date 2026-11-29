@@ -14,6 +14,47 @@ namespace BTP.Web.Helpers
             return display?.GetName() ?? valor.ToString();
         }
 
+        // BTP-RN-05 / BTP-RN-10: franjas de horario que no son "Ninguno"
+        public static readonly Horario[] FranjasDeHorario =
+        {
+            Horario.Manana,
+            Horario.Tarde,
+            Horario.FinesDeSemana
+        };
+
+        // Separa un horario combinado (Mañana + Tarde) en sus franjas
+        public static List<Horario> Separar(this Horario horario)
+        {
+            return FranjasDeHorario
+                .Where(franja => (horario & franja) == franja)
+                .ToList();
+        }
+
+        // Une las franjas elegidas en un solo valor para guardarlo
+        public static Horario Combinar(IEnumerable<Horario>? franjas)
+        {
+            var resultado = Horario.Ninguno;
+
+            foreach (var franja in franjas ?? Enumerable.Empty<Horario>())
+            {
+                if (FranjasDeHorario.Contains(franja))
+                {
+                    resultado |= franja;
+                }
+            }
+
+            return resultado;
+        }
+
+        // Texto legible: "Mañana, Tarde"
+        public static string Texto(this Horario horario)
+        {
+            var franjas = horario.Separar();
+            return franjas.Count == 0
+                ? "Sin indicar"
+                : string.Join(", ", franjas.Select(f => f.Nombre()));
+        }
+
         // Clase de color de Bootstrap 6 (theme-*) para cada estatus
         public static string Tema(this EstatusEmpresa estatus) => estatus switch
         {
@@ -27,6 +68,14 @@ namespace BTP.Web.Helpers
             EstatusVacante.Publicada => "theme-success",
             EstatusVacante.Rechazada => "theme-danger",
             EstatusVacante.Cerrada => "theme-secondary",
+            _ => "theme-warning"
+        };
+
+        // BTP-RN-18
+        public static string Tema(this EstatusConstancia estatus) => estatus switch
+        {
+            EstatusConstancia.Verificada => "theme-success",
+            EstatusConstancia.Rechazada => "theme-danger",
             _ => "theme-warning"
         };
 

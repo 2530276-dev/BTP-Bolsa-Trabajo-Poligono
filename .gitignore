@@ -16,3 +16,7 @@ BTP.Web/ArchivosPrivados/llaves/
 # Nunca subir secretos
 appsettings.*.local.json
 *.env
+
+# Constancias y fotos que suben los participantes (datos personales)
+BTP.Web/ArchivosPrivados/constancias/
+BTP.Web/ArchivosPrivados/portafolio/

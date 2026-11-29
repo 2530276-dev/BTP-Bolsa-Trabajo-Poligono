@@ -207,6 +207,7 @@ namespace BTP.Tests.Unitarias
             {
                 NombreComercial = "Barbería Don Chuy",
                 Giro = "Barbería",
+                PersonaContacto = "Luis Hernández",
                 Telefono = "7751234567",
                 CorreoContacto = "contacto@donchuy.mx",
                 Direccion = "<script>alert(1)</script>"

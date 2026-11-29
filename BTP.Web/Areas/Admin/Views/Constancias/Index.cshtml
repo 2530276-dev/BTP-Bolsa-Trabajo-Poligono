@@ -1,0 +1,90 @@
+@model List<Constancia>
+@{
+    // BTP-RN-18: validación de constancias por el Centro
+    ViewData["Title"] = "Constancias";
+    var filtro = ViewBag.Estatus as EstatusConstancia?;
+    var pendientes = (int)ViewBag.Pendientes;
+}
+
+<h1 class="mb-1">Constancias</h1>
+<p class="fg-2 mb-7">
+    Revisa las constancias de taller que suben los participantes.
+    Al verificarlas, su perfil muestra la insignia «Verificada por el Centro».
+</p>
+
+<div class="d-flex flex-wrap gap-2 mb-6">
+    @foreach (var estatus in Enum.GetValues<EstatusConstancia>())
+    {
+        <a asp-action="Index" asp-route-estatus="@estatus"
+           class="btn-sm @(filtro == estatus ? "btn-solid theme-primary" : "btn-outline theme-secondary")">
+            @estatus.Nombre()
+            @if (estatus == EstatusConstancia.Pendiente && pendientes > 0)
+            {
+                <span class="badge badge-subtle theme-warning ms-1">@pendientes</span>
+            }
+        </a>
+    }
+    <a asp-action="Index" asp-route-todas="true" class="btn-sm @(filtro == null ? "btn-solid theme-primary" : "btn-outline theme-secondary")">Todas</a>
+</div>
+
+@if (Model.Count == 0)
+{
+    <div class="card">
+        <div class="card-body fg-2">No hay constancias en esta lista.</div>
+    </div>
+}
+else
+{
+    <div class="d-grid gap-5">
+        @foreach (var constancia in Model)
+        {
+            <article class="card">
+                <div class="card-body">
+                    <div class="row g-5 align-items-start">
+                        <div class="lg:col-7">
+                            <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+                                <span class="badge badge-subtle @constancia.Estatus.Tema()">@constancia.Estatus.Nombre()</span>
+                                <span class="fs-sm fg-3">Subida el @constancia.FechaSubida.ToString("dd/MM/yyyy HH:mm")</span>
+                            </div>
+                            <h2 class="h5 mb-1">@constancia.Candidato?.NombreCompleto</h2>
+                            <p class="mb-2">
+                                Taller: <strong>@constancia.Categoria?.Nombre</strong>
+                            </p>
+                            <a asp-area="" asp-controller="Candidatos" asp-action="Constancia" asp-route-id="@constancia.Id" target="_blank"
+                               class="btn-outline theme-secondary btn-sm">
+                                <i class="bi bi-file-earmark-text" aria-hidden="true"></i> Ver archivo
+                                <span class="fg-3">(@constancia.NombreOriginal, @ValidadorArchivos.Megas(constancia.TamanioBytes))</span>
+                            </a>
+                            @if (constancia.Estatus == EstatusConstancia.Rechazada)
+                            {
+                                <div class="fs-sm fg-danger mt-3">Motivo del rechazo: @constancia.MotivoRechazo</div>
+                            }
+                        </div>
+
+                        <div class="lg:col-5">
+                            @if (constancia.Estatus != EstatusConstancia.Verificada)
+                            {
+                                <form asp-action="Verificar" asp-route-id="@constancia.Id" method="post" class="mb-4">
+                                    <button type="submit" class="btn-solid theme-success w-100">
+                                        <i class="bi bi-patch-check" aria-hidden="true"></i> Verificar
+                                    </button>
+                                </form>
+                            }
+
+                            @if (constancia.Estatus != EstatusConstancia.Rechazada)
+                            {
+                                <form asp-action="Rechazar" method="post" class="d-grid gap-2">
+                                    <input type="hidden" name="Id" value="@constancia.Id" />
+                                    <label for="motivo@(constancia.Id)" class="form-label fs-sm mb-0">Motivo del rechazo (obligatorio)</label>
+                                    <textarea id="motivo@(constancia.Id)" name="Motivo" class="form-control" rows="2" maxlength="300" required
+                                              placeholder="Ej. La foto no se lee; sube una imagen más clara."></textarea>
+                                    <button type="submit" class="btn-outline theme-danger">Rechazar</button>
+                                </form>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </article>
+        }
+    </div>
+}

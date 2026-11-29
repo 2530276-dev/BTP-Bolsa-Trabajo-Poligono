@@ -1,0 +1,85 @@
+@using BTP.Web.Services
+@{
+    // BTP-RI-05: exportaciones en Excel (CSV) y PDF con filtros de periodo y estatus
+    ViewData["Title"] = "Exportar datos";
+
+    var tipos = new List<(TipoExportacion Tipo, string Icono, string Descripcion, string Fecha)>
+    {
+        (TipoExportacion.Participantes, "bi-people", "Datos de contacto, talleres, disponibilidad y estado del perfil.", "fecha de registro"),
+        (TipoExportacion.Negocios, "bi-shop", "Persona de contacto, giro, estatus de validación y vacantes.", "fecha de registro"),
+        (TipoExportacion.Ofertas, "bi-briefcase", "Puesto, negocio, taller, tipo de puesto, horario y postulaciones.", "fecha de publicación"),
+        (TipoExportacion.Postulaciones, "bi-send", "Quién se postuló, a qué oferta y cómo va.", "fecha de postulación")
+    };
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-7">
+    <div>
+        <h1 class="mb-1">Exportar datos</h1>
+        <p class="fg-2 mb-0">Descarga listados en Excel o PDF. Deja las fechas vacías para incluir todo.</p>
+    </div>
+    <a asp-controller="Reportes" asp-action="Index" class="btn-outline theme-secondary">
+        <i class="bi bi-calendar3" aria-hidden="true"></i> Reporte mensual
+    </a>
+</div>
+
+<div class="row g-6">
+    @foreach (var opcion in tipos)
+    {
+        var id = opcion.Tipo.ToString().ToLowerInvariant();
+        <div class="lg:col-6">
+            <form asp-action="Excel" method="post" class="card h-100" data-exportacion>
+                <div class="card-body d-grid gap-4">
+                    <input type="hidden" name="Tipo" value="@opcion.Tipo" />
+
+                    <div class="d-flex align-items-center gap-3">
+                        <span class="icono-cuadro" aria-hidden="true"><i class="bi @opcion.Icono"></i></span>
+                        <div>
+                            <h2 class="h5 mb-0">@opcion.Tipo.Nombre()</h2>
+                            <p class="fs-sm fg-3 mb-0">@opcion.Descripcion</p>
+                        </div>
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="sm:col-6">
+                            <label for="desde-@id" class="form-label">Desde</label>
+                            <input id="desde-@id" name="Desde" class="form-control" type="text" data-mascara="DD/MM/AAAA"
+                                   inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" />
+                        </div>
+                        <div class="sm:col-6">
+                            <label for="hasta-@id" class="form-label">Hasta</label>
+                            <input id="hasta-@id" name="Hasta" class="form-control" type="text" data-mascara="DD/MM/AAAA"
+                                   inputmode="numeric" maxlength="10" placeholder="DD/MM/AAAA" autocomplete="off" />
+                        </div>
+                        <div class="col-12">
+                            <label for="estatus-@id" class="form-label">Estatus</label>
+                            <select id="estatus-@id" name="Estatus" class="form-control">
+                                <option value="">Todos</option>
+                                @foreach (var estatus in ServicioExportaciones.OpcionesEstatus(opcion.Tipo))
+                                {
+                                    <option value="@estatus.Valor">@estatus.Texto</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <p class="fs-xs fg-3 mb-0">El periodo se cuenta por @opcion.Fecha.</p>
+
+                    <div class="d-flex flex-wrap gap-2">
+                        <button type="submit" class="btn-solid theme-primary">
+                            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel (CSV)
+                        </button>
+                        <button type="button" class="btn-outline theme-secondary" data-exportar-pdf>
+                            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> PDF
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="~/lib/jspdf/jspdf.umd.min.js"></script>
+    <script src="~/lib/jspdf/jspdf.plugin.autotable.min.js"></script>
+    <script src="~/js/exportar-pdf.js" asp-append-version="true"></script>
+}

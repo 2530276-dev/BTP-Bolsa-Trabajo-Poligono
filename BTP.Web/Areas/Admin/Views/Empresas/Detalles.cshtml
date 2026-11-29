@@ -23,6 +23,8 @@
                     <dd class="sm:col-8 mb-0">@(Model.Rfc ?? "—")</dd>
                     <dt class="sm:col-4 fg-3 fw-normal">Giro</dt>
                     <dd class="sm:col-8 mb-0">@Model.Giro</dd>
+                    <dt class="sm:col-4 fg-3 fw-normal">Persona de contacto</dt>
+                    <dd class="sm:col-8 mb-0">@(string.IsNullOrWhiteSpace(Model.PersonaContacto) ? "—" : Model.PersonaContacto)</dd>
                     <dt class="sm:col-4 fg-3 fw-normal">Teléfono</dt>
                     <dd class="sm:col-8 mb-0">@Model.Telefono</dd>
                     <dt class="sm:col-4 fg-3 fw-normal">Correo de contacto</dt>

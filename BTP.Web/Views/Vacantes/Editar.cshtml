@@ -21,7 +21,7 @@
         </div>
     }
 
-    <form asp-action="Editar" method="post" class="card">
+    <form asp-action="Editar" method="post" class="card" data-borrador="vacante-@Model.Id">
         <input type="hidden" asp-for="Id" />
         <div class="card-body d-grid gap-7">
             <partial name="_FormularioVacante" model="Model" />

@@ -50,6 +50,10 @@ namespace BTP.Web.Migrations
                     b.Property<DateTimeOffset?>("LockoutEnd")
                         .HasColumnType("datetimeoffset");
 
+                    b.Property<string>("MotivoSuspension")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("NombreCompleto")
                         .IsRequired()
                         .HasMaxLength(120)
@@ -112,6 +116,9 @@ namespace BTP.Web.Migrations
                         .HasMaxLength(260)
                         .HasColumnType("nvarchar(260)");
 
+                    b.Property<int>("Disponibilidad")
+                        .HasColumnType("int");
+
                     b.Property<int>("Escolaridad")
                         .HasColumnType("int");
 
@@ -126,10 +133,26 @@ namespace BTP.Web.Migrations
                         .HasMaxLength(500)
                         .HasColumnType("nvarchar(500)");
 
+                    b.Property<bool>("MostrarCorreo")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MostrarPerfilANegocios")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("MostrarTelefono")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("MotivoRetiro")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
                     b.Property<string>("NombreCompleto")
                         .IsRequired()
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
+
+                    b.Property<bool>("PerfilRetirado")
+                        .HasColumnType("bit");
 
                     b.Property<string>("Telefono")
                         .IsRequired()
@@ -165,6 +188,9 @@ namespace BTP.Web.Migrations
                         .HasMaxLength(40)
                         .HasColumnType("nvarchar(40)");
 
+                    b.Property<bool>("Inactivo")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Nombre")
                         .IsRequired()
                         .HasMaxLength(60)
@@ -176,6 +202,62 @@ namespace BTP.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("Categorias");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.Constancia", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArchivoRuta")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int>("CandidatoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Estatus")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("FechaRevision")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("FechaSubida")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("MotivoRechazo")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<string>("NombreOriginal")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<long>("TamanioBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatoId");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("Estatus");
+
+                    b.ToTable("Constancias");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Empresa", b =>
@@ -220,6 +302,11 @@ namespace BTP.Web.Migrations
                         .HasMaxLength(120)
                         .HasColumnType("nvarchar(120)");
 
+                    b.Property<string>("PersonaContacto")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("nvarchar(120)");
+
                     b.Property<string>("RazonSocial")
                         .HasMaxLength(150)
                         .HasColumnType("nvarchar(150)");
@@ -247,6 +334,45 @@ namespace BTP.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("Empresas");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.FotoPortafolio", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ArchivoRuta")
+                        .IsRequired()
+                        .HasMaxLength(260)
+                        .HasColumnType("nvarchar(260)");
+
+                    b.Property<int>("CandidatoId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Descripcion")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.Property<DateTime>("FechaSubida")
+                        .HasColumnType("datetime2");
+
+                    b.Property<long>("TamanioBytes")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("TipoContenido")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CandidatoId");
+
+                    b.ToTable("FotosPortafolio");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Postulacion", b =>
@@ -290,6 +416,30 @@ namespace BTP.Web.Migrations
                     b.ToTable("Postulaciones");
                 });
 
+            modelBuilder.Entity("BTP.Web.Models.TallerCursado", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CandidatoId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CategoriaId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoriaId");
+
+                    b.HasIndex("CandidatoId", "CategoriaId")
+                        .IsUnique();
+
+                    b.ToTable("TalleresCursados");
+                });
+
             modelBuilder.Entity("BTP.Web.Models.Vacante", b =>
                 {
                     b.Property<int>("Id")
@@ -318,6 +468,13 @@ namespace BTP.Web.Migrations
                     b.Property<DateTime>("FechaPublicacion")
                         .HasColumnType("datetime2");
 
+                    b.Property<string>("HabilidadesSolicitadas")
+                        .HasMaxLength(300)
+                        .HasColumnType("nvarchar(300)");
+
+                    b.Property<int>("Horario")
+                        .HasColumnType("int");
+
                     b.Property<int>("Jornada")
                         .HasColumnType("int");
 
@@ -345,6 +502,9 @@ namespace BTP.Web.Migrations
 
                     b.Property<decimal?>("SalarioMinimo")
                         .HasColumnType("decimal(10,2)");
+
+                    b.Property<int>("TipoPuesto")
+                        .HasColumnType("int");
 
                     b.Property<string>("Titulo")
                         .IsRequired()
@@ -511,6 +671,25 @@ namespace BTP.Web.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("BTP.Web.Models.Constancia", b =>
+                {
+                    b.HasOne("BTP.Web.Models.Candidato", "Candidato")
+                        .WithMany("Constancias")
+                        .HasForeignKey("CandidatoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BTP.Web.Models.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Candidato");
+
+                    b.Navigation("Categoria");
+                });
+
             modelBuilder.Entity("BTP.Web.Models.Empresa", b =>
                 {
                     b.HasOne("BTP.Web.Models.ApplicationUser", "Usuario")
@@ -520,6 +699,17 @@ namespace BTP.Web.Migrations
                         .IsRequired();
 
                     b.Navigation("Usuario");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.FotoPortafolio", b =>
+                {
+                    b.HasOne("BTP.Web.Models.Candidato", "Candidato")
+                        .WithMany("Fotos")
+                        .HasForeignKey("CandidatoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Candidato");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Postulacion", b =>
@@ -539,6 +729,25 @@ namespace BTP.Web.Migrations
                     b.Navigation("Candidato");
 
                     b.Navigation("Vacante");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.TallerCursado", b =>
+                {
+                    b.HasOne("BTP.Web.Models.Candidato", "Candidato")
+                        .WithMany("TalleresCursados")
+                        .HasForeignKey("CandidatoId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("BTP.Web.Models.Categoria", "Categoria")
+                        .WithMany("Participantes")
+                        .HasForeignKey("CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Candidato");
+
+                    b.Navigation("Categoria");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Vacante", b =>
@@ -613,11 +822,19 @@ namespace BTP.Web.Migrations
 
             modelBuilder.Entity("BTP.Web.Models.Candidato", b =>
                 {
+                    b.Navigation("Constancias");
+
+                    b.Navigation("Fotos");
+
                     b.Navigation("Postulaciones");
+
+                    b.Navigation("TalleresCursados");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Categoria", b =>
                 {
+                    b.Navigation("Participantes");
+
                     b.Navigation("Vacantes");
                 });
 

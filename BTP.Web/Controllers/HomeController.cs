@@ -40,6 +40,7 @@ namespace BTP.Web.Controllers
                     .ToListAsync(),
 
                 Categorias = await _context.Categorias
+                    .Where(c => !c.Inactivo)
                     .OrderBy(c => c.Nombre)
                     .Select(c => new CategoriaConteo
                     {

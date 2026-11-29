@@ -1,0 +1,203 @@
+@model DocumentosViewModel
+@{
+    // BTP-RN-06 y BTP-RN-07: constancias de talleres y portafolio de fotos
+    ViewData["Title"] = "Constancias y portafolio";
+    var lugaresLibres = ValidadorArchivos.MaximoFotos - Model.Fotos.Count;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-8">
+    <div>
+        <h1 class="mb-1">Constancias y portafolio</h1>
+        <p class="fg-2 mb-0">
+            Sube las constancias de tus talleres y fotos de tus trabajos.
+            El Centro revisa cada constancia antes de marcarla como verificada.
+        </p>
+    </div>
+    <a asp-action="Perfil" class="btn-outline theme-secondary">
+        <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil
+    </a>
+</div>
+
+<!-- ================= Constancias ================= -->
+<section class="card mb-9" aria-labelledby="tituloConstancias">
+    <div class="card-header">
+        <strong id="tituloConstancias"><i class="bi bi-patch-check" aria-hidden="true"></i> Constancias de talleres</strong>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="SubirConstancia" method="post" enctype="multipart/form-data" class="row g-4 align-items-end mb-7">
+            <div class="md:col-4">
+                <label asp-for="NuevaConstancia.CategoriaId" class="form-label requerido"></label>
+                <select asp-for="NuevaConstancia.CategoriaId" class="form-control">
+                    <option value="">Elige el taller…</option>
+                    @foreach (var taller in Model.Talleres)
+                    {
+                        if (taller.Id == Model.NuevaConstancia.CategoriaId)
+                        {
+                            <option value="@taller.Id" selected>@taller.Nombre</option>
+                        }
+                        else
+                        {
+                            <option value="@taller.Id">@taller.Nombre</option>
+                        }
+                    }
+                </select>
+                <span asp-validation-for="NuevaConstancia.CategoriaId" class="field-validation-error"></span>
+            </div>
+
+            <div class="md:col-5">
+                <label asp-for="NuevaConstancia.Archivo" class="form-label requerido"></label>
+                <input asp-for="NuevaConstancia.Archivo" type="file" class="form-control"
+                       accept="@ValidadorArchivos.Accept(ValidadorArchivos.FormatosConstancia)"
+                       data-tamanio-maximo="@ValidadorArchivos.MaximoConstancia"
+                       data-formatos="PDF, JPG o PNG" />
+                <span asp-validation-for="NuevaConstancia.Archivo" class="field-validation-error"></span>
+            </div>
+
+            <div class="md:col-3">
+                <button type="submit" class="btn-solid theme-primary w-100">
+                    <i class="bi bi-upload" aria-hidden="true"></i> Subir constancia
+                </button>
+            </div>
+        </form>
+
+        @if (Model.Constancias.Count == 0)
+        {
+            <p class="fg-2 mb-0">Todavía no subes constancias.</p>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table align-middle mb-0 md:table-stacked">
+                    <thead>
+                        <tr>
+                            <th>Taller</th>
+                            <th>Archivo</th>
+                            <th>Subida</th>
+                            <th>Estatus</th>
+                            <th class="text-end">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var constancia in Model.Constancias)
+                        {
+                            <tr>
+                                <td data-cell="Taller"><strong>@constancia.Categoria?.Nombre</strong></td>
+                                <td data-cell="Archivo" class="fs-sm">
+                                    @constancia.NombreOriginal
+                                    <span class="fg-3">(@ValidadorArchivos.Megas(constancia.TamanioBytes))</span>
+                                </td>
+                                <td data-cell="Subida">@constancia.FechaSubida.ToString("dd/MM/yyyy")</td>
+                                <td data-cell="Estatus">
+                                    <span class="badge badge-subtle @constancia.Estatus.Tema()">
+                                        @if (constancia.Estatus == EstatusConstancia.Verificada)
+                                        {
+                                            <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                                        }
+                                        @constancia.Estatus.Nombre()
+                                    </span>
+                                    @if (constancia.Estatus == EstatusConstancia.Rechazada && !string.IsNullOrEmpty(constancia.MotivoRechazo))
+                                    {
+                                        <div class="fs-sm fg-danger mt-1">Motivo: @constancia.MotivoRechazo</div>
+                                    }
+                                </td>
+                                <td data-cell="Acciones" class="text-end">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-action="Constancia" asp-route-id="@constancia.Id" target="_blank" class="btn-subtle theme-secondary btn-sm">Ver</a>
+                                        <form asp-action="EliminarConstancia" asp-route-id="@constancia.Id" method="post"
+                                              data-confirmar="La constancia se borrará de tu perfil."
+                                              data-confirmar-titulo="¿Eliminar esta constancia?"
+                                              data-confirmar-boton="Sí, eliminar"
+                                              data-confirmar-tema="theme-danger">
+                                            <button type="submit" class="btn-subtle theme-danger btn-sm">Eliminar</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </div>
+</section>
+
+<!-- ================= Portafolio ================= -->
+<section class="card" aria-labelledby="tituloPortafolio">
+    <div class="card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <strong id="tituloPortafolio"><i class="bi bi-images" aria-hidden="true"></i> Portafolio de trabajos</strong>
+            <span class="fs-sm fg-3">@Model.Fotos.Count de @ValidadorArchivos.MaximoFotos fotos</span>
+        </div>
+    </div>
+
+    <div class="card-body">
+        @if (lugaresLibres > 0)
+        {
+            <form asp-action="SubirFoto" method="post" enctype="multipart/form-data" class="row g-4 align-items-end mb-7">
+                <div class="md:col-5">
+                    <label asp-for="NuevaFoto.Descripcion" class="form-label requerido"></label>
+                    <input asp-for="NuevaFoto.Descripcion" class="form-control" maxlength="150" data-comodin="alfanumerico"
+                           placeholder="Ej. Uñas acrílicas con diseño floral" />
+                    <span asp-validation-for="NuevaFoto.Descripcion" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-4">
+                    <label asp-for="NuevaFoto.Archivo" class="form-label requerido"></label>
+                    <input asp-for="NuevaFoto.Archivo" type="file" class="form-control"
+                           accept="@ValidadorArchivos.Accept(ValidadorArchivos.FormatosFoto)"
+                           data-tamanio-maximo="@ValidadorArchivos.MaximoFoto"
+                           data-formatos="JPG o PNG" />
+                    <span asp-validation-for="NuevaFoto.Archivo" class="field-validation-error"></span>
+                </div>
+
+                <div class="md:col-3">
+                    <button type="submit" class="btn-solid theme-primary w-100">
+                        <i class="bi bi-camera" aria-hidden="true"></i> Agregar foto
+                    </button>
+                </div>
+            </form>
+        }
+        else
+        {
+            <div class="alert theme-info mb-7">
+                <i class="bi bi-info-circle" aria-hidden="true"></i>
+                <div>Llegaste al máximo de @ValidadorArchivos.MaximoFotos fotos. Borra una para subir otra.</div>
+            </div>
+        }
+
+        @if (Model.Fotos.Count == 0)
+        {
+            <p class="fg-2 mb-0">Todavía no agregas fotos de tus trabajos.</p>
+        }
+        else
+        {
+            <div class="galeria">
+                @foreach (var foto in Model.Fotos)
+                {
+                    <figure class="galeria-foto">
+                        <a asp-action="Foto" asp-route-id="@foto.Id" target="_blank">
+                            <img src="/Candidatos/Foto/@foto.Id" alt="@foto.Descripcion" loading="lazy" />
+                        </a>
+                        <figcaption>
+                            <span>@foto.Descripcion</span>
+                            <form asp-action="EliminarFoto" asp-route-id="@foto.Id" method="post"
+                                  data-confirmar="La foto se quitará de tu portafolio."
+                                  data-confirmar-titulo="¿Eliminar esta foto?"
+                                  data-confirmar-boton="Sí, eliminar"
+                                  data-confirmar-tema="theme-danger">
+                                <button type="submit" class="btn-text theme-danger btn-sm" title="Eliminar foto">
+                                    <i class="bi bi-trash" aria-hidden="true"></i><span class="visually-hidden">Eliminar</span>
+                                </button>
+                            </form>
+                        </figcaption>
+                    </figure>
+                }
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

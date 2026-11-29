@@ -10,6 +10,8 @@
         if (Model.CategoriaId.HasValue) ruta["CategoriaId"] = Model.CategoriaId.Value.ToString();
         if (Model.Modalidad.HasValue) ruta["Modalidad"] = Model.Modalidad.Value.ToString();
         if (Model.Jornada.HasValue) ruta["Jornada"] = Model.Jornada.Value.ToString();
+        if (Model.TipoPuesto.HasValue) ruta["TipoPuesto"] = Model.TipoPuesto.Value.ToString();
+        if (Model.Horario.HasValue) ruta["Horario"] = Model.Horario.Value.ToString();
         return ruta;
     }
 }
@@ -53,6 +55,32 @@
                     <label asp-for="Jornada" class="form-label"></label>
                     <select asp-for="Jornada" asp-items="Html.GetEnumSelectList<TipoJornada>()" class="form-control">
                         <option value="">Todas</option>
+                    </select>
+                </div>
+
+                @* BTP-RN-10: filtros por tipo de puesto y horario *@
+                <div>
+                    <label asp-for="TipoPuesto" class="form-label"></label>
+                    <select asp-for="TipoPuesto" asp-items="Html.GetEnumSelectList<TipoPuesto>()" class="form-control">
+                        <option value="">Todos</option>
+                    </select>
+                </div>
+
+                <div>
+                    <label asp-for="Horario" class="form-label"></label>
+                    <select asp-for="Horario" class="form-control">
+                        <option value="">Cualquiera</option>
+                        @foreach (var franja in EnumHelper.FranjasDeHorario)
+                        {
+                            if (Model.Horario == franja)
+                            {
+                                <option value="@franja" selected>@franja.Nombre()</option>
+                            }
+                            else
+                            {
+                                <option value="@franja">@franja.Nombre()</option>
+                            }
+                        }
                     </select>
                 </div>
 

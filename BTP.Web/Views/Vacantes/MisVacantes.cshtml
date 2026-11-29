@@ -102,19 +102,24 @@ else
                                     <a asp-action="Editar" asp-route-id="@vacante.Id" class="btn-subtle theme-secondary btn-sm" title="Editar">
                                         <i class="bi bi-pencil" aria-hidden="true"></i><span class="visually-hidden">Editar</span>
                                     </a>
+                                    @* BTP-RN-09: pausar / reanudar *@
                                     @if (vacante.Estatus == EstatusVacante.Cerrada)
                                     {
                                         <form asp-action="Reabrir" asp-route-id="@vacante.Id" method="post">
-                                            <button type="submit" class="btn-subtle theme-success btn-sm" title="Reabrir">
-                                                <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i><span class="visually-hidden">Reabrir</span>
+                                            <button type="submit" class="btn-subtle theme-success btn-sm" title="Reanudar">
+                                                <i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Reanudar</span>
                                             </button>
                                         </form>
                                     }
-                                    else
+                                    else if (vacante.Estatus == EstatusVacante.Publicada)
                                     {
-                                        <form asp-action="Cerrar" asp-route-id="@vacante.Id" method="post" data-confirmar="Ya no recibirá postulaciones. Podrás reabrirla después." data-confirmar-titulo="¿Cerrar «@vacante.Titulo»?" data-confirmar-boton="Sí, cerrar" data-confirmar-tema="theme-warning">
-                                            <button type="submit" class="btn-subtle theme-warning btn-sm" title="Cerrar">
-                                                <i class="bi bi-lock" aria-hidden="true"></i><span class="visually-hidden">Cerrar</span>
+                                        <form asp-action="Cerrar" asp-route-id="@vacante.Id" method="post"
+                                              data-confirmar="Dejará de verse en el listado y no recibirá postulaciones nuevas. Conservas las que ya tiene y puedes reanudarla cuando quieras."
+                                              data-confirmar-titulo="¿Pausar «@vacante.Titulo»?"
+                                              data-confirmar-boton="Sí, pausar"
+                                              data-confirmar-tema="theme-warning">
+                                            <button type="submit" class="btn-subtle theme-warning btn-sm" title="Pausar">
+                                                <i class="bi bi-pause-fill" aria-hidden="true"></i><span class="visually-hidden">Pausar</span>
                                             </button>
                                         </form>
                                     }

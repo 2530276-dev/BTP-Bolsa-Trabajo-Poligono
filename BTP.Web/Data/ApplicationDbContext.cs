@@ -16,6 +16,9 @@ namespace BTP.Web.Data
         public DbSet<Vacante> Vacantes { get; set; } = null!;
         public DbSet<Candidato> Candidatos { get; set; } = null!;
         public DbSet<Postulacion> Postulaciones { get; set; } = null!;
+        public DbSet<TallerCursado> TalleresCursados { get; set; } = null!;
+        public DbSet<Constancia> Constancias { get; set; } = null!;
+        public DbSet<FotoPortafolio> FotosPortafolio { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -48,6 +51,47 @@ namespace BTP.Web.Data
             builder.Entity<Categoria>(entidad =>
             {
                 entidad.HasIndex(c => c.Nombre).IsUnique();
+            });
+
+            // BTP-RN-05: talleres cursados (un participante no repite el mismo taller)
+            builder.Entity<TallerCursado>(entidad =>
+            {
+                entidad.HasIndex(t => new { t.CandidatoId, t.CategoriaId }).IsUnique();
+
+                entidad.HasOne(t => t.Candidato)
+                    .WithMany(c => c.TalleresCursados)
+                    .HasForeignKey(t => t.CandidatoId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entidad.HasOne(t => t.Categoria)
+                    .WithMany(c => c.Participantes)
+                    .HasForeignKey(t => t.CategoriaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // BTP-RN-06: constancias (se borran con el participante; el taller no se puede borrar si tiene constancias)
+            builder.Entity<Constancia>(entidad =>
+            {
+                entidad.HasIndex(c => c.Estatus);
+
+                entidad.HasOne(c => c.Candidato)
+                    .WithMany(c => c.Constancias)
+                    .HasForeignKey(c => c.CandidatoId)
+                    .OnDelete(DeleteBehavior.Cascade);
+
+                entidad.HasOne(c => c.Categoria)
+                    .WithMany()
+                    .HasForeignKey(c => c.CategoriaId)
+                    .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // BTP-RN-07: portafolio de fotos
+            builder.Entity<FotoPortafolio>(entidad =>
+            {
+                entidad.HasOne(f => f.Candidato)
+                    .WithMany(c => c.Fotos)
+                    .HasForeignKey(f => f.CandidatoId)
+                    .OnDelete(DeleteBehavior.Cascade);
             });
 
             // Empresa 1 - N Vacantes (al borrar la empresa se borran sus vacantes)

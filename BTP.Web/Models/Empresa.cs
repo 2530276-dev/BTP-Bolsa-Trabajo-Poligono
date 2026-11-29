@@ -37,6 +37,13 @@ namespace BTP.Web.Models
         [RegularExpression(Comodines.Alfabetico, ErrorMessage = Comodines.MensajeAlfabetico)]
         public string Giro { get; set; } = string.Empty;
 
+        // BTP-RN-02: persona con quien se comunica el Centro o los participantes
+        [Required(ErrorMessage = "Escribe el nombre de la persona de contacto.")]
+        [StringLength(120, ErrorMessage = "Máximo {1} caracteres.")]
+        [Display(Name = "Persona de contacto")]
+        [RegularExpression(Comodines.Alfabetico, ErrorMessage = Comodines.MensajeAlfabetico)]
+        public string PersonaContacto { get; set; } = string.Empty;
+
         [Required(ErrorMessage = "El teléfono es obligatorio.")]
         [StringLength(15)]
         [Display(Name = "Teléfono")]

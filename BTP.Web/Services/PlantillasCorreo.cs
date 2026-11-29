@@ -146,6 +146,53 @@ namespace BTP.Web.Services
                 urlEditar);
         }
 
+        // BTP-RN-18: el Centro verificó una constancia
+        public static string ConstanciaVerificada(string nombre, string taller, string urlDocumentos)
+        {
+            return Base(
+                "Tu constancia fue verificada",
+                $"Hola, {nombre}:",
+                Parrafo($"El Centro de Desarrollo Comunitario revisó tu constancia del taller <strong>{E(taller)}</strong> y la marcó como <strong>Verificada por el Centro</strong>.")
+                    + Parrafo("Los negocios que vean tu perfil verán esta insignia junto al taller."),
+                "Ver mis constancias",
+                urlDocumentos);
+        }
+
+        // BTP-RN-18: el Centro rechazó una constancia (con motivo)
+        public static string ConstanciaRechazada(string nombre, string taller, string motivo, string urlDocumentos)
+        {
+            return Base(
+                "Revisa tu constancia",
+                $"Hola, {nombre}:",
+                Parrafo($"El Centro no pudo verificar tu constancia del taller <strong>{E(taller)}</strong>.")
+                    + Parrafo($"<strong>Motivo:</strong> {E(motivo)}")
+                    + Parrafo("Puedes subir una nueva constancia desde tu perfil."),
+                "Subir otra constancia",
+                urlDocumentos);
+        }
+
+        // BTP-RN-15: un negocio quiere contactar al participante.
+        // El participante contesta directo al negocio; su correo no se le muestra al negocio.
+        public static string MensajeDeNegocio(
+            string participante,
+            string negocio,
+            string personaContacto,
+            string telefonoNegocio,
+            string correoNegocio,
+            string mensaje,
+            string urlNegocio)
+        {
+            return Base(
+                $"{negocio} quiere contactarte",
+                $"Hola, {participante}:",
+                Parrafo($"<strong>{E(negocio)}</strong> vio tu perfil en la Bolsa de Trabajo Polígono y te envió este mensaje:")
+                    + $@"<blockquote style=""margin:0 0 16px;padding:12px 16px;border-left:4px solid #0b7368;background:#effaf8;white-space:pre-line;"">{E(mensaje)}</blockquote>"
+                    + Parrafo($"Si te interesa, comunícate con <strong>{E(personaContacto)}</strong> al teléfono <strong>{E(telefonoNegocio)}</strong> o al correo <strong>{E(correoNegocio)}</strong>.")
+                    + Parrafo("BTP no compartió tu correo con el negocio. Tú decides si le contestas."),
+                "Ver al negocio en BTP",
+                urlNegocio);
+        }
+
         public static string RestablecerContrasena(string nombre, string urlRestablecer)
         {
             return Base(

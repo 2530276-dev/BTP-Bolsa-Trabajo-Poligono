@@ -23,6 +23,7 @@ namespace BTP.Tests.Unitarias
         {
             NombreComercial = "Karla Nails Studio",
             Giro = "Uñas y belleza",
+            PersonaContacto = "Karla Olvera",
             Telefono = "7757654321",
             CorreoContacto = "citas@karlanails.mx",
             Direccion = "Av. 21 de Marzo 45"

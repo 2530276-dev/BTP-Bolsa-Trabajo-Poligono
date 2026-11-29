@@ -25,7 +25,7 @@
         </div>
     }
 
-    <form asp-action="Perfil" method="post" class="card">
+    <form asp-action="Perfil" method="post" class="card" data-borrador="perfil-empresa">
         <div class="card-body d-grid gap-7">
             <div asp-validation-summary="ModelOnly" class="validation-summary-errors" role="alert"></div>
 
@@ -53,6 +53,13 @@
                     <input asp-for="Rfc" class="form-control text-uppercase" data-comodin="rfc" maxlength="13" placeholder="XXXX666666XXX" />
                     <div class="form-text">X = letra o número · 6 = número. Personas morales usan 3 letras al inicio.</div>
                     <span asp-validation-for="Rfc" class="field-validation-error"></span>
+                </div>
+
+                <div class="col-12">
+                    @* BTP-RN-02: persona de contacto del negocio *@
+                    <label asp-for="PersonaContacto" class="form-label requerido"></label>
+                    <input asp-for="PersonaContacto" class="form-control" data-comodin="alfabetico" autocomplete="name" placeholder="Ej. Luis Hernández" />
+                    <span asp-validation-for="PersonaContacto" class="field-validation-error"></span>
                 </div>
 
                 <div class="md:col-6">

@@ -265,3 +265,270 @@ document.addEventListener("change", function (evento) {
         }
     }
 });
+
+// ---------- BTP-RNN-03 / BTP-RNN-04: revisión de archivos en el navegador ----------
+// El servidor vuelve a revisar el contenido real; aquí solo se avisa antes de enviar.
+function revisarArchivo(campo) {
+    const maximo = Number(campo.getAttribute("data-tamanio-maximo"));
+    const formatos = campo.getAttribute("data-formatos") || "";
+    const permitidas = (campo.getAttribute("accept") || "")
+        .split(",")
+        .filter(function (parte) { return parte.startsWith("."); });
+
+    if (campo.files.length === 0) {
+        return "Selecciona un archivo " + formatos + ".";
+    }
+
+    const archivo = campo.files[0];
+    const punto = archivo.name.lastIndexOf(".");
+    const extension = punto >= 0 ? archivo.name.substring(punto).toLowerCase() : "";
+
+    if (permitidas.length > 0 && !permitidas.includes(extension)) {
+        return "Formato no permitido (" + (extension || "sin extensión") + "). Solo se acepta " + formatos + ".";
+    }
+
+    if (maximo && archivo.size > maximo) {
+        const megas = function (bytes) { return (bytes / 1048576).toFixed(1).replace(".0", "") + " MB"; };
+        return "El archivo pesa " + megas(archivo.size) + " y el máximo permitido es " + megas(maximo) + ".";
+    }
+
+    return "";
+}
+
+function mostrarErrorArchivo(campo, mensaje) {
+    const destino = campo.form?.querySelector("[data-valmsg-for='" + campo.name + "']");
+
+    if (destino) {
+        destino.textContent = mensaje;
+        destino.className = mensaje ? "field-validation-error" : "field-validation-valid";
+    }
+
+    campo.classList.toggle("input-validation-error", mensaje !== "");
+}
+
+document.addEventListener("change", function (evento) {
+    const campo = evento.target;
+
+    if (campo.matches("input[type=file][data-tamanio-maximo]")) {
+        mostrarErrorArchivo(campo, revisarArchivo(campo));
+    }
+});
+
+document.addEventListener("submit", function (evento) {
+    const campos = evento.target.querySelectorAll("input[type=file][data-tamanio-maximo]");
+    let hayError = false;
+
+    campos.forEach(function (campo) {
+        const mensaje = revisarArchivo(campo);
+        mostrarErrorArchivo(campo, mensaje);
+        hayError = hayError || mensaje !== "";
+    });
+
+    if (hayError) {
+        evento.preventDefault();
+        evento.stopImmediatePropagation();
+    }
+}, true);
+
+// ---------- BTP-RNN-07: cierre de sesión por inactividad ----------
+// A los 14 minutos sin actividad avisa; a los 15 cierra la sesión y manda a Iniciar sesión.
+// La actividad se comparte entre pestañas (localStorage) para no cerrar la sesión si se usa otra pestaña.
+(function () {
+    const minutos = Number(document.body.getAttribute("data-sesion-minutos"));
+
+    if (!minutos) {
+        return;
+    }
+
+    const minutosAviso = Number(document.body.getAttribute("data-sesion-aviso")) || minutos - 1;
+    const llave = "btp-ultima-actividad";
+    const dialogo = document.getElementById("dialogoSesion");
+    let ultimaRenovacion = Date.now();
+
+    function leerUltimaActividad() {
+        try {
+            return Number(localStorage.getItem(llave)) || ultimaRenovacion;
+        } catch (error) {
+            return ultimaRenovacion;
+        }
+    }
+
+    function guardarActividad() {
+        try {
+            localStorage.setItem(llave, String(Date.now()));
+        } catch (error) {
+            // Sin almacenamiento disponible: se usa solo el tiempo de esta pestaña
+        }
+    }
+
+    // Avisa al servidor que la persona sigue aquí (como mucho una vez por minuto)
+    function renovarSesion() {
+        if (Date.now() - ultimaRenovacion < 60000) {
+            return;
+        }
+
+        ultimaRenovacion = Date.now();
+        fetch("/Cuenta/MantenerSesion", { credentials: "same-origin", cache: "no-store" }).catch(function () { });
+    }
+
+    function hayActividad() {
+        guardarActividad();
+        renovarSesion();
+
+        if (dialogo?.open) {
+            dialogo.close();
+        }
+    }
+
+    ["click", "keydown", "input", "scroll", "touchstart"].forEach(function (evento) {
+        document.addEventListener(evento, hayActividad, { passive: true });
+    });
+
+    dialogo?.querySelector("[data-sesion='seguir']")?.addEventListener("click", function () {
+        ultimaRenovacion = 0;
+        hayActividad();
+    });
+
+    guardarActividad();
+
+    setInterval(function () {
+        const minutosSinActividad = (Date.now() - leerUltimaActividad()) / 60000;
+
+        if (minutosSinActividad >= minutos) {
+            window.location.href = "/Cuenta/SesionExpirada";
+        } else if (minutosSinActividad >= minutosAviso && dialogo && !dialogo.open) {
+            dialogo.showModal();
+        }
+    }, 5000);
+})();
+
+// ---------- BTP-RNN-09: borradores de formularios largos ----------
+// Mientras se escribe, guarda el formulario en sessionStorage. Si el envío falla por conexión,
+// al volver se restauran los datos. Nunca guarda contraseñas ni archivos.
+(function () {
+    const prefijo = "btp-borrador:";
+
+    function leer(llave) {
+        try {
+            return JSON.parse(sessionStorage.getItem(prefijo + llave) || "null");
+        } catch (error) {
+            return null;
+        }
+    }
+
+    function guardar(llave, datos) {
+        try {
+            sessionStorage.setItem(prefijo + llave, JSON.stringify(datos));
+        } catch (error) {
+            // Almacenamiento lleno o bloqueado: no se guarda borrador
+        }
+    }
+
+    function borrar(llave) {
+        try {
+            sessionStorage.removeItem(prefijo + llave);
+        } catch (error) {
+            // Nada que hacer
+        }
+    }
+
+    function camposGuardables(formulario) {
+        return Array.from(formulario.elements).filter(function (campo) {
+            return campo.name
+                && !campo.disabled
+                && campo.type !== "password"
+                && campo.type !== "file"
+                && campo.type !== "hidden"
+                && campo.type !== "submit"
+                && campo.type !== "button";
+        });
+    }
+
+    function leerFormulario(formulario) {
+        const valores = {};
+
+        camposGuardables(formulario).forEach(function (campo) {
+            if (campo.type === "checkbox" || campo.type === "radio") {
+                valores[campo.name] = valores[campo.name] || [];
+
+                if (campo.checked) {
+                    valores[campo.name].push(campo.value);
+                }
+            } else {
+                valores[campo.name] = campo.value;
+            }
+        });
+
+        return valores;
+    }
+
+    // Devuelve true si algún campo cambió
+    function restaurar(formulario, valores) {
+        let cambio = false;
+
+        camposGuardables(formulario).forEach(function (campo) {
+            if (!(campo.name in valores)) {
+                return;
+            }
+
+            if (campo.type === "checkbox" || campo.type === "radio") {
+                const marcado = valores[campo.name].includes(campo.value);
+                cambio = cambio || campo.checked !== marcado;
+                campo.checked = marcado;
+            } else if (campo.value !== valores[campo.name]) {
+                campo.value = valores[campo.name];
+                cambio = true;
+            }
+        });
+
+        return cambio;
+    }
+
+    function mostrarAviso(formulario, llave, enviando) {
+        const aviso = document.createElement("div");
+        aviso.className = "alert theme-info mb-6";
+        aviso.setAttribute("role", "status");
+        aviso.innerHTML = '<i class="bi bi-cloud-check" aria-hidden="true"></i><div class="flex-grow-1"></div>';
+        aviso.querySelector("div").textContent = enviando
+            ? "No pudimos confirmar el envío (quizá se cortó la conexión). Recuperamos lo que habías escrito: revísalo y vuelve a enviarlo."
+            : "Recuperamos lo que habías escrito sin enviar.";
+
+        const descartar = document.createElement("button");
+        descartar.type = "button";
+        descartar.className = "btn-text theme-secondary btn-sm";
+        descartar.textContent = "Descartar";
+        descartar.addEventListener("click", function () {
+            borrar(llave);
+            window.location.reload();
+        });
+        aviso.appendChild(descartar);
+
+        formulario.parentNode.insertBefore(aviso, formulario);
+    }
+
+    // 1. Borra los borradores de formularios que el servidor confirmó como enviados
+    document.querySelectorAll("meta[name='btp-borrador-enviado']").forEach(function (meta) {
+        borrar(meta.getAttribute("content"));
+    });
+
+    // 2. Restaura y vigila cada formulario con data-borrador
+    document.querySelectorAll("form[data-borrador]").forEach(function (formulario) {
+        const llave = formulario.getAttribute("data-borrador");
+        const borrador = leer(llave);
+
+        if (borrador?.valores && restaurar(formulario, borrador.valores)) {
+            mostrarAviso(formulario, llave, borrador.enviando === true);
+        }
+
+        const actualizar = function () {
+            guardar(llave, { valores: leerFormulario(formulario), enviando: false });
+        };
+
+        formulario.addEventListener("input", actualizar);
+        formulario.addEventListener("change", actualizar);
+
+        formulario.addEventListener("submit", function () {
+            guardar(llave, { valores: leerFormulario(formulario), enviando: true });
+        });
+    });
+})();

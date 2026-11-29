@@ -19,6 +19,21 @@
         <span asp-validation-for="CategoriaId" class="field-validation-error"></span>
     </div>
 
+    <!-- BTP-RN-08: tipo de puesto -->
+    <div class="md:col-4">
+        <label asp-for="TipoPuesto" class="form-label requerido"></label>
+        <select asp-for="TipoPuesto" asp-items="Html.GetEnumSelectList<TipoPuesto>()" class="form-control"></select>
+        <div class="form-text">Elige «Aprendiz» si enseñarás el oficio a alguien que va empezando.</div>
+    </div>
+
+    <!-- BTP-RN-08: habilidades solicitadas -->
+    <div class="md:col-8">
+        <label asp-for="HabilidadesSolicitadas" class="form-label"></label>
+        <input asp-for="HabilidadesSolicitadas" class="form-control" data-comodin="alfanumerico"
+               placeholder="Ej. corte con tijera, fade, atención a clientes" />
+        <span asp-validation-for="HabilidadesSolicitadas" class="field-validation-error"></span>
+    </div>
+
     <div class="col-12">
         <label asp-for="Descripcion" class="form-label requerido"></label>
         <textarea asp-for="Descripcion" class="form-control" rows="5" placeholder="¿Qué actividades hará la persona?"></textarea>
@@ -64,6 +79,22 @@
         <label asp-for="Modalidad" class="form-label requerido"></label>
         <select asp-for="Modalidad" asp-items="Html.GetEnumSelectList<Modalidad>()" class="form-control"></select>
     </div>
+
+    <!-- BTP-RN-10: horario del puesto (varias franjas) -->
+    <fieldset class="col-12">
+        <legend class="form-label">@Html.DisplayNameFor(m => m.Horario)</legend>
+        <div class="d-flex flex-wrap gap-6">
+            @foreach (var franja in EnumHelper.FranjasDeHorario)
+            {
+                var idCasilla = $"horario{(int)franja}";
+                <div class="d-flex align-items-center gap-3">
+                    <input type="checkbox" class="check" id="@idCasilla" name="horarios" value="@franja"
+                           checked="@((Model.Horario & franja) == franja)" />
+                    <label for="@idCasilla">@franja.Nombre()</label>
+                </div>
+            }
+        </div>
+    </fieldset>
 
     <div class="md:col-6">
         <label asp-for="Ubicacion" class="form-label requerido"></label>

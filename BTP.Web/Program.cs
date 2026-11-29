@@ -27,20 +27,8 @@ builder.Services.AddDbContext<ApplicationDbContext>(opciones =>
 
 // Identity con roles (Administrador, Empresa, Candidato)
 builder.Services
-    .AddIdentity<ApplicationUser, IdentityRole>(opciones =>
-    {
-        opciones.User.RequireUniqueEmail = true;
-        opciones.SignIn.RequireConfirmedAccount = false;
-
-        opciones.Password.RequiredLength = 8;
-        opciones.Password.RequireDigit = true;
-        opciones.Password.RequireLowercase = true;
-        opciones.Password.RequireUppercase = true;
-        opciones.Password.RequireNonAlphanumeric = true;
-
-        opciones.Lockout.MaxFailedAccessAttempts = 5;
-        opciones.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(10);
-    })
+    // Contraseñas y bloqueo (BTP-RNN-01: 3 intentos, 10 minutos). Ver Helpers/Seguridad.cs
+    .AddIdentity<ApplicationUser, IdentityRole>(Seguridad.ConfigurarIdentity)
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddErrorDescriber<IdentityErroresEspanol>()
     .AddDefaultTokenProviders();
@@ -87,14 +75,36 @@ builder.Services.AddScoped<IServicioCorreo, ServicioCorreoSmtp>();
 // Reporte mensual del administrador
 builder.Services.AddScoped<ServicioReportes>();
 
+// BTP-RI-05: exportaciones en Excel y PDF
+builder.Services.AddScoped<ServicioExportaciones>();
+
+// BTP-RNN-07: la sesión se cierra tras 15 minutos sin actividad.
+// "Mantener sesión iniciada" conserva la cookie al cerrar el navegador, pero tampoco pasa de 15 minutos sin actividad.
 builder.Services.ConfigureApplicationCookie(opciones =>
 {
     opciones.LoginPath = "/Cuenta/IniciarSesion";
     opciones.LogoutPath = "/Cuenta/CerrarSesion";
     opciones.AccessDeniedPath = "/Cuenta/AccesoDenegado";
-    opciones.ExpireTimeSpan = TimeSpan.FromHours(8);
+    opciones.ExpireTimeSpan = TimeSpan.FromMinutes(Seguridad.MinutosInactividad);
     opciones.SlidingExpiration = true;
+
+    // Renueva la cookie en cada visita (por defecto solo lo hace a la mitad del tiempo),
+    // así los 15 minutos se cuentan desde la última actividad real.
+    var validarSello = opciones.Events.OnValidatePrincipal;
+    opciones.Events.OnValidatePrincipal = async contexto =>
+    {
+        await validarSello(contexto);
+
+        if (contexto.Principal != null)
+        {
+            contexto.ShouldRenew = true;
+        }
+    };
 });
+
+// BTP-RN-19: si el Centro suspende una cuenta, su sesión abierta se cierra en menos de un minuto
+builder.Services.Configure<SecurityStampValidatorOptions>(opciones =>
+    opciones.ValidationInterval = TimeSpan.FromMinutes(1));
 
 builder.Services.AddControllersWithViews(opciones =>
 {

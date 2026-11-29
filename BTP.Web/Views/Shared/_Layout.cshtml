@@ -25,6 +25,11 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    @* BTP-RNN-09: avisa al script qué borrador ya se envió bien para borrarlo *@
+    @if (TempData["BorradorEnviado"] is string borradorEnviado)
+    {
+        <meta name="btp-borrador-enviado" content="@borradorEnviado" />
+    }
     <meta name="description" content="Bolsa de Trabajo Polígono (BTP): vacantes de empleo del Centro de Desarrollo Comunitario Polígono Guadalupe, Tulancingo, Hidalgo." />
     <title>@ViewData["Title"] · BTP Bolsa de Trabajo Polígono</title>
 
@@ -33,10 +38,12 @@
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
 </head>
-<body>
+@* BTP-RNN-07: con sesión iniciada, el script cuenta el tiempo sin actividad *@
+<body data-sesion-minutos="@(User.Identity?.IsAuthenticated == true ? Seguridad.MinutosInactividad : 0)"
+      data-sesion-aviso="@Seguridad.MinutosAviso">
     <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
 
-    <header class="navbar lg:navbar-expand sticky-top border-bottom barra-principal">
+    <header class="navbar xl:navbar-expand sticky-top border-bottom barra-principal">
         <div class="container">
             <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index">
                 <img src="~/img/logo-btp.svg" alt="" width="40" height="40" />
@@ -73,13 +80,16 @@
                                 <a class="nav-link @Activo("Vacantes", null, "Admin")" asp-area="Admin" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @Activo("Categorias", null, "Admin")" asp-area="Admin" asp-controller="Categorias" asp-action="Index">Categorías</a>
+                                <a class="nav-link @Activo("Categorias", null, "Admin")" asp-area="Admin" asp-controller="Categorias" asp-action="Index">Talleres</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link @Activo("Constancias", null, "Admin")" asp-area="Admin" asp-controller="Constancias" asp-action="Index">Constancias</a>
                             </li>
                             <li class="nav-item">
                                 <a class="nav-link @Activo("Usuarios", null, "Admin")" asp-area="Admin" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
                             </li>
                             <li class="nav-item">
-                                <a class="nav-link @Activo("Reportes", null, "Admin")" asp-area="Admin" asp-controller="Reportes" asp-action="Index">Reporte mensual</a>
+                                <a class="nav-link @(Activo("Reportes", null, "Admin") + Activo("Exportaciones", null, "Admin"))" asp-area="Admin" asp-controller="Reportes" asp-action="Index">Reportes</a>
                             </li>
                         }
                         else
@@ -106,6 +116,9 @@
                                 <li class="nav-item">
                                     <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
                                 </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Participantes", null)" asp-area="" asp-controller="Participantes" asp-action="Index">Buscar participantes</a>
+                                </li>
                             }
 
                             <li class="nav-item">
@@ -129,6 +142,9 @@
                                     {
                                         <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Perfil">
                                             <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil y CV
+                                        </a>
+                                        <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Documentos">
+                                            <i class="bi bi-patch-check" aria-hidden="true"></i> Constancias y portafolio
                                         </a>
                                     }
                                     @if (User.IsInRole(Roles.Empresa))
@@ -230,6 +246,29 @@
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script type="module" src="~/lib/bootstrap/js/bootstrap.bundle.min.js"></script>
+    <!-- BTP-RNN-07: aviso de cierre de sesión por inactividad -->
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        <dialog class="dialog" id="dialogoSesion" aria-labelledby="dialogoSesionTitulo" aria-describedby="dialogoSesionMensaje">
+            <div class="dialog-header">
+                <h2 class="dialog-title fs-lg d-flex align-items-center gap-3" id="dialogoSesionTitulo">
+                    <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi bi-hourglass-split"></i></span>
+                    Tu sesión se cerrará en 1 minuto
+                </h2>
+            </div>
+            <div class="dialog-body">
+                <p class="mb-0 fg-2" id="dialogoSesionMensaje">
+                    Por seguridad, la sesión se cierra tras @Seguridad.MinutosInactividad minutos sin actividad.
+                    Lo que estés escribiendo se guarda en este navegador.
+                </p>
+            </div>
+            <div class="dialog-footer">
+                <a href="/Cuenta/SesionExpirada" class="btn-outline theme-secondary">Cerrar sesión</a>
+                <button type="button" class="btn-solid theme-primary" data-sesion="seguir">Seguir conectado</button>
+            </div>
+        </dialog>
+    }
+
     <script src="~/js/site.js" asp-append-version="true"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>

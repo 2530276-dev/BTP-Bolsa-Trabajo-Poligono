@@ -29,9 +29,9 @@
                             <input id="q" name="Q" type="search" class="form-control" placeholder="Ej. barbero, uñas, velas, señas..." />
                         </div>
                         <div class="md:col-4">
-                            <label for="categoria" class="visually-hidden">Categoría</label>
+                            <label for="categoria" class="visually-hidden">Taller</label>
                             <select id="categoria" name="CategoriaId" class="form-control">
-                                <option value="">Todas las categorías</option>
+                                <option value="">Todos los talleres</option>
                                 @foreach (var categoria in Model.Categorias)
                                 {
                                     <option value="@categoria.Id">@categoria.Nombre</option>
@@ -118,10 +118,10 @@
         }
     </section>
 
-    <!-- Categorías -->
+    <!-- Talleres del Centro -->
     <section class="mt-12">
-        <h2 class="h3 mb-1">Busca por área</h2>
-        <p class="fg-2 mb-7">Elige el tipo de trabajo que te interesa.</p>
+        <h2 class="h3 mb-1">Busca por taller</h2>
+        <p class="fg-2 mb-7">Elige el oficio que aprendiste en el Centro.</p>
 
         <div class="row g-4">
             @foreach (var categoria in Model.Categorias)

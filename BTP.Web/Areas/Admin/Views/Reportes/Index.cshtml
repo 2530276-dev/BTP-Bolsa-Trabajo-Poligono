@@ -99,11 +99,14 @@
             <noscript><button type="submit" class="btn-solid theme-primary">Ver</button></noscript>
         </form>
 
-        <button type="button" class="btn-outline theme-secondary" onclick="window.print()">
-            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir / PDF
+        <button type="button" class="btn-outline theme-secondary" id="descargarPdf">
+            <i class="bi bi-file-earmark-pdf" aria-hidden="true"></i> Descargar PDF
         </button>
         <a asp-action="ExportarCsv" asp-route-anio="@Model.Anio" asp-route-mes="@Model.Mes" class="btn-solid theme-primary">
             <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel (CSV)
+        </a>
+        <a asp-controller="Exportaciones" asp-action="Index" class="btn-outline theme-secondary">
+            <i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar datos
         </a>
     </div>
 </div>
@@ -161,7 +164,7 @@
     <!-- Categorías -->
     <div class="lg:col-6">
         <div class="card h-100">
-            <div class="card-header"><strong>Postulaciones por taller / categoría</strong></div>
+            <div class="card-header"><strong>Postulaciones por taller</strong></div>
             <div class="card-body d-grid gap-4">
                 @if (Model.PostulacionesPorCategoria.Count == 0)
                 {
@@ -254,7 +257,37 @@
     }
 </section>
 
+@{
+    // Datos del reporte para armar el PDF en el navegador
+    var datosPdf = new
+    {
+        archivo = $"Reporte_BTP_{Model.Anio}-{Model.Mes:00}.pdf",
+        mes = Model.NombreMes,
+        generado = DateTime.Now.ToString("dd/MM/yyyy HH:mm"),
+        indicadores = indicadores.Select(i => new
+        {
+            titulo = i.Titulo,
+            detalle = i.Detalle,
+            actual = i.Actual,
+            anterior = i.Anterior
+        }),
+        postulacionesPorDia = Model.PostulacionesPorDia,
+        categorias = Model.PostulacionesPorCategoria.Select(c => new { nombre = c.Nombre, total = c.Total }),
+        vacantes = Model.VacantesMasSolicitadas.Select(v => new { titulo = v.Titulo, empresa = v.Empresa, total = v.Postulaciones }),
+        actividad = Model.Actividad.Select(e => new
+        {
+            fecha = e.Fecha.ToString("dd/MM/yyyy HH:mm"),
+            tipo = e.Tipo,
+            descripcion = e.Descripcion
+        })
+    };
+}
+
 @section Scripts {
+    <script type="application/json" id="datosReporte">@Html.Raw(System.Text.Json.JsonSerializer.Serialize(datosPdf))</script>
+    <script src="~/lib/jspdf/jspdf.umd.min.js"></script>
+    <script src="~/lib/jspdf/jspdf.plugin.autotable.min.js"></script>
+    <script src="~/js/reporte-pdf.js" asp-append-version="true"></script>
     <script>
         // Al cambiar el mes o el año se carga el reporte sin botón extra
         document.querySelectorAll("[data-enviar-al-cambiar]").forEach(function (lista) {

@@ -27,8 +27,19 @@ namespace BTP.Web.Data
                     "No hay migraciones. Abre la Consola del Administrador de paquetes y ejecuta: Add-Migration Inicial");
             }
 
-            // Aplica las migraciones pendientes (equivale a Update-Database)
-            await contexto.Database.MigrateAsync();
+            // Aplica las migraciones pendientes (equivale a Update-Database).
+            // Si el modelo cambió y falta crear la migración, EF avisa con un error poco claro: aquí se explica qué hacer.
+            try
+            {
+                await contexto.Database.MigrateAsync();
+            }
+            catch (InvalidOperationException error) when (error.Message.Contains("PendingModelChangesWarning") || error.Message.Contains("pending changes"))
+            {
+                throw new InvalidOperationException(
+                    "La base de datos necesita una migración nueva. En la carpeta BTP.Web ejecuta: "
+                    + "dotnet ef migrations add TalleresConstanciasYModeracion  y luego vuelve a correr la app.",
+                    error);
+            }
 
             // 1. Roles
             foreach (var rol in Roles.Todos)
@@ -75,6 +86,34 @@ namespace BTP.Web.Data
             if (sembrarDemo && !await contexto.Empresas.AnyAsync())
             {
                 await SembrarDemoAsync(contexto, userManager);
+            }
+
+            // 5. Datos que agregó la Identificación de Requerimientos (IEEE 830).
+            //    Corre en cada arranque y solo completa lo que falta, sin duplicar.
+            await CompletarPersonaDeContactoAsync(contexto);
+
+            if (sembrarDemo)
+            {
+                await SembrarDemoRequerimientosAsync(contexto, userManager, configuracion, entorno);
+            }
+        }
+
+        // BTP-RN-02: las empresas registradas antes de este campo usan el nombre de la cuenta como contacto
+        private static async Task CompletarPersonaDeContactoAsync(ApplicationDbContext contexto)
+        {
+            var sinContacto = await contexto.Empresas
+                .Include(e => e.Usuario)
+                .Where(e => e.PersonaContacto == "")
+                .ToListAsync();
+
+            foreach (var empresa in sinContacto)
+            {
+                empresa.PersonaContacto = empresa.Usuario?.NombreCompleto ?? "Por actualizar";
+            }
+
+            if (sinContacto.Count > 0)
+            {
+                await contexto.SaveChangesAsync();
             }
         }
 
@@ -130,6 +169,7 @@ namespace BTP.Web.Data
                 UsuarioId = usuarioBarberia.Id,
                 NombreComercial = "Barbería Don Chuy",
                 Giro = "Barbería",
+                PersonaContacto = "Luis Hernández",
                 Telefono = "7751234567",
                 CorreoContacto = "contacto@barberiadonchuy.mx",
                 Direccion = "Calle Hidalgo 120, Col. Centro, Tulancingo, Hgo.",
@@ -143,6 +183,7 @@ namespace BTP.Web.Data
                 UsuarioId = usuarioUnas.Id,
                 NombreComercial = "Karla Nails Studio",
                 Giro = "Uñas y belleza",
+                PersonaContacto = "Karla Olvera",
                 Telefono = "7757654321",
                 CorreoContacto = "citas@karlanails.mx",
                 Direccion = "Av. 21 de Marzo 45, Polígono Guadalupe, Tulancingo, Hgo.",
@@ -156,6 +197,7 @@ namespace BTP.Web.Data
                 UsuarioId = usuarioVelas.Id,
                 NombreComercial = "Velas Luz de Tulancingo",
                 Giro = "Velas y artesanías",
+                PersonaContacto = "Martín Castillo",
                 Telefono = "7759876543",
                 CorreoContacto = "ventas@velasluz.mx",
                 Direccion = "Calle Morelos 18, Tulancingo, Hgo.",
@@ -286,6 +328,266 @@ namespace BTP.Web.Data
             });
 
             await contexto.SaveChangesAsync();
+        }
+
+        // Datos de ejemplo de la Identificación de Requerimientos (IEEE 830):
+        // talleres cursados, disponibilidad, privacidad, constancias, portafolio y ofertas nuevas.
+        // Se puede correr muchas veces: solo agrega lo que no existe.
+        private static async Task SembrarDemoRequerimientosAsync(
+            ApplicationDbContext contexto,
+            UserManager<ApplicationUser> userManager,
+            IConfiguration configuracion,
+            IHostEnvironment entorno)
+        {
+            // Solo si ya están los datos de demostración básicos
+            if (!await contexto.Empresas.AnyAsync())
+            {
+                return;
+            }
+
+            const string passwordDemo = "Demo1234!";
+            var talleres = await contexto.Categorias.ToDictionaryAsync(c => c.Nombre, c => c.Id);
+
+            // BTP-RN-05: María Fernanda (candidato@demo.mx) cursó uñas y Lengua de Señas
+            var maria = await ParticipanteDemoAsync(contexto, "candidato@demo.mx");
+
+            if (maria != null && !await contexto.TalleresCursados.AnyAsync(t => t.CandidatoId == maria.Id))
+            {
+                maria.Disponibilidad = Horario.Manana | Horario.Tarde;
+                maria.MostrarPerfilANegocios = true;
+                maria.MostrarTelefono = true;
+                AgregarTalleres(contexto, maria.Id, talleres, "Uñas y belleza", "Lengua de Señas Mexicana");
+                await contexto.SaveChangesAsync();
+            }
+
+            // Participante visible para los negocios: barbería, fines de semana
+            var jose = await ParticipanteDemoAsync(contexto, "jose@demo.mx");
+
+            if (jose == null)
+            {
+                var usuario = await CrearUsuarioAsync(userManager, "jose@demo.mx", passwordDemo, "José Ángel Ramírez", Roles.Candidato);
+
+                jose = new Candidato
+                {
+                    UsuarioId = usuario.Id,
+                    NombreCompleto = "José Ángel Ramírez",
+                    Telefono = "7752223344",
+                    Colonia = "Polígono Guadalupe",
+                    FechaNacimiento = new DateTime(1999, 9, 3),
+                    Escolaridad = Escolaridad.Secundaria,
+                    ExperienciaLaboral = "Terminé el taller de barbería del Centro. Corto el cabello a vecinos los fines de semana.",
+                    Habilidades = "Corte clásico, fade, arreglo de barba, navaja",
+                    Disponibilidad = Horario.Tarde | Horario.FinesDeSemana,
+                    MostrarPerfilANegocios = true,
+                    MostrarCorreo = true
+                };
+
+                contexto.Candidatos.Add(jose);
+                await contexto.SaveChangesAsync();
+
+                AgregarTalleres(contexto, jose.Id, talleres, "Barbería");
+                await contexto.SaveChangesAsync();
+            }
+
+            // Participante con perfil privado: no aparece en el buscador de negocios
+            var daniela = await ParticipanteDemoAsync(contexto, "daniela@demo.mx");
+
+            if (daniela == null)
+            {
+                var usuario = await CrearUsuarioAsync(userManager, "daniela@demo.mx", passwordDemo, "Daniela Cruz Mendoza", Roles.Candidato);
+
+                daniela = new Candidato
+                {
+                    UsuarioId = usuario.Id,
+                    NombreCompleto = "Daniela Cruz Mendoza",
+                    Telefono = "7753334455",
+                    Colonia = "Jardines del Sur",
+                    Escolaridad = Escolaridad.Preparatoria,
+                    ExperienciaLaboral = "Taller de velas aromáticas y taller básico de Lengua de Señas Mexicana.",
+                    Habilidades = "Velas de soya, aromas, empaque, ventas en tianguis",
+                    Disponibilidad = Horario.Manana,
+                    MostrarPerfilANegocios = false
+                };
+
+                contexto.Candidatos.Add(daniela);
+                await contexto.SaveChangesAsync();
+
+                AgregarTalleres(contexto, daniela.Id, talleres, "Velas y artesanías", "Lengua de Señas Mexicana");
+                await contexto.SaveChangesAsync();
+            }
+
+            // BTP-RN-08 / BTP-RN-10: horario y habilidades en las vacantes de ejemplo, y una vacante de aprendiz
+            var horariosDemo = new Dictionary<string, (Horario Horario, string Habilidades)>
+            {
+                ["Barbero o barbera"] = (Horario.Manana | Horario.Tarde, "Corte clásico, fade, arreglo de barba"),
+                ["Ayudante de barbería (fines de semana)"] = (Horario.FinesDeSemana, "Limpieza, atención a clientes"),
+                ["Aplicadora de uñas acrílicas y gel"] = (Horario.Tarde, "Uñas acrílicas, gel, diseño de uñas"),
+                ["Recepcionista con Lengua de Señas Mexicana"] = (Horario.Manana, "Lengua de Señas Mexicana, agenda de citas"),
+                ["Elaboración de velas aromáticas por pedido"] = (Horario.Manana | Horario.Tarde, "Velas de soya, aromas, empaque")
+            };
+
+            var vacantesSinHorario = await contexto.Vacantes
+                .Where(v => v.Horario == Horario.Ninguno)
+                .ToListAsync();
+
+            foreach (var vacante in vacantesSinHorario.Where(v => horariosDemo.ContainsKey(v.Titulo)))
+            {
+                vacante.Horario = horariosDemo[vacante.Titulo].Horario;
+                vacante.HabilidadesSolicitadas ??= horariosDemo[vacante.Titulo].Habilidades;
+            }
+
+            var barberia = await contexto.Empresas.FirstOrDefaultAsync(e => e.NombreComercial == "Barbería Don Chuy");
+
+            if (barberia != null
+                && talleres.TryGetValue("Barbería", out var tallerBarberia)
+                && !await contexto.Vacantes.AnyAsync(v => v.TipoPuesto == TipoPuesto.Aprendiz))
+            {
+                contexto.Vacantes.Add(new Vacante
+                {
+                    EmpresaId = barberia.Id,
+                    CategoriaId = tallerBarberia,
+                    Titulo = "Aprendiz de barbería",
+                    Descripcion = "Aprende el oficio junto a nuestros barberos: lavado, cortes sencillos y arreglo de barba con supervisión.",
+                    Requisitos = "Haber tomado el taller de barbería del Centro o tener muchas ganas de aprender.",
+                    Prestaciones = "Apoyo económico semanal y herramienta para practicar.",
+                    SalarioMinimo = 2000,
+                    TipoPuesto = TipoPuesto.Aprendiz,
+                    HabilidadesSolicitadas = "Ganas de aprender, puntualidad",
+                    Horario = Horario.Tarde | Horario.FinesDeSemana,
+                    Jornada = TipoJornada.MedioTiempo,
+                    Modalidad = Modalidad.Presencial,
+                    Ubicacion = "Col. Centro, Tulancingo",
+                    Plazas = 2,
+                    Estatus = EstatusVacante.Publicada,
+                    FechaPublicacion = DateTime.Now.AddDays(-1),
+                    FechaCierre = DateTime.Today.AddDays(30)
+                });
+            }
+
+            await contexto.SaveChangesAsync();
+
+            // BTP-RN-06 / BTP-RN-07: constancias y fotos de ejemplo (archivos en Data/Demo)
+            var carpetaDemo = Path.Combine(entorno.ContentRootPath, "Data", "Demo");
+            var carpetaPrivada = RutasPrivadas.Carpeta(configuracion, entorno.ContentRootPath);
+
+            if (!Directory.Exists(carpetaDemo))
+            {
+                return;
+            }
+
+            if (maria != null && !await contexto.Constancias.AnyAsync(c => c.CandidatoId == maria.Id))
+            {
+                AgregarConstancia(contexto, carpetaDemo, carpetaPrivada, maria.Id, talleres, "Uñas y belleza", "constancia-unas.pdf", EstatusConstancia.Verificada);
+                AgregarConstancia(contexto, carpetaDemo, carpetaPrivada, maria.Id, talleres, "Lengua de Señas Mexicana", "constancia-lsm.pdf", EstatusConstancia.Pendiente);
+                AgregarFoto(contexto, carpetaDemo, carpetaPrivada, maria.Id, "foto-unas-1.png", "Uñas acrílicas con diseño floral");
+                AgregarFoto(contexto, carpetaDemo, carpetaPrivada, maria.Id, "foto-unas-2.png", "Muestrario de colores en gel");
+                await contexto.SaveChangesAsync();
+            }
+
+            if (!await contexto.Constancias.AnyAsync(c => c.CandidatoId == jose.Id))
+            {
+                AgregarConstancia(contexto, carpetaDemo, carpetaPrivada, jose.Id, talleres, "Barbería", "constancia-barberia.pdf", EstatusConstancia.Pendiente);
+                AgregarFoto(contexto, carpetaDemo, carpetaPrivada, jose.Id, "foto-barberia-1.png", "Corte fade con navaja");
+                AgregarFoto(contexto, carpetaDemo, carpetaPrivada, jose.Id, "foto-barberia-2.png", "Estación de trabajo lista");
+                await contexto.SaveChangesAsync();
+            }
+        }
+
+        // Copia un archivo de ejemplo a la carpeta privada con un nombre nuevo
+        private static string? CopiarDemo(string carpetaDemo, string carpetaDestino, string archivo)
+        {
+            var origen = Path.Combine(carpetaDemo, archivo);
+
+            if (!File.Exists(origen))
+            {
+                return null;
+            }
+
+            Directory.CreateDirectory(carpetaDestino);
+            var nombre = $"{Guid.NewGuid():N}{Path.GetExtension(archivo)}";
+            File.Copy(origen, Path.Combine(carpetaDestino, nombre));
+            return nombre;
+        }
+
+        private static void AgregarConstancia(
+            ApplicationDbContext contexto,
+            string carpetaDemo,
+            string carpetaPrivada,
+            int candidatoId,
+            Dictionary<string, int> talleres,
+            string taller,
+            string archivo,
+            EstatusConstancia estatus)
+        {
+            var nombre = CopiarDemo(carpetaDemo, Path.Combine(carpetaPrivada, "constancias"), archivo);
+
+            if (nombre == null || !talleres.TryGetValue(taller, out var tallerId))
+            {
+                return;
+            }
+
+            contexto.Constancias.Add(new Constancia
+            {
+                CandidatoId = candidatoId,
+                CategoriaId = tallerId,
+                ArchivoRuta = nombre,
+                NombreOriginal = archivo,
+                TipoContenido = "application/pdf",
+                TamanioBytes = new FileInfo(Path.Combine(carpetaDemo, archivo)).Length,
+                FechaSubida = DateTime.Now.AddDays(-3),
+                Estatus = estatus,
+                FechaRevision = estatus == EstatusConstancia.Pendiente ? null : DateTime.Now.AddDays(-1)
+            });
+        }
+
+        private static void AgregarFoto(
+            ApplicationDbContext contexto,
+            string carpetaDemo,
+            string carpetaPrivada,
+            int candidatoId,
+            string archivo,
+            string descripcion)
+        {
+            var nombre = CopiarDemo(carpetaDemo, Path.Combine(carpetaPrivada, "portafolio"), archivo);
+
+            if (nombre == null)
+            {
+                return;
+            }
+
+            contexto.FotosPortafolio.Add(new FotoPortafolio
+            {
+                CandidatoId = candidatoId,
+                ArchivoRuta = nombre,
+                TipoContenido = "image/png",
+                TamanioBytes = new FileInfo(Path.Combine(carpetaDemo, archivo)).Length,
+                Descripcion = descripcion,
+                FechaSubida = DateTime.Now.AddDays(-2)
+            });
+        }
+
+        private static async Task<Candidato?> ParticipanteDemoAsync(ApplicationDbContext contexto, string correo)
+        {
+            var usuario = await contexto.Users.FirstOrDefaultAsync(u => u.Email == correo);
+
+            return usuario == null
+                ? null
+                : await contexto.Candidatos.FirstOrDefaultAsync(c => c.UsuarioId == usuario.Id);
+        }
+
+        private static void AgregarTalleres(ApplicationDbContext contexto, int candidatoId, Dictionary<string, int> talleres, params string[] nombres)
+        {
+            foreach (var nombre in nombres)
+            {
+                if (talleres.TryGetValue(nombre, out var tallerId))
+                {
+                    contexto.TalleresCursados.Add(new TallerCursado
+                    {
+                        CandidatoId = candidatoId,
+                        CategoriaId = tallerId
+                    });
+                }
+            }
         }
     }
 }

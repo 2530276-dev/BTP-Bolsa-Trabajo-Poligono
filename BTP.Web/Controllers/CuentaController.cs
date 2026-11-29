@@ -96,15 +96,24 @@ namespace BTP.Web.Controllers
             var resultado = await _signInManager.PasswordSignInAsync(
                 modelo.Email, modelo.Password, modelo.Recordarme, lockoutOnFailure: true);
 
+            var usuarioIntento = await _userManager.FindByEmailAsync(modelo.Email);
+
+            // BTP-RN-19 / BTP-RNN-08: cuenta suspendida por el Centro (con su motivo general)
+            // BTP-RNN-01: bloqueo temporal tras 3 intentos (con el tiempo que falta)
             if (resultado.IsLockedOut)
             {
-                ModelState.AddModelError(string.Empty, "Tu cuenta está bloqueada temporalmente. Intenta más tarde o contacta al Centro.");
+                ModelState.AddModelError(string.Empty, MensajeDeAcceso(usuarioIntento)
+                    ?? Seguridad.MensajeBloqueo(null, DateTimeOffset.Now));
                 return View(modelo);
             }
 
             if (!resultado.Succeeded)
             {
-                ModelState.AddModelError(string.Empty, "Correo o contraseña incorrectos. Si te registraste con Google, usa el botón «Continuar con Google».");
+                var fallidos = usuarioIntento == null ? 0 : await _userManager.GetAccessFailedCountAsync(usuarioIntento);
+
+                ModelState.AddModelError(string.Empty, fallidos > 0
+                    ? Seguridad.MensajeIntentosRestantes(fallidos) + " Si te registraste con Google, usa «Continuar con Google»."
+                    : "Correo o contraseña incorrectos. Si te registraste con Google, usa el botón «Continuar con Google».");
                 return View(modelo);
             }
 
@@ -160,7 +169,8 @@ namespace BTP.Web.Controllers
 
             if (resultado.IsLockedOut)
             {
-                TempData["Error"] = "Tu cuenta está bloqueada. Contacta al Centro.";
+                var bloqueado = await _userManager.FindByLoginAsync(info.LoginProvider, info.ProviderKey);
+                TempData["Error"] = MensajeDeAcceso(bloqueado) ?? Seguridad.MensajeBloqueo(null, DateTimeOffset.Now);
                 return RedirectToAction(nameof(IniciarSesion));
             }
 
@@ -179,7 +189,7 @@ namespace BTP.Web.Controllers
             {
                 if (await _userManager.IsLockedOutAsync(existente))
                 {
-                    TempData["Error"] = "Tu cuenta está bloqueada. Contacta al Centro.";
+                    TempData["Error"] = MensajeDeAcceso(existente) ?? Seguridad.MensajeBloqueo(null, DateTimeOffset.Now);
                     return RedirectToAction(nameof(IniciarSesion));
                 }
 
@@ -369,6 +379,36 @@ namespace BTP.Web.Controllers
         {
             await _signInManager.SignOutAsync();
             return RedirectToAction("Index", "Home");
+        }
+
+        // GET: /Cuenta/SesionExpirada
+        // BTP-RNN-07: el script de inactividad llega aquí a los 15 minutos sin actividad
+        [HttpGet]
+        public async Task<IActionResult> SesionExpirada()
+        {
+            if (User.Identity?.IsAuthenticated == true)
+            {
+                await _signInManager.SignOutAsync();
+            }
+
+            TempData["Aviso"] = "Tu sesión se cerró por inactividad. Vuelve a iniciar sesión para continuar.";
+            return RedirectToAction(nameof(IniciarSesion));
+        }
+
+        // GET: /Cuenta/MantenerSesion
+        // BTP-RNN-07: cuando la persona sigue trabajando en la página (escribe, hace clic), renueva la sesión
+        [HttpGet]
+        [Authorize]
+        public IActionResult MantenerSesion()
+        {
+            return NoContent();
+        }
+
+        private static string? MensajeDeAcceso(ApplicationUser? usuario)
+        {
+            return usuario == null
+                ? null
+                : Seguridad.MensajeAcceso(new ApplicationUserEstado(usuario.MotivoSuspension, usuario.LockoutEnd), DateTimeOffset.Now);
         }
 
         // GET: /Cuenta/AccesoDenegado

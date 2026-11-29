@@ -1,5 +1,6 @@
 using System.Security.Claims;
 using BTP.Web.Data;
+using BTP.Web.Helpers;
 using BTP.Web.Models;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Identity;
@@ -31,7 +32,10 @@ namespace BTP.Tests.Apoyo
             servicios
                 .AddIdentityCore<ApplicationUser>(opciones =>
                 {
-                    opciones.Password.RequiredLength = 8;
+                    // La misma configuración que Program.cs (BTP-RNN-01: 3 intentos, 10 minutos)
+                    Seguridad.ConfigurarIdentity(opciones);
+
+                    // Las cuentas de prueba usan contraseñas sencillas
                     opciones.Password.RequireNonAlphanumeric = false;
                 })
                 .AddRoles<IdentityRole>()
@@ -89,6 +93,7 @@ namespace BTP.Tests.Apoyo
                 UsuarioId = usuario.Id,
                 NombreComercial = nombre,
                 Giro = "Barbería",
+                PersonaContacto = "Luis Hernández",
                 Telefono = "7751234567",
                 CorreoContacto = $"contacto@{Guid.NewGuid():N}.mx",
                 Direccion = "Calle Hidalgo 120, Tulancingo",

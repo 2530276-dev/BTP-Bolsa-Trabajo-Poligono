@@ -5,7 +5,7 @@
 }
 
 <h1 class="mb-1">Usuarios</h1>
-<p class="fg-2 mb-7">Cuentas registradas en la bolsa de trabajo.</p>
+<p class="fg-2 mb-7">Cuentas registradas en la bolsa de trabajo. Desde aquí el Centro suspende cuentas o retira perfiles con contenido inapropiado.</p>
 
 <div class="d-flex flex-wrap gap-2 mb-6">
     <a asp-action="Index" class="btn-sm @(string.IsNullOrEmpty(filtro) ? "btn-solid theme-primary" : "btn-outline theme-secondary")">Todos</a>
@@ -26,7 +26,7 @@
                     <th>Rol</th>
                     <th>Registro</th>
                     <th>Estado</th>
-                    <th class="text-end">Acción</th>
+                    <th class="text-end">Acciones</th>
                 </tr>
             </thead>
             <tbody>
@@ -38,27 +38,60 @@
                         <td data-cell="Rol"><span class="badge badge-subtle theme-primary">@usuario.Rol</span></td>
                         <td data-cell="Registro">@usuario.FechaRegistro.ToString("dd/MM/yyyy")</td>
                         <td data-cell="Estado">
-                            @if (usuario.Bloqueado)
+                            @if (usuario.Suspendido)
                             {
-                                <span class="badge badge-subtle theme-danger">Bloqueado</span>
+                                <span class="badge badge-subtle theme-danger">Suspendida</span>
+                                <div class="fs-xs fg-3 mt-1">@usuario.MotivoSuspension</div>
+                            }
+                            else if (usuario.BloqueoTemporal)
+                            {
+                                <span class="badge badge-subtle theme-warning">Bloqueo temporal</span>
+                                <div class="fs-xs fg-3 mt-1">Por intentos fallidos</div>
                             }
                             else
                             {
-                                <span class="badge badge-subtle theme-success">Activo</span>
+                                <span class="badge badge-subtle theme-success">Activa</span>
+                            }
+                            @if (usuario.PerfilRetirado)
+                            {
+                                <span class="badge badge-subtle theme-secondary">Perfil retirado</span>
                             }
                         </td>
-                        <td data-cell="Acción" class="text-end">
+                        <td data-cell="Acciones" class="text-end">
                             @if (usuario.Rol != Roles.Administrador)
                             {
-                                <form asp-action="CambiarBloqueo" asp-route-id="@usuario.Id" method="post"
-                                      data-confirmar="@(usuario.Bloqueado ? "La persona podrá volver a iniciar sesión." : "La persona no podrá iniciar sesión hasta que la desbloquees.")"
-                                      data-confirmar-titulo="@(usuario.Bloqueado ? $"¿Desbloquear a {usuario.NombreCompleto}?" : $"¿Bloquear a {usuario.NombreCompleto}?")"
-                                      data-confirmar-boton="@(usuario.Bloqueado ? "Sí, desbloquear" : "Sí, bloquear")"
-                                      data-confirmar-tema="@(usuario.Bloqueado ? "theme-success" : "theme-danger")">
-                                    <button type="submit" class="btn-sm @(usuario.Bloqueado ? "btn-subtle theme-success" : "btn-subtle theme-danger")">
-                                        @(usuario.Bloqueado ? "Desbloquear" : "Bloquear")
-                                    </button>
-                                </form>
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-2">
+                                    @* BTP-RN-19: suspender (con motivo) o reactivar *@
+                                    @if (usuario.Suspendido || usuario.BloqueoTemporal)
+                                    {
+                                        <form asp-action="Reactivar" asp-route-id="@usuario.Id" method="post"
+                                              data-confirmar="La persona podrá volver a iniciar sesión."
+                                              data-confirmar-titulo="¿Reactivar a @usuario.NombreCompleto?"
+                                              data-confirmar-boton="Sí, reactivar"
+                                              data-confirmar-tema="theme-success">
+                                            <button type="submit" class="btn-sm btn-subtle theme-success">Reactivar</button>
+                                        </form>
+                                    }
+                                    else
+                                    {
+                                        <a asp-action="Suspender" asp-route-id="@usuario.Id" class="btn-sm btn-subtle theme-danger">Suspender</a>
+                                    }
+
+                                    @* BTP-RN-20: retirar o restaurar el perfil de un participante *@
+                                    @if (usuario.CandidatoId != null)
+                                    {
+                                        if (usuario.PerfilRetirado)
+                                        {
+                                            <form asp-action="RestaurarPerfil" asp-route-id="@usuario.Id" method="post">
+                                                <button type="submit" class="btn-sm btn-subtle theme-secondary">Restaurar perfil</button>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <a asp-action="RetirarPerfil" asp-route-id="@usuario.Id" class="btn-sm btn-subtle theme-warning">Retirar perfil</a>
+                                        }
+                                    }
+                                </div>
                             }
                         </td>
                     </tr>

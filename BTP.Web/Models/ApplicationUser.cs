@@ -13,5 +13,10 @@ namespace BTP.Web.Models
 
         [Display(Name = "Fecha de registro")]
         public DateTime FechaRegistro { get; set; } = DateTime.Now;
+
+        // BTP-RN-19 / BTP-RNN-08: si el Centro suspende la cuenta, guarda un motivo general que la persona verá al entrar
+        [StringLength(300)]
+        [Display(Name = "Motivo de la suspensión")]
+        public string? MotivoSuspension { get; set; }
     }
 }

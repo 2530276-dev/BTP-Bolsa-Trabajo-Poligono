@@ -36,7 +36,10 @@
 
                 <div class="d-flex align-items-center gap-3">
                     <input asp-for="Recordarme" class="check" />
-                    <label asp-for="Recordarme"></label>
+                    <label asp-for="Recordarme">
+                        @Html.DisplayNameFor(m => m.Recordarme)
+                        <span class="d-block fs-xs fg-3">Aunque la marques, la sesión se cierra tras @Seguridad.MinutosInactividad minutos sin actividad.</span>
+                    </label>
                 </div>
 
                 <button type="submit" class="btn-solid theme-primary btn-lg">Entrar</button>

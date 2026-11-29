@@ -82,7 +82,7 @@ namespace BTP.Web.Controllers
         [Authorize(Roles = Roles.Empresa)]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Perfil(
-            [Bind("NombreComercial,RazonSocial,Rfc,Giro,Telefono,CorreoContacto,Direccion,Descripcion,SitioWeb")] Empresa datos)
+            [Bind("NombreComercial,RazonSocial,Rfc,Giro,PersonaContacto,Telefono,CorreoContacto,Direccion,Descripcion,SitioWeb")] Empresa datos)
         {
             var usuarioId = _userManager.GetUserId(User)!;
             var empresa = await _context.Empresas.FirstOrDefaultAsync(e => e.UsuarioId == usuarioId);
@@ -118,6 +118,7 @@ namespace BTP.Web.Controllers
                 empresa.RazonSocial = datos.RazonSocial;
                 empresa.Rfc = datos.Rfc;
                 empresa.Giro = datos.Giro;
+                empresa.PersonaContacto = datos.PersonaContacto.Trim();
                 empresa.Telefono = datos.Telefono;
                 empresa.CorreoContacto = datos.CorreoContacto;
                 empresa.Direccion = datos.Direccion;
@@ -138,6 +139,8 @@ namespace BTP.Web.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            TempData["BorradorEnviado"] = "perfil-empresa";
             return RedirectToAction("MisVacantes", "Vacantes");
         }
     }

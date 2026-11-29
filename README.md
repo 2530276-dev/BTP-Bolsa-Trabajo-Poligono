@@ -17,6 +17,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Autenticación | ASP.NET Core Identity con roles + **inicio de sesión con Google** (OAuth 2.0) |
 | Correo | SMTP con **Mailtrap** (pruebas) o Gmail (`System.Net.Mail`) |
 | Interfaz | Razor, Bootstrap 6 alfa, Bootstrap Icons |
+| PDF del reporte | jsPDF y jsPDF-AutoTable (licencia MIT), se arma en el navegador |
 | Servidor | Kestrel (incluido en ASP.NET Core) |
 
 ## Cómo cumple los requisitos de la actividad
@@ -32,13 +33,17 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 
 ## Módulos
 
-| Módulo | Quién lo usa | Qué hace |
-|---|---|---|
-| Cuentas | Todos | Registro con correo o Google, inicio de sesión, recuperación de contraseña por correo |
-| Vacantes y búsqueda | Público / Empresa | Buscar con filtros y paginación. La empresa crea, edita, cierra, reabre y elimina sus vacantes |
-| Postulaciones | Candidato / Empresa | El candidato se postula y ve su estatus. La empresa revisa perfil y CV y cambia el estatus; el candidato recibe un correo |
-| Empresas | Empresa / Público | Registro de datos de la empresa. Directorio público de empresas aprobadas |
-| Panel de administración | Administrador | Valida empresas, modera vacantes, CRUD de categorías, bloqueo de usuarios y **reporte mensual** (indicadores vs mes anterior, gráfica por día, bitácora, exportar a Excel/PDF) |
+| Módulo | Quién lo usa | Qué hace | Requerimientos |
+|---|---|---|---|
+| Cuentas | Todos | Registro con correo o Google, inicio de sesión, recuperación de contraseña por correo. Bloqueo tras 3 intentos fallidos y cierre de sesión tras 15 minutos sin actividad | RN-01, RN-03, RN-04, RNN-01, RNN-07 |
+| Perfil del participante | Participante | Datos personales, talleres cursados, disponibilidad de horario, habilidades, CV y opciones de privacidad | RN-05, RN-13, RN-15 |
+| Constancias y portafolio | Participante | Sube constancias de talleres (PDF, JPG o PNG, 2 MB) y hasta 8 fotos de trabajos (JPG o PNG, 3 MB), validadas por su contenido real | RN-06, RN-07, RNN-03, RI-04 |
+| Vacantes y búsqueda | Público / Negocio | Buscar por taller, tipo de puesto (empleo, aprendiz, por encargo), horario, modalidad y jornada. El negocio crea, edita, pausa, reanuda y elimina sus ofertas | RN-08, RN-09, RN-10, RNN-06 |
+| Postulaciones | Participante / Negocio | El participante se postula y ve su estatus; el negocio revisa perfil y CV y cambia el estatus con aviso por correo | RN-11, RN-12, RN-16 |
+| Negocios | Negocio / Público | Registro del negocio con persona de contacto. Directorio público de negocios aprobados | RN-02 |
+| Buscar participantes | Negocio aprobado | Busca por taller cursado, habilidad y disponibilidad; ve el perfil completo y contacta al participante por correo sin ver su correo si no lo autorizó | RN-13, RN-14, RN-15, RI-06 |
+| Panel de administración | Centro | Valida negocios y ofertas, catálogo de talleres, verifica constancias, suspende cuentas y retira perfiles, reporte mensual y exportaciones en Excel y PDF | RN-17, RN-18, RN-19, RN-20, RNN-05, RNN-08, RI-05 |
+| Borradores | Todos | Los formularios largos guardan lo escrito en el navegador; si se corta la conexión al enviar, se recupera | RNN-09 |
 
 ## Cómo ejecutarlo
 
@@ -48,6 +53,7 @@ Requisitos: **.NET 10 SDK** y **SQL Server LocalDB** (`sqllocaldb info` debe mos
 cd BTP.Web
 dotnet tool install --global dotnet-ef --version 10.0.0
 dotnet restore
+dotnet ef migrations add TalleresConstanciasYModeracion   # solo la primera vez después de bajar esta versión
 dotnet ef database update
 dotnet run
 ```
@@ -108,7 +114,9 @@ dotnet user-secrets set "Correo:Remitente" "tucuenta@gmail.com"
 | Empresa (aprobada) · Barbería Don Chuy | empresa@demo.mx | Demo1234! |
 | Empresa (aprobada) · Karla Nails Studio | unas@demo.mx | Demo1234! |
 | Empresa (pendiente) · Velas Luz de Tulancingo | velas@demo.mx | Demo1234! |
-| Candidato | candidato@demo.mx | Demo1234! |
+| Participante (perfil visible, uñas y LSM) | candidato@demo.mx | Demo1234! |
+| Participante (perfil visible, barbería) | jose@demo.mx | Demo1234! |
+| Participante (perfil privado, velas y LSM) | daniela@demo.mx | Demo1234! |
 
 Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la bandeja de Mailtrap.
 
@@ -122,7 +130,7 @@ Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la
 
 ## Pruebas
 
-El proyecto `BTP.Tests` tiene **129 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, servicio de correo y controladores.
+El proyecto `BTP.Tests` tiene **207 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, archivos, seguridad, correo, exportaciones y controladores.
 Se ejecutan desde la carpeta de `BTP.sln` con:
 
 ```powershell
@@ -160,36 +168,48 @@ BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 └── Controladores/          Vacantes, postulaciones y panel de administración
 
 BTP.Web/
-├── Areas/Admin/            Panel del Centro (Resumen, Empresas, Vacantes, Categorías, Usuarios, Reporte mensual)
-├── ArchivosPrivados/       CVs, llaves de cifrado y copias de correos de prueba (no se suben a GitHub)
-├── Controllers/            Home, Cuenta (correo y Google), Vacantes, Postulaciones, Empresas, Candidatos
-├── Data/                   ApplicationDbContext (relaciones) y SeedData (datos iniciales)
-├── Helpers/                Roles, textos de enums y errores de Identity en español
+├── Areas/Admin/            Panel del Centro (Resumen, Empresas, Vacantes, Talleres, Constancias, Usuarios, Reportes y exportaciones)
+├── ArchivosPrivados/       CVs, constancias, portafolio, llaves de cifrado y copias de correos (no se suben a GitHub)
+├── Controllers/            Home, Cuenta (correo y Google), Vacantes, Postulaciones, Empresas, Candidatos, Participantes
+├── Data/                   ApplicationDbContext (relaciones), SeedData (datos iniciales) y Demo/ (constancias y fotos de ejemplo)
+├── Helpers/                Roles, enums, comodines, Seguridad (intentos e inactividad), Privacidad y ValidadorArchivos
 ├── Migrations/             Migraciones de Entity Framework
 ├── Models/                 Entidades con Data Annotations y ViewModels
-├── Services/               Servicio de correo (SMTP), plantillas de los correos y reporte mensual
+├── Services/               Correo (SMTP) y sus plantillas, reporte mensual y exportaciones
 ├── Views/                  Vistas Razor con Bootstrap 6 alfa
 └── wwwroot/
     ├── css/site.css        Colores y estilos propios (variables --bs-primary-*)
     ├── img/                logo-btp.svg y portada-comunidad.svg (puedes cambiarlas por fotos)
-    └── lib/                Bootstrap 6.0.0-alpha.1 y Bootstrap Icons (locales, sin CDN)
+    └── lib/                Bootstrap 6.0.0-alpha.1, Bootstrap Icons y jsPDF (locales, sin CDN)
 ```
 
-## Base de datos (5 tablas propias + Identity)
+## Base de datos (8 tablas propias + Identity)
 
 `AspNetUsers` (ApplicationUser) → `Empresas` (1 a 1) → `Vacantes` (1 a N) → `Postulaciones` (N a 1) ← `Candidatos` (1 a 1) ← `AspNetUsers`
-`Categorias` (1 a N) → `Vacantes`
+`Categorias` (catálogo de talleres, 1 a N) → `Vacantes`, `TalleresCursados` y `Constancias`
+`Candidatos` (1 a N) → `TalleresCursados`, `Constancias` y `FotosPortafolio`
 `AspNetUserLogins` guarda las cuentas de Google vinculadas.
 
 ## Reglas del negocio
 
-- Una empresa solo puede publicar cuando el Centro la aprueba.
-- Toda vacante nueva o editada pasa por revisión antes de mostrarse.
-- Una vacante cerrada o con fecha de cierre vencida deja de aparecer al público.
-- Un candidato no puede postularse dos veces a la misma vacante (índice único).
-- El CV solo lo ven el propio candidato, las empresas a las que se postuló y el administrador.
-- Si alguien entra con Google y ya tenía cuenta con ese correo, se vinculan automáticamente.
-- El enlace para restablecer la contraseña vence en 3 horas y solo se puede usar una vez.
+| Regla | Requerimiento |
+|---|---|
+| Un negocio solo puede publicar cuando el Centro lo aprueba, y debe registrar una persona de contacto | RN-02, RNN-05 |
+| Toda oferta nueva o editada pasa por revisión antes de mostrarse | RNN-05 |
+| Una oferta pausada o con fecha de cierre vencida deja de aparecer al público, pero conserva sus postulaciones. Solo se pausa una oferta publicada y al reanudarla se vuelve a publicar | RN-09 |
+| Un participante no puede postularse dos veces a la misma oferta (índice único) | RN-11 |
+| Los talleres del catálogo se activan o desactivan; uno inactivo no se ofrece en formularios nuevos y uno con historial no se puede borrar | RN-17 |
+| Toda constancia nueva queda «Pendiente de verificación»; el Centro la verifica o la rechaza con motivo obligatorio y avisa por correo | RN-06, RN-18 |
+| Los archivos se validan por su contenido real y tamaño, se guardan fuera de `wwwroot` y se sirven revisando permisos | RNN-03, RI-04 |
+| En el buscador de negocios solo aparecen participantes que activaron «Mostrar mi perfil a los negocios» (apagado por defecto) y que no fueron retirados ni suspendidos | RN-13, RN-20 |
+| El negocio solo ve el teléfono y el correo que el participante autorizó; el botón Contactar manda el mensaje por correo sin revelar el correo del participante | RN-15, RI-06 |
+| Un negocio ve las constancias de un participante solo cuando están verificadas | RN-14 |
+| El CV solo lo ven el propio participante, los negocios a los que se postuló y el Centro | RN-14 |
+| Al suspender una cuenta el Centro escribe un motivo general; la persona lo ve al intentar entrar y su sesión abierta se cierra en menos de un minuto | RN-19, RNN-08 |
+| 3 intentos fallidos seguidos bloquean la cuenta 10 minutos; el mensaje dice el tiempo restante | RNN-01 |
+| La sesión se cierra tras 15 minutos sin actividad (con aviso al minuto 14), aunque se marque «Mantener sesión iniciada» | RNN-07 |
+| Si alguien entra con Google y ya tenía cuenta con ese correo, se vinculan automáticamente | RN-03 |
+| El enlace para restablecer la contraseña vence en 3 horas y solo se puede usar una vez | RN-04 |
 
 ## Notas sobre Bootstrap 6 alfa
 

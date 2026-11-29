@@ -1,0 +1,21 @@
+@model ModeracionViewModel
+@{
+    // BTP-RN-19 / BTP-RNN-08: suspender una cuenta con motivo general
+    ViewData["Title"] = "Suspender cuenta";
+    ViewData["Accion"] = "Suspender";
+    ViewData["Boton"] = "Suspender cuenta";
+}
+
+<div class="formulario">
+    <h1 class="mb-2">Suspender cuenta</h1>
+    <p class="fg-2 mb-7">
+        La persona no podrá iniciar sesión. Al intentarlo verá «Tu cuenta está suspendida» con el motivo que escribas.
+        Si tiene la sesión abierta, se cerrará en menos de un minuto.
+    </p>
+
+    <partial name="_FormularioModeracion" model="Model" />
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

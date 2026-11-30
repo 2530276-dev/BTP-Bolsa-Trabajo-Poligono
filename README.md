@@ -44,6 +44,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Buscar participantes | Negocio aprobado | Busca por taller cursado, habilidad y disponibilidad; ve el perfil completo y contacta al participante por correo sin ver su correo si no lo autorizó | RN-13, RN-14, RN-15, RI-06 |
 | Panel de administración | Centro | Valida negocios y ofertas, catálogo de talleres, verifica constancias, suspende cuentas y retira perfiles, reporte mensual y exportaciones en Excel y PDF | RN-17, RN-18, RN-19, RN-20, RNN-05, RNN-08, RI-05 |
 | Borradores | Todos | Los formularios largos guardan lo escrito en el navegador; si se corta la conexión al enviar, se recupera | RNN-09 |
+| Notificaciones | Todos con sesión | Campanita en el encabezado con el número de avisos sin leer: postulaciones, cambios de estatus, validaciones del Centro, mensajes de negocios y pendientes del administrador. Se revisa sola cada 30 segundos | RN-16 |
 
 ## Cómo ejecutarlo
 

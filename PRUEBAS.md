@@ -46,9 +46,10 @@ En VS Code con C# Dev Kit: ícono del matraz (**Testing**) en la barra lateral �
 | 19 | **Seguridad** (BTP-RNN-01, RNN-07, RNN-08) | `Unitarias/SeguridadTests.cs` | 11 | Bloqueo al tercer intento por 10 minutos, mensajes con tiempo e intentos restantes, mensaje de cuenta suspendida, inactividad de 15 minutos |
 | 20 | **Moderación** (BTP-RN-19, RN-20) | `Controladores/ModeracionControllerTests.cs` | 6 | Suspender con motivo obligatorio, no suspender administradores, reactivar, retirar y restaurar perfil |
 | 21 | **Exportaciones** (BTP-RI-05) | `Unitarias/ExportacionesTests.cs` | 7 | Filtros de periodo y estatus de participantes, negocios, ofertas y postulaciones; CSV con acentos y protegido contra fórmulas |
-| | **Total** | | **207** (incluye casos de cada `[Theory]`) | |
+| 22 | **Notificaciones de la campanita** (BTP-RN-16) | `Controladores/NotificacionesTests.cs` | 7 | Al postularse se avisa a la empresa con enlace a la postulación, los avisos para el Centro solo llegan a administradores, no se guardan enlaces a otros sitios, abrir un aviso lo marca como leído, nadie abre avisos ajenos, *Marcar todas* solo afecta a la persona, conteo de no leídas |
+| | **Total** | | **214** (incluye casos de cada `[Theory]`) | |
 
-**Resultado de la última ejecución:** 207 de 207 correctas (0 fallidas).
+**Resultado de la última ejecución:** 214 de 214 correctas (0 fallidas).
 
 Además se comprobó que las pruebas **detectan errores**: al introducir a propósito dos fallos en el código (permitir postulaciones duplicadas y tratar como vencida una vacante que cierra hoy), fallaron exactamente las 2 pruebas correspondientes.
 
@@ -98,9 +99,11 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | PM-38 | Cierre por inactividad (BTP-RNN-07) | Iniciar sesión y no tocar nada 14 minutos; luego esperar 1 minuto más | A los 14 minutos aparece «Tu sesión se cerrará en 1 minuto»; a los 15 manda a *Iniciar sesión* con «Tu sesión se cerró por inactividad» (se puede usar el atajo de la consola: `localStorage.setItem('btp-ultima-actividad', Date.now()-14.5*60000)`) | ✅ Ejecutada |
 | PM-39 | Conservar formularios si falla la conexión (BTP-RNN-09) | *Publicar vacante* → escribir datos → recargar; luego F12 → *Red* → *Sin conexión* → *Enviar* → volver a conectar → abrir otra vez *Publicar vacante* | Se recupera lo escrito con un aviso; nunca se guardan contraseñas ni archivos | ✅ Ejecutada |
 | PM-40 | Exportaciones en Excel y PDF (BTP-RI-05) | *Reportes* → *Exportar datos* → cada tipo con periodo y estatus → *Excel (CSV)* y *PDF*; poner «Desde» después de «Hasta» | Se descargan los archivos con acentos y filtros; con fechas invertidas aparece el aviso | ✅ Ejecutada |
+| PM-42 | Campanita de notificaciones (BTP-RN-16) | `candidato@demo.mx` se postula a una vacante → entrar como `empresa@demo.mx` → abrir la campana → clic en el aviso; luego cambiar el estatus de la postulación → entrar como el candidato; esperar 30 s con la página abierta mientras otra cuenta genera un aviso | La campana muestra el número de avisos sin leer; el aviso lleva a la postulación y se marca como leído; *Marcar todas como leídas* deja el contador en 0; sin recargar, el número aparece en menos de 30 s | ⏳ Pendiente |
+| PM-43 | Identidad visual del Centro (BTP-RI-01) | Recorrer Inicio, *Iniciar sesión*, *Mis postulaciones*, *Mis vacantes* y *Resumen* en escritorio y con F12 → vista móvil | Encabezado guinda con franja dorada, tipografía Montserrat, iniciales y rol del usuario, botón *Salir*; en *Iniciar sesión* la franja con greca y la hoja blanca; etiquetas de estado con texto; nada se sale de lado en el celular | ⏳ Pendiente |
 | PM-41 | Compatibilidad de navegadores (BTP-RI-02) | Repetir PM-01, PM-11, PM-26, PM-32 y PM-40 en **Chrome**, **Firefox** y **Edge** (en **Safari** solo si hay una Mac o un iPhone disponible) | Todo funciona y se ve igual en cada navegador | ⏳ Pendiente (Chrome ✅; faltan Firefox y Edge) |
 
-**Resumen manual:** 41 casos · 40 ejecutados y aprobados · 1 pendiente (PM-41: ya se revisó en Chrome; faltan Firefox y Edge).
+**Resumen manual:** 43 casos · 40 ejecutados y aprobados · 3 pendientes (PM-41: ya se revisó en Chrome, faltan Firefox y Edge; PM-42 y PM-43: funciones nuevas del 30/11/2026, falta ejecutarlas con evidencia).
 
 ## Trazabilidad de requerimientos (IEEE 830)
 
@@ -121,7 +124,7 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | BTP-RN-13 Buscador de participantes | PM-32 | `ParticipantesControllerTests` |
 | BTP-RN-14 Perfil completo para negocios | PM-33 | `ParticipantesControllerTests` |
 | BTP-RN-15 Contacto con el participante | PM-34 | `ParticipantesControllerTests` |
-| BTP-RN-16 Avisos por correo | PM-14 | `CorreoTests`, `PostulacionesControllerTests` |
+| BTP-RN-16 Avisos por correo y en la campanita | PM-14, PM-42 | `CorreoTests`, `PostulacionesControllerTests`, `NotificacionesTests` |
 | BTP-RN-17 Catálogo de talleres | PM-23 | `TalleresYPerfilControllerTests` |
 | BTP-RN-18 Validación de constancias | PM-28 | `ConstanciasControllerTests` |
 | BTP-RN-19 Suspender cuentas | PM-18, PM-35 | `ModeracionControllerTests`, `SeguridadTests` |
@@ -134,7 +137,7 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | BTP-RNN-07 Cierre por inactividad | PM-38 | `SeguridadTests` |
 | BTP-RNN-08 Mensaje de cuenta suspendida | PM-35 | `SeguridadTests`, `ModeracionControllerTests` |
 | BTP-RNN-09 Conservar formularios | PM-39 | — (se prueba en el navegador) |
-| BTP-RI-01 Diseño responsivo | PM-20 | — |
+| BTP-RI-01 Diseño responsivo e identidad visual | PM-20, PM-43 | — |
 | BTP-RI-02 Navegadores | PM-41 | — |
 | BTP-RI-03 Servicio de correo | PM-14 | `CorreoTests` |
 | BTP-RI-04 Subida de archivos | PM-26, PM-27 | `ValidadorArchivosTests` |
@@ -153,5 +156,5 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 
 | Tipo | Ejecutadas | Aprobadas | Pendientes |
 |---|---|---|---|
-| Pruebas unitarias automatizadas (xUnit) | 207 | 207 | 0 |
-| Pruebas manuales | 40 | 40 | 1 |
+| Pruebas unitarias automatizadas (xUnit) | 214 | 214 | 0 |
+| Pruebas manuales | 40 | 40 | 3 |

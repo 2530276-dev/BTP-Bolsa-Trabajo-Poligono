@@ -1,6 +1,7 @@
 using BTP.Web.Data;
 using BTP.Web.Helpers;
 using BTP.Web.Models;
+using BTP.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
@@ -103,6 +104,9 @@ namespace BTP.Web.Controllers
                 return View(datos);
             }
 
+            // Para avisar al Centro cuando la empresa queda pendiente de validar
+            var quedaPendiente = empresa == null;
+
             if (empresa == null)
             {
                 datos.UsuarioId = usuarioId;
@@ -128,6 +132,7 @@ namespace BTP.Web.Controllers
                 // Si fue rechazada, al corregir sus datos vuelve a revisión
                 if (empresa.Estatus == EstatusEmpresa.Rechazada)
                 {
+                    quedaPendiente = true;
                     empresa.Estatus = EstatusEmpresa.Pendiente;
                     empresa.MotivoRechazo = null;
                     TempData["Exito"] = "Datos actualizados y enviados de nuevo a validación.";
@@ -139,6 +144,18 @@ namespace BTP.Web.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            if (quedaPendiente)
+            {
+                var pendiente = empresa ?? datos;
+
+                await Notificador.AvisarAdministradoresAsync(
+                    _context,
+                    "Empresa por validar",
+                    $"«{pendiente.NombreComercial}» envió sus datos para validación.",
+                    $"/Admin/Empresas/Detalles/{pendiente.Id}",
+                    "bi-building");
+            }
 
             TempData["BorradorEnviado"] = "perfil-empresa";
             return RedirectToAction("MisVacantes", "Vacantes");

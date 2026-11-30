@@ -1,4 +1,6 @@
 ﻿@using BTP.Web.Helpers
+@using Microsoft.AspNetCore.Identity
+@inject UserManager<ApplicationUser> GestorUsuarios
 @{
     var area = ViewContext.RouteData.Values["area"]?.ToString();
     var controlador = ViewContext.RouteData.Values["controller"]?.ToString();
@@ -19,6 +21,43 @@
         ?? (area == "Admin" && controlador != "Panel"
             ? Url.Action("Index", "Panel", new { area = "Admin" })
             : Url.Action("Index", "Home", new { area = "" }));
+
+    // Pantallas de acceso (iniciar sesión, registro, contraseña): franja guinda en lugar de la barra
+    var pantallaAcceso = ViewData["PantallaAcceso"] is true;
+    var anchoHoja = ViewData["AnchoHoja"] as string ?? "hoja-angosta";
+
+    // Datos que se muestran del usuario con sesión: nombre, iniciales y rol
+    var nombreUsuario = User.Identity?.Name ?? "";
+    var iniciales = "";
+    var rolUsuario = "";
+
+    if (User.Identity?.IsAuthenticated == true)
+    {
+        var usuarioActual = await GestorUsuarios.GetUserAsync(User);
+
+        if (!string.IsNullOrWhiteSpace(usuarioActual?.NombreCompleto))
+        {
+            nombreUsuario = usuarioActual.NombreCompleto;
+        }
+
+        var palabras = nombreUsuario
+            .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+            .Where(p => char.IsLetter(p[0]))
+            .Take(2)
+            .ToList();
+
+        iniciales = string.Concat(palabras.Select(p => char.ToUpperInvariant(p[0])));
+
+        if (iniciales.Length == 0 && nombreUsuario.Length > 0)
+        {
+            iniciales = char.ToUpperInvariant(nombreUsuario[0]).ToString();
+        }
+
+        rolUsuario = User.IsInRole(Roles.Administrador) ? "Administrador"
+            : User.IsInRole(Roles.Empresa) ? "Empresa"
+            : User.IsInRole(Roles.Candidato) ? "Candidato"
+            : "";
+    }
 }
 <!DOCTYPE html>
 <html lang="es-MX" data-bs-theme="light">
@@ -34,6 +73,12 @@
     <title>@ViewData["Title"] · BTP Bolsa de Trabajo Polígono</title>
 
     <link rel="icon" type="image/svg+xml" href="~/img/logo-btp.svg" />
+
+    <!-- Tipografía Montserrat (Google Fonts) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@@400;500;600;700;800&display=swap" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -43,144 +88,192 @@
       data-sesion-aviso="@Seguridad.MinutosAviso">
     <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
 
-    <header class="navbar xl:navbar-expand sticky-top border-bottom barra-principal">
-        <div class="container">
-            <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index">
-                <img src="~/img/logo-btp.svg" alt="" width="40" height="40" />
-                <span class="d-flex flex-column lh-1">
-                    <strong class="fs-lg">BTP</strong>
-                    <span class="fs-xs fg-3">Bolsa de Trabajo Polígono</span>
-                </span>
-            </a>
+    @if (pantallaAcceso)
+    {
+        @* Franja guinda de las pantallas de acceso (sustituye a la barra de navegación) *@
+        <header class="portada-acceso">
+            <div class="greca" aria-hidden="true"></div>
 
-            <button class="navbar-toggler btn-icon" type="button"
-                    data-bs-toggle="drawer" data-bs-target="#menuPrincipal"
-                    aria-controls="menuPrincipal" aria-label="Abrir menú">
-                <span class="navbar-toggler-icon"></span>
-            </button>
+            <div class="container portada-acceso-contenido">
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <span class="linea-institucional">Presidencia Municipal de Tulancingo de Bravo</span>
 
-            <dialog class="drawer drawer-end" id="menuPrincipal" aria-labelledby="menuPrincipalTitulo">
-                <div class="drawer-header">
-                    <h2 class="drawer-title fs-lg" id="menuPrincipalTitulo">Menú</h2>
-                    <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
+                    <nav class="d-flex flex-wrap gap-2" aria-label="Accesos">
+                        <a href="@urlRespaldo" class="boton-claro boton-regresar" data-regresar>
+                            <i class="bi bi-arrow-left" aria-hidden="true"></i> Regresar
+                        </a>
+                        <a class="boton-claro" asp-area="" asp-controller="Vacantes" asp-action="Index">
+                            <i class="bi bi-briefcase" aria-hidden="true"></i> Ver vacantes
+                        </a>
+                    </nav>
                 </div>
 
-                <div class="drawer-body">
-                    <ul class="navbar-nav">
-                        @if (User.IsInRole(Roles.Administrador))
-                        {
-                            // El administrador ve directamente las secciones de su panel (un solo menú)
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Panel", null, "Admin")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Resumen</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Empresas", null, "Admin")" asp-area="Admin" asp-controller="Empresas" asp-action="Index">Empresas</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Vacantes", null, "Admin")" asp-area="Admin" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Categorias", null, "Admin")" asp-area="Admin" asp-controller="Categorias" asp-action="Index">Talleres</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Constancias", null, "Admin")" asp-area="Admin" asp-controller="Constancias" asp-action="Index">Constancias</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Usuarios", null, "Admin")" asp-area="Admin" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @(Activo("Reportes", null, "Admin") + Activo("Exportaciones", null, "Admin"))" asp-area="Admin" asp-controller="Reportes" asp-action="Index">Reportes</a>
-                            </li>
-                        }
-                        else
-                        {
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Vacantes", "Index")" asp-area="" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
-                            </li>
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Empresas", "Index")" asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a>
-                            </li>
+                <a class="marca-portada" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="monograma monograma-grande" aria-hidden="true">BTP</span>
+                    <span>
+                        <span class="portada-acceso-titulo">Bolsa de Trabajo Polígono</span>
+                        <span class="portada-acceso-centro">Centro de Desarrollo Comunitario Polígono Guadalupe</span>
+                    </span>
+                </a>
+            </div>
+        </header>
+    }
+    else
+    {
+        <header class="navbar xl:navbar-expand sticky-top barra-principal">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index">
+                    <span class="monograma" aria-hidden="true">BTP</span>
+                    <span class="d-flex flex-column">
+                        <span class="linea-institucional">Presidencia Municipal de Tulancingo de Bravo</span>
+                        <span class="nombre-sistema">Bolsa de Trabajo Polígono</span>
+                    </span>
+                </a>
 
-                            @if (User.IsInRole(Roles.Candidato))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @Activo("Postulaciones", "MisPostulaciones")" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">Mis postulaciones</a>
-                                </li>
-                            }
+                <button class="navbar-toggler btn-icon" type="button"
+                        data-bs-toggle="drawer" data-bs-target="#menuPrincipal"
+                        aria-controls="menuPrincipal" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
 
-                            @if (User.IsInRole(Roles.Empresa))
-                            {
-                                <li class="nav-item">
-                                    <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
-                                </li>
-                                <li class="nav-item">
-                                    <a class="nav-link @Activo("Participantes", null)" asp-area="" asp-controller="Participantes" asp-action="Index">Buscar participantes</a>
-                                </li>
-                            }
-
-                            <li class="nav-item">
-                                <a class="nav-link @Activo("Home", "AcercaDe")" asp-area="" asp-controller="Home" asp-action="AcercaDe">Acerca de</a>
-                            </li>
-                        }
-                    </ul>
-
-                    <div class="d-flex flex-wrap align-items-center gap-3 lg:ms-auto mt-6 lg:mt-0">
-                        @if (User.Identity?.IsAuthenticated == true)
-                        {
-                            <div class="position-relative">
-                                <button class="btn-outline theme-secondary btn-sm" type="button" data-bs-toggle="menu" aria-expanded="false">
-                                    <i class="bi bi-person-circle" aria-hidden="true"></i>
-                                    @User.Identity.Name
-                                    <i class="bi bi-chevron-down fs-xs" aria-hidden="true"></i>
-                                </button>
-                                <div class="menu">
-                                    @* Solo opciones de la cuenta; la navegación está en la barra *@
-                                    @if (User.IsInRole(Roles.Candidato))
-                                    {
-                                        <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Perfil">
-                                            <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil y CV
-                                        </a>
-                                        <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Documentos">
-                                            <i class="bi bi-patch-check" aria-hidden="true"></i> Constancias y portafolio
-                                        </a>
-                                    }
-                                    @if (User.IsInRole(Roles.Empresa))
-                                    {
-                                        <a class="menu-item" asp-area="" asp-controller="Empresas" asp-action="Perfil">
-                                            <i class="bi bi-building" aria-hidden="true"></i> Datos de la empresa
-                                        </a>
-                                    }
-                                    @if (User.IsInRole(Roles.Administrador))
-                                    {
-                                        <a class="menu-item" asp-area="" asp-controller="Home" asp-action="Index">
-                                            <i class="bi bi-globe2" aria-hidden="true"></i> Ver el sitio público
-                                        </a>
-                                    }
-                                    <hr class="menu-divider" />
-                                    <form asp-area="" asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
-                                        <button type="submit" class="menu-item fg-danger">
-                                            <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Cerrar sesión
-                                        </button>
-                                    </form>
-                                </div>
-                            </div>
-                        }
-                        else
-                        {
-                            <a class="btn-text theme-primary btn-sm" asp-area="" asp-controller="Cuenta" asp-action="IniciarSesion">Iniciar sesión</a>
-                            <a class="btn-solid theme-primary btn-sm" asp-area="" asp-controller="Cuenta" asp-action="Registro">Crear cuenta</a>
-                        }
+                <dialog class="drawer drawer-end" id="menuPrincipal" aria-labelledby="menuPrincipalTitulo">
+                    <div class="drawer-header">
+                        <h2 class="drawer-title fs-lg" id="menuPrincipalTitulo">Menú</h2>
+                        <button type="button" class="btn-close" data-bs-dismiss="drawer" aria-label="Cerrar"></button>
                     </div>
-                </div>
-            </dialog>
-        </div>
-    </header>
+
+                    <div class="drawer-body">
+                        <ul class="navbar-nav">
+                            @if (User.IsInRole(Roles.Administrador))
+                            {
+                                // El administrador ve directamente las secciones de su panel (un solo menú)
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Panel", null, "Admin")" asp-area="Admin" asp-controller="Panel" asp-action="Index">Resumen</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Empresas", null, "Admin")" asp-area="Admin" asp-controller="Empresas" asp-action="Index">Empresas</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Vacantes", null, "Admin")" asp-area="Admin" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Categorias", null, "Admin")" asp-area="Admin" asp-controller="Categorias" asp-action="Index">Talleres</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Constancias", null, "Admin")" asp-area="Admin" asp-controller="Constancias" asp-action="Index">Constancias</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Usuarios", null, "Admin")" asp-area="Admin" asp-controller="Usuarios" asp-action="Index">Usuarios</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @(Activo("Reportes", null, "Admin") + Activo("Exportaciones", null, "Admin"))" asp-area="Admin" asp-controller="Reportes" asp-action="Index">Reportes</a>
+                                </li>
+                            }
+                            else
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Home", "Index")" asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Vacantes", "Index")" asp-area="" asp-controller="Vacantes" asp-action="Index">Vacantes</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Empresas", "Index")" asp-area="" asp-controller="Empresas" asp-action="Index">Empresas</a>
+                                </li>
+
+                                @if (User.IsInRole(Roles.Candidato))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link @Activo("Postulaciones", "MisPostulaciones")" asp-area="" asp-controller="Postulaciones" asp-action="MisPostulaciones">Mis postulaciones</a>
+                                    </li>
+                                }
+
+                                @if (User.IsInRole(Roles.Empresa))
+                                {
+                                    <li class="nav-item">
+                                        <a class="nav-link @Activo("Vacantes", "MisVacantes")" asp-area="" asp-controller="Vacantes" asp-action="MisVacantes">Mis vacantes</a>
+                                    </li>
+                                    <li class="nav-item">
+                                        <a class="nav-link @Activo("Participantes", null)" asp-area="" asp-controller="Participantes" asp-action="Index">Buscar participantes</a>
+                                    </li>
+                                }
+
+                                <li class="nav-item">
+                                    <a class="nav-link @Activo("Home", "AcercaDe")" asp-area="" asp-controller="Home" asp-action="AcercaDe">Acerca de</a>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="d-flex flex-wrap align-items-center gap-3 lg:ms-auto mt-6 lg:mt-0 zona-usuario">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                @* Campanita de notificaciones *@
+                                @await Component.InvokeAsync("Campanita")
+
+                                <div class="position-relative">
+                                    <button class="usuario-sesion" type="button" data-bs-toggle="menu" aria-expanded="false" aria-label="Opciones de la cuenta de @nombreUsuario">
+                                        <span class="avatar-iniciales" aria-hidden="true">@iniciales</span>
+                                        <span>
+                                            <span class="usuario-nombre">@nombreUsuario</span>
+                                            <span class="usuario-rol">@rolUsuario</span>
+                                        </span>
+                                        <i class="bi bi-chevron-down fs-xs" aria-hidden="true"></i>
+                                    </button>
+                                    <div class="menu">
+                                        @* Solo opciones de la cuenta; la navegación está en la barra *@
+                                        @if (User.IsInRole(Roles.Candidato))
+                                        {
+                                            <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Perfil">
+                                                <i class="bi bi-person-vcard" aria-hidden="true"></i> Mi perfil y CV
+                                            </a>
+                                            <a class="menu-item" asp-area="" asp-controller="Candidatos" asp-action="Documentos">
+                                                <i class="bi bi-patch-check" aria-hidden="true"></i> Constancias y portafolio
+                                            </a>
+                                        }
+                                        @if (User.IsInRole(Roles.Empresa))
+                                        {
+                                            <a class="menu-item" asp-area="" asp-controller="Empresas" asp-action="Perfil">
+                                                <i class="bi bi-building" aria-hidden="true"></i> Datos de la empresa
+                                            </a>
+                                        }
+                                        @if (User.IsInRole(Roles.Administrador))
+                                        {
+                                            <a class="menu-item" asp-area="" asp-controller="Home" asp-action="Index">
+                                                <i class="bi bi-globe2" aria-hidden="true"></i> Ver el sitio público
+                                            </a>
+                                        }
+                                    </div>
+                                </div>
+
+                                <form asp-area="" asp-controller="Cuenta" asp-action="CerrarSesion" method="post">
+                                    <button type="submit" class="boton-claro">
+                                        <i class="bi bi-box-arrow-right" aria-hidden="true"></i> Salir
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="boton-claro" asp-area="" asp-controller="Cuenta" asp-action="IniciarSesion">Iniciar sesión</a>
+                                <a class="boton-claro boton-claro-solido" asp-area="" asp-controller="Cuenta" asp-action="Registro">Crear cuenta</a>
+                            }
+                        </div>
+                    </div>
+                </dialog>
+            </div>
+        </header>
+    }
 
     <main id="contenido" class="pb-12">
-        @if (ViewData["SinContenedor"] is true)
+        @if (pantallaAcceso)
+        {
+            <div class="container">
+                <div class="hoja @anchoHoja">
+                    <partial name="_Mensajes" />
+                    @RenderBody()
+                </div>
+            </div>
+        }
+        else if (ViewData["SinContenedor"] is true)
         {
             <partial name="_Mensajes" />
             @RenderBody()
@@ -270,6 +363,11 @@
     }
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+    @if (User.Identity?.IsAuthenticated == true)
+    {
+        @* Campanita: revisa si hay notificaciones nuevas cada 30 segundos *@
+        <script src="~/js/notificaciones.js" asp-append-version="true"></script>
+    }
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

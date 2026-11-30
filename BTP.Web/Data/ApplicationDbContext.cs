@@ -19,6 +19,7 @@ namespace BTP.Web.Data
         public DbSet<TallerCursado> TalleresCursados { get; set; } = null!;
         public DbSet<Constancia> Constancias { get; set; } = null!;
         public DbSet<FotoPortafolio> FotosPortafolio { get; set; } = null!;
+        public DbSet<Notificacion> Notificaciones { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -91,6 +92,17 @@ namespace BTP.Web.Data
                 entidad.HasOne(f => f.Candidato)
                     .WithMany(c => c.Fotos)
                     .HasForeignKey(f => f.CandidatoId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Notificaciones de la campanita (se borran junto con el usuario)
+            builder.Entity<Notificacion>(entidad =>
+            {
+                entidad.HasIndex(n => new { n.UsuarioId, n.Leida });
+
+                entidad.HasOne(n => n.Usuario)
+                    .WithMany()
+                    .HasForeignKey(n => n.UsuarioId)
                     .OnDelete(DeleteBehavior.Cascade);
             });
 

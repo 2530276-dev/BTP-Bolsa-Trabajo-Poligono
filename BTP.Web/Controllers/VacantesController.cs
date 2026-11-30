@@ -1,6 +1,7 @@
 using BTP.Web.Data;
 using BTP.Web.Helpers;
 using BTP.Web.Models;
+using BTP.Web.Services;
 using BTP.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -214,6 +215,13 @@ namespace BTP.Web.Controllers
             _context.Vacantes.Add(vacante);
             await _context.SaveChangesAsync();
 
+            await Notificador.AvisarAdministradoresAsync(
+                _context,
+                "Vacante por revisar",
+                $"{empresa!.NombreComercial} envió la vacante «{vacante.Titulo}».",
+                $"/Admin/Vacantes/Detalles/{vacante.Id}",
+                "bi-file-earmark-text");
+
             TempData["Exito"] = "Vacante enviada. El Centro la revisará antes de publicarla.";
             TempData["BorradorEnviado"] = "vacante-nueva";
             return RedirectToAction(nameof(MisVacantes));
@@ -279,13 +287,25 @@ namespace BTP.Web.Controllers
             vacante.FechaCierre = datos.FechaCierre;
 
             // Un cambio en una vacante activa vuelve a pasar por revisión
-            if (vacante.Estatus != EstatusVacante.Cerrada)
+            var vuelveARevision = vacante.Estatus != EstatusVacante.Cerrada;
+
+            if (vuelveARevision)
             {
                 vacante.Estatus = EstatusVacante.EnRevision;
                 vacante.MotivoRechazo = null;
             }
 
             await _context.SaveChangesAsync();
+
+            if (vuelveARevision)
+            {
+                await Notificador.AvisarAdministradoresAsync(
+                    _context,
+                    "Vacante modificada por revisar",
+                    $"Se hicieron cambios a «{vacante.Titulo}» y vuelve a revisión.",
+                    $"/Admin/Vacantes/Detalles/{vacante.Id}",
+                    "bi-file-earmark-text");
+            }
 
             TempData["Exito"] = "Cambios guardados. La vacante vuelve a revisión del Centro.";
             TempData["BorradorEnviado"] = $"vacante-{vacante.Id}";

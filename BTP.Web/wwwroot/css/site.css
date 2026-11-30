@@ -1,60 +1,204 @@
 /* =========================================================
    BTP · Bolsa de Trabajo Polígono
+   Identidad visual del Centro de Desarrollo Comunitario
+   Polígono Guadalupe (misma línea que la app móvil COP)
    Personalización de Bootstrap 6 (alfa)
    ========================================================= */
 
-/* ---------- Colores de la marca ----------
-   Bootstrap 6 toma los colores de estas variables.
-   Primario: verde azulado (confianza / comunidad)
-   Acento: ámbar (oportunidad / energía) */
+/* ---------- 1. Colores ----------
+   Todos los colores del sitio salen de estas variables.
+   Abajo se conectan con las variables de Bootstrap.
+   Regla: el dorado puro (--btp-dorado) NUNCA se usa para texto
+   sobre blanco; para eso está --btp-dorado-oscuro. */
 :root {
     color-scheme: light;
 
-    --btp-verde-50: #effaf8;
-    --btp-verde-100: #d2f1eb;
-    --btp-verde-200: #a6e2d7;
-    --btp-verde-300: #6fcabb;
-    --btp-verde-500: #0f8a7c;
-    --btp-verde-600: #0b7368;
-    --btp-verde-700: #0a5c54;
-    --btp-verde-900: #073b36;
+    /* Guinda institucional */
+    --btp-guinda: #691C32;
+    --btp-guinda-oscuro: #4A1023;
+    --btp-guinda-claro: #F6E7EB;
 
-    --btp-ambar-100: #fdf0d5;
-    --btp-ambar-300: #f6c66a;
-    --btp-ambar-500: #e0981b;
-    --btp-ambar-700: #9a5e05;
+    /* Dorado */
+    --btp-dorado: #BC955C;
+    --btp-dorado-oscuro: #7D5E2C;
+    --btp-dorado-claro: #F5ECDD;
+    --btp-dorado-sobre-guinda: #E3CBA4;
+    --btp-texto-sobre-dorado: #3F2E10;
+    --btp-crema-sobre-guinda: #F3E6D3;
 
-    --bs-primary-base: var(--btp-verde-500);
-    --bs-primary-fg: var(--btp-verde-600);
-    --bs-primary-fg-emphasis: var(--btp-verde-900);
-    --bs-primary-bg: var(--btp-verde-600);
-    --bs-primary-bg-subtle: var(--btp-verde-50);
-    --bs-primary-bg-muted: var(--btp-verde-100);
-    --bs-primary-border: var(--btp-verde-300);
-    --bs-primary-focus-ring: color-mix(in oklch, var(--btp-verde-500) 45%, white);
-    --bs-primary-contrast: #ffffff;
+    /* Neutros */
+    --btp-fondo: #FAF7F3;
+    --btp-superficie: #FFFFFF;
+    --btp-borde: #EADFD2;
+    --btp-borde-campo: #8F807B;
+    --btp-texto: #23191C;
+    --btp-texto-secundario: #5E5053;
 
-    --bs-accent-base: var(--btp-ambar-500);
-    --bs-accent-fg: var(--btp-ambar-700);
-    --bs-accent-fg-emphasis: #6b4103;
-    --bs-accent-bg: var(--btp-ambar-500);
-    --bs-accent-bg-subtle: var(--btp-ambar-100);
-    --bs-accent-bg-muted: #fbe1aa;
-    --bs-accent-border: var(--btp-ambar-300);
-    --bs-accent-contrast: #2b1a00;
+    /* Error */
+    --btp-error: #B3261E;
+    --btp-error-fondo: #FADBD8;
+    --btp-error-texto: #5F1410;
 
-    --bs-link-color: var(--btp-verde-600);
-    --bs-link-hover-color: var(--btp-verde-900);
+    /* Etiquetas de estado */
+    --btp-estado-pendiente-fondo: var(--btp-dorado-claro);
+    --btp-estado-pendiente-texto: #6A4D1C;
+    --btp-estado-aceptada-fondo: #DDF0E2;
+    --btp-estado-aceptada-texto: #1B5E2B;
+    --btp-estado-rechazada-fondo: #F8DCE2;
+    --btp-estado-rechazada-texto: #7A1631;
+    --btp-estado-cerrada-fondo: #E8E4E1;
+    --btp-estado-cerrada-texto: #4A4144;
 
-    --btp-fondo-suave: #f6f8f7;
-    --btp-sombra: 0 1px 2px rgb(7 59 54 / 6%), 0 8px 24px rgb(7 59 54 / 8%);
+    /* Transparencias calculadas a partir de los colores de arriba */
+    --btp-blanco-12: color-mix(in srgb, var(--btp-superficie) 12%, transparent);
+    --btp-blanco-35: color-mix(in srgb, var(--btp-superficie) 35%, transparent);
+    --btp-borde-campo-50: color-mix(in srgb, var(--btp-borde-campo) 50%, transparent);
+    --btp-sombra: 0 6px 18px color-mix(in srgb, var(--btp-guinda) 8%, transparent);
+
+    /* ---------- 2. Tipografía ---------- */
+    --btp-fuente: "Montserrat", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+
+    /* ---------- 7. Formas y espacios ---------- */
+    --btp-radio-chico: 8px;
+    --btp-radio-campo: 12px;
+    --btp-radio-boton: 14px;
+    --btp-radio-tarjeta: 18px;
+    --btp-radio-hoja: 28px;
+    --btp-alto-boton: 48px;
+    --btp-alto-boton-acceso: 54px;
+    --btp-alto-tactil: 44px;
+
+    /* ---------- Conexión con Bootstrap 6 ---------- */
+
+    /* Primario: guinda. Su borde es dorado para que los botones
+       de contorno queden como "botón secundario" */
+    --bs-primary-base: var(--btp-guinda);
+    --bs-primary-fg: var(--btp-guinda);
+    --bs-primary-fg-emphasis: var(--btp-guinda-oscuro);
+    --bs-primary-bg: var(--btp-guinda);
+    --bs-primary-bg-subtle: var(--btp-guinda-claro);
+    --bs-primary-bg-muted: color-mix(in srgb, var(--btp-guinda) 14%, var(--btp-guinda-claro));
+    --bs-primary-border: var(--btp-dorado);
+    --bs-primary-focus-ring: color-mix(in srgb, var(--btp-guinda) 40%, var(--btp-superficie));
+    --bs-primary-contrast: var(--btp-superficie);
+
+    /* Secundario: también botón de contorno dorado con texto guinda */
+    --bs-secondary-base: var(--btp-borde);
+    --bs-secondary-fg: var(--btp-guinda);
+    --bs-secondary-fg-emphasis: var(--btp-guinda-oscuro);
+    --bs-secondary-bg: var(--btp-guinda-claro);
+    --bs-secondary-bg-subtle: var(--btp-dorado-claro);
+    --bs-secondary-bg-muted: var(--btp-borde);
+    --bs-secondary-border: var(--btp-dorado);
+    --bs-secondary-focus-ring: color-mix(in srgb, var(--btp-dorado) 50%, var(--btp-superficie));
+    --bs-secondary-contrast: var(--btp-guinda);
+
+    /* Acento: dorado */
+    --bs-accent-base: var(--btp-dorado);
+    --bs-accent-fg: var(--btp-dorado-oscuro);
+    --bs-accent-fg-emphasis: var(--btp-texto-sobre-dorado);
+    --bs-accent-bg: var(--btp-dorado);
+    --bs-accent-bg-subtle: var(--btp-dorado-claro);
+    --bs-accent-bg-muted: color-mix(in srgb, var(--btp-dorado) 30%, var(--btp-dorado-claro));
+    --bs-accent-border: var(--btp-dorado);
+    --bs-accent-focus-ring: color-mix(in srgb, var(--btp-dorado) 50%, var(--btp-superficie));
+    --bs-accent-contrast: var(--btp-texto-sobre-dorado);
+
+    /* Éxito */
+    --bs-success-base: var(--btp-estado-aceptada-texto);
+    --bs-success-fg: var(--btp-estado-aceptada-texto);
+    --bs-success-fg-emphasis: var(--btp-estado-aceptada-texto);
+    --bs-success-bg: var(--btp-estado-aceptada-texto);
+    --bs-success-bg-subtle: var(--btp-estado-aceptada-fondo);
+    --bs-success-bg-muted: var(--btp-estado-aceptada-fondo);
+    --bs-success-border: color-mix(in srgb, var(--btp-estado-aceptada-texto) 35%, var(--btp-superficie));
+    --bs-success-focus-ring: color-mix(in srgb, var(--btp-estado-aceptada-texto) 40%, var(--btp-superficie));
+    --bs-success-contrast: var(--btp-superficie);
+
+    /* Peligro / error */
+    --bs-danger-base: var(--btp-error);
+    --bs-danger-fg: var(--btp-error);
+    --bs-danger-fg-emphasis: var(--btp-error-texto);
+    --bs-danger-bg: var(--btp-error);
+    --bs-danger-bg-subtle: var(--btp-error-fondo);
+    --bs-danger-bg-muted: var(--btp-error-fondo);
+    --bs-danger-border: color-mix(in srgb, var(--btp-error) 45%, var(--btp-superficie));
+    --bs-danger-focus-ring: color-mix(in srgb, var(--btp-error) 40%, var(--btp-superficie));
+    --bs-danger-contrast: var(--btp-superficie);
+
+    /* Advertencia e información: avisos en dorado claro */
+    --bs-warning-base: var(--btp-dorado);
+    --bs-warning-fg: var(--btp-estado-pendiente-texto);
+    --bs-warning-fg-emphasis: var(--btp-texto-sobre-dorado);
+    --bs-warning-bg: var(--btp-dorado);
+    --bs-warning-bg-subtle: var(--btp-dorado-claro);
+    --bs-warning-bg-muted: var(--btp-dorado-claro);
+    --bs-warning-border: var(--btp-dorado);
+    --bs-warning-focus-ring: color-mix(in srgb, var(--btp-dorado) 50%, var(--btp-superficie));
+    --bs-warning-contrast: var(--btp-texto-sobre-dorado);
+
+    --bs-info-base: var(--btp-dorado);
+    --bs-info-fg: var(--btp-texto-sobre-dorado);
+    --bs-info-fg-emphasis: var(--btp-texto-sobre-dorado);
+    --bs-info-bg: var(--btp-dorado);
+    --bs-info-bg-subtle: var(--btp-dorado-claro);
+    --bs-info-bg-muted: var(--btp-dorado-claro);
+    --bs-info-border: var(--btp-dorado);
+    --bs-info-focus-ring: color-mix(in srgb, var(--btp-dorado) 50%, var(--btp-superficie));
+    --bs-info-contrast: var(--btp-texto-sobre-dorado);
+
+    /* Fondos, textos y bordes */
+    --bs-bg-body: var(--btp-superficie);
+    --bs-bg-1: var(--btp-fondo);
+    --bs-bg-2: color-mix(in srgb, var(--btp-borde) 45%, var(--btp-fondo));
+    --bs-bg-3: var(--btp-borde);
+    --bs-bg-4: var(--btp-borde);
+    --bs-fg-body: var(--btp-texto);
+    --bs-fg-1: var(--btp-texto);
+    --bs-fg-2: var(--btp-texto-secundario);
+    --bs-fg-3: var(--btp-texto-secundario);
+    --bs-fg-4: var(--btp-borde-campo);
+    --bs-border-color: var(--btp-borde);
+    --bs-border-color-translucent: var(--btp-borde);
+    --bs-border-body: var(--btp-borde);
+    --bs-border-muted: var(--btp-borde);
+    --bs-border-subtle: var(--btp-borde);
+    --bs-border-emphasized: var(--btp-borde-campo);
+
+    /* Enlaces y botones de texto: dorado oscuro; al pasar el mouse, guinda */
+    --bs-link-color: var(--btp-dorado-oscuro);
+    --bs-link-hover-color: var(--btp-guinda);
+
+    /* Casillas y opciones marcadas */
+    --bs-control-checked-bg: var(--btp-guinda);
+    --bs-control-active-bg: var(--btp-guinda);
+
+    /* Letra */
+    --bs-body-font-family: var(--btp-fuente);
+    --bs-body-line-height: 1.5;
+
+    /* Tamaños de botones y campos */
+    --bs-btn-input-min-height: var(--btp-alto-boton);
+    --bs-btn-input-sm-min-height: var(--btp-alto-tactil);
+    --bs-btn-input-lg-min-height: var(--btp-alto-boton-acceso);
+    --bs-btn-input-padding-x: 1.125rem;
+    --bs-btn-input-sm-padding-x: 0.875rem;
+    --bs-btn-input-lg-padding-x: 1.5rem;
+    --bs-btn-input-border-radius: var(--btp-radio-campo);
+    --bs-btn-input-sm-border-radius: var(--btp-radio-campo);
+    --bs-btn-input-lg-border-radius: var(--btp-radio-boton);
 }
 
+/* ---------- Base ---------- */
 body {
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    background-color: #ffffff;
+    background-color: var(--btp-fondo);
+    color: var(--btp-texto);
+    font-family: var(--btp-fuente);
+    font-weight: 400;
+    line-height: 1.5;
 }
 
 main {
@@ -63,41 +207,884 @@ main {
 
 h1,
 h2,
-h3 {
-    letter-spacing: -0.01em;
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    color: var(--btp-guinda);
     text-wrap: balance;
 }
 
-/* ---------- Barra de navegación ---------- */
-.barra-principal {
-    --bs-navbar-bg: rgb(255 255 255 / 92%);
-    backdrop-filter: saturate(160%) blur(10px);
+h1,
+.h1,
+h2,
+.h2 {
+    font-weight: 800;
+    line-height: 1.15;
 }
 
-.barra-principal .nav-link.active {
-    color: var(--btp-verde-600);
+h3,
+.h3,
+h4,
+.h4,
+h5,
+.h5,
+h6,
+.h6 {
+    font-weight: 700;
+    line-height: 1.3;
+}
+
+/* Etiqueta de sección (ej. "VACANTES DISPONIBLES") */
+.etiqueta-seccion {
+    display: block;
+    margin-bottom: 0.25rem;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+    text-transform: uppercase;
+    color: var(--btp-dorado-oscuro);
+}
+
+/* Rayita dorada arriba de un título */
+.rayita {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin-bottom: 0.75rem;
+    border-radius: 2px;
+    background: var(--btp-dorado);
+}
+
+/* ---------- 3. Encabezado ---------- */
+.barra-principal {
+    --bs-navbar-bg: var(--btp-guinda);
+    --bs-navbar-color: var(--btp-superficie);
+    --bs-navbar-hover-color: var(--btp-superficie);
+    --bs-navbar-active-color: var(--btp-superficie);
+    --bs-navbar-brand-color: var(--btp-superficie);
+    --bs-navbar-brand-hover-color: var(--btp-superficie);
+    --bs-navbar-padding-y: 0.75rem;
+    --bs-focus-ring-color: var(--btp-dorado-sobre-guinda);
+    background-color: var(--btp-guinda);
+    border-bottom: 4px solid var(--btp-dorado);
+    color: var(--btp-superficie);
+}
+
+.barra-principal .navbar-brand {
+    flex-shrink: 0;
+    margin-inline-end: 0.75rem;
+}
+
+/* En la barra, la línea institucional puede ocupar dos renglones */
+.barra-principal .linea-institucional {
+    max-width: 15rem;
+    line-height: 1.35;
+    white-space: normal;
+}
+
+/* Zona del usuario: avatar y botón Salir en un mismo renglón */
+.zona-usuario {
+    flex-wrap: nowrap !important;
+    flex-shrink: 0;
+}
+
+.monograma {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    box-sizing: border-box;
+    border: 2px solid var(--btp-dorado);
+    border-radius: var(--btp-radio-campo);
+    color: var(--btp-superficie);
+    font-weight: 800;
+    font-size: 0.875rem;
+    letter-spacing: 0.5px;
+}
+
+.linea-institucional {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.6px;
+    text-transform: uppercase;
+    color: var(--btp-dorado-sobre-guinda);
+}
+
+.nombre-sistema {
+    display: block;
+    font-size: 1.0625rem;
+    font-weight: 800;
+    color: var(--btp-superficie);
+}
+
+.barra-principal .nav-link {
+    min-height: var(--btp-alto-tactil);
+    align-items: center;
+    padding-inline: 0.5rem;
+    border-radius: var(--btp-radio-campo);
+    color: var(--btp-superficie);
+    font-size: 0.9375rem;
+    font-weight: 500;
+}
+
+.barra-principal .nav-link:hover,
+.barra-principal .nav-link:focus {
+    color: var(--btp-superficie);
+    background-color: var(--btp-blanco-12);
+}
+
+.barra-principal .navbar-nav .nav-link.active {
+    color: var(--btp-superficie);
+    background-color: var(--btp-blanco-12);
+    font-weight: 700;
+    box-shadow: inset 0 -3px 0 var(--btp-dorado);
+}
+
+.barra-principal .navbar-toggler {
+    --bs-btn-hover-bg: var(--btp-blanco-12);
+    width: var(--btp-alto-tactil);
+    color: var(--btp-superficie);
+}
+
+/* Menú lateral del celular: mismo guinda que la barra */
+.barra-principal .drawer {
+    --bs-drawer-bg: var(--btp-guinda);
+    --bs-drawer-color: var(--btp-superficie);
+    --bs-drawer-border-color: var(--btp-guinda-oscuro);
+}
+
+.barra-principal .drawer-title {
+    color: var(--btp-superficie);
+}
+
+.barra-principal .drawer .btn-close {
+    --bs-btn-close-color: var(--btp-superficie);
+    --bs-btn-close-opacity: 0.9;
+    color: var(--btp-superficie);
+}
+
+/* Usuario con sesión */
+.usuario-sesion {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: var(--btp-alto-tactil);
+    padding: 0.25rem 0.5rem 0.25rem 0.25rem;
+    border: 0;
+    border-radius: var(--btp-radio-campo);
+    background: transparent;
+    color: var(--btp-superficie);
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+}
+
+.usuario-sesion:hover,
+.usuario-sesion:focus-visible {
+    background-color: var(--btp-blanco-12);
+}
+
+.avatar-iniciales {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--btp-dorado);
+    color: var(--btp-guinda-oscuro);
+    font-weight: 800;
+    font-size: 0.9375rem;
+}
+
+.usuario-nombre {
+    display: block;
+    max-width: 9rem;
+    overflow: hidden;
+    color: var(--btp-superficie);
+    font-weight: 600;
+    font-size: 0.875rem;
+    line-height: 1.25;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.usuario-rol {
+    display: block;
+    color: var(--btp-dorado-sobre-guinda);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    line-height: 1.25;
+    text-transform: uppercase;
+}
+
+/* Botones claros sobre guinda (Salir, Iniciar sesión, Regresar en la portada) */
+.boton-claro {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: var(--btp-alto-tactil);
+    padding: 0 0.875rem;
+    border: 1px solid var(--btp-blanco-35);
+    border-radius: var(--btp-radio-campo);
+    background: transparent;
+    color: var(--btp-superficie);
+    font: inherit;
+    font-weight: 600;
+    font-size: 0.875rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.boton-claro:hover,
+.boton-claro:focus-visible {
+    background-color: var(--btp-blanco-12);
+    color: var(--btp-superficie);
+}
+
+.boton-claro-solido {
+    border-color: var(--btp-dorado);
+    background-color: var(--btp-dorado);
+    color: var(--btp-guinda-oscuro);
+    font-weight: 700;
+}
+
+.boton-claro-solido:hover,
+.boton-claro-solido:focus-visible {
+    background-color: var(--btp-dorado-sobre-guinda);
+    color: var(--btp-guinda-oscuro);
+}
+
+/* Menú desplegable de la cuenta */
+.menu {
+    --bs-menu-item-hover-bg: var(--btp-guinda-claro);
+    --bs-menu-item-hover-color: var(--btp-guinda);
+    --bs-menu-item-active-bg: var(--btp-guinda);
+    border-radius: var(--btp-radio-boton);
+}
+
+.menu-item {
+    min-height: var(--btp-alto-tactil);
+    border-radius: var(--btp-radio-chico);
+}
+
+.menu-item .bi {
+    color: var(--btp-dorado-oscuro);
+}
+
+/* ---------- Campanita de notificaciones ---------- */
+.boton-campana {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--btp-alto-tactil);
+    height: var(--btp-alto-tactil);
+    padding: 0;
+    border: 1px solid var(--btp-blanco-35);
+    border-radius: var(--btp-radio-campo);
+    background: transparent;
+    color: var(--btp-superficie);
+    font-size: 1.25rem;
+    cursor: pointer;
+}
+
+.boton-campana:hover,
+.boton-campana:focus-visible,
+.boton-campana[aria-expanded="true"] {
+    background-color: var(--btp-blanco-12);
+}
+
+.campana-contador {
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding: 0 0.3rem;
+    border: 2px solid var(--btp-guinda);
+    border-radius: 999px;
+    background: var(--btp-dorado);
+    color: var(--btp-guinda-oscuro);
+    font-size: 0.6875rem;
+    font-weight: 800;
+    line-height: 1.125rem;
+    text-align: center;
+}
+
+.campana-contador[hidden] {
+    display: none;
+}
+
+/* Punto dorado en el botón del menú del celular cuando hay avisos sin leer */
+.barra-principal:has(.campana-contador:not([hidden])) .navbar-toggler {
+    position: relative;
+}
+
+.barra-principal:has(.campana-contador:not([hidden])) .navbar-toggler::after {
+    content: "";
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 10px;
+    height: 10px;
+    border: 2px solid var(--btp-guinda);
+    border-radius: 50%;
+    background: var(--btp-dorado);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .campana-nueva .bi-bell {
+        animation: campana-movimiento 0.8s ease;
+    }
+
+    @keyframes campana-movimiento {
+        0%,
+        100% {
+            transform: rotate(0);
+        }
+
+        20%,
+        60% {
+            transform: rotate(14deg);
+        }
+
+        40%,
+        80% {
+            transform: rotate(-14deg);
+        }
+    }
+}
+
+/* Lista desplegable */
+.menu-notificaciones {
+    width: min(380px, calc(100vw - 2rem));
+    max-height: min(520px, 75vh);
+    overflow-y: auto;
+    padding: 0.5rem;
+}
+
+.notificaciones-encabezado {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.25rem 0.5rem 0.5rem;
+    border-bottom: 1px solid var(--btp-borde);
+}
+
+.notificaciones-encabezado strong {
+    color: var(--btp-guinda);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.notificaciones-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0;
+}
+
+.notificacion {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: var(--btp-alto-tactil);
+    padding: 0.625rem 0.75rem;
+    border: 0;
+    border-radius: var(--btp-radio-campo);
+    background: transparent;
+    color: var(--btp-texto);
+    font: inherit;
+    text-align: start;
+    white-space: normal;
+    cursor: pointer;
+}
+
+.notificacion:hover,
+.notificacion:focus-visible {
+    background-color: var(--btp-fondo);
+}
+
+/* Las no leídas se distinguen por el fondo y por la etiqueta "Nueva" */
+.notificacion.no-leida {
+    background-color: var(--btp-guinda-claro);
+}
+
+.notificacion.no-leida:hover,
+.notificacion.no-leida:focus-visible {
+    background-color: color-mix(in srgb, var(--btp-guinda) 10%, var(--btp-guinda-claro));
+}
+
+.notificacion-texto {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0.125rem;
+    min-width: 0;
+    font-size: 0.875rem;
+    line-height: 1.4;
+}
+
+.notificacion-texto strong {
+    color: var(--btp-guinda);
+    font-weight: 700;
+}
+
+.notificacion-texto > span {
+    color: var(--btp-texto);
+}
+
+.notificacion-texto small {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--btp-texto-secundario);
+    font-size: 0.75rem;
+}
+
+.notificacion-nueva {
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    background: var(--btp-estado-pendiente-fondo);
+    color: var(--btp-estado-pendiente-texto);
+    font-weight: 700;
+}
+
+.notificacion-flecha {
+    align-self: center;
+    color: var(--btp-dorado);
+}
+
+.notificaciones-vacio {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 1.25rem 0.75rem;
+    color: var(--btp-texto-secundario);
+    font-size: 0.875rem;
+}
+
+.notificaciones-vacio .bi {
+    color: var(--btp-dorado-oscuro);
+}
+
+.notificaciones-ver-todas {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-height: var(--btp-alto-tactil);
+    border-top: 1px solid var(--btp-borde);
+    color: var(--btp-dorado-oscuro);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.notificaciones-ver-todas:hover {
+    color: var(--btp-guinda);
+}
+
+/* ---------- 4. Portada del inicio de sesión ---------- */
+.portada-acceso {
+    position: relative;
+    overflow: hidden;
+    padding: 1.75rem 0 4.75rem;
+    background-color: var(--btp-guinda);
+    color: var(--btp-superficie);
+}
+
+/* Greca muy tenue de rombos dorados en la mitad derecha */
+.greca {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 50%;
+    background-color: var(--btp-dorado);
+    opacity: 0.16;
+    pointer-events: none;
+    -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 3 33 18 18 33 3 18Z' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M18 11 25 18 18 25 11 18Z'/%3E%3C/svg%3E");
+    mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Cpath d='M18 3 33 18 18 33 3 18Z' fill='none' stroke='black' stroke-width='1.8'/%3E%3Cpath d='M18 11 25 18 18 25 11 18Z'/%3E%3C/svg%3E");
+    -webkit-mask-size: 36px 36px;
+    mask-size: 36px 36px;
+}
+
+.portada-acceso-contenido {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2.5rem;
+}
+
+.marca-portada {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    color: var(--btp-superficie);
+    text-decoration: none;
+}
+
+.marca-portada:hover {
+    color: var(--btp-superficie);
+}
+
+.monograma-grande {
+    width: 76px;
+    height: 76px;
+    border-radius: 16px;
+    font-size: 1.5rem;
+    letter-spacing: 1px;
+}
+
+.portada-acceso-titulo {
+    display: block;
+    color: var(--btp-superficie);
+    font-weight: 800;
+    font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+    line-height: 1.15;
+}
+
+.portada-acceso-centro {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--btp-crema-sobre-guinda);
+    font-weight: 500;
+}
+
+/* Hoja blanca que se encima 28px sobre la franja */
+.hoja {
+    position: relative;
+    z-index: 1;
+    margin: -28px auto 0;
+    padding: 2.25rem 1.25rem 2.5rem;
+    border-radius: var(--btp-radio-hoja) var(--btp-radio-hoja) 0 0;
+    background: var(--btp-superficie);
+}
+
+.hoja-angosta {
+    max-width: 560px;
+}
+
+.hoja-ancha {
+    max-width: 800px;
+}
+
+@media (min-width: 576px) {
+    .hoja {
+        padding-inline: 2.5rem;
+        border-radius: var(--btp-radio-hoja);
+    }
+}
+
+.hoja h1 {
+    font-size: 1.75rem;
+}
+
+/* ---------- 5. Componentes ---------- */
+
+/* Tarjetas */
+.card {
+    --bs-card-bg: var(--btp-superficie);
+    --bs-card-border-color: var(--btp-borde);
+    --bs-card-border-radius: var(--btp-radio-tarjeta);
+    --bs-card-cap-bg: var(--btp-superficie);
+    --bs-card-cap-color: var(--btp-guinda);
+}
+
+.card-header {
+    font-weight: 700;
+}
+
+.card-header strong {
+    color: var(--btp-guinda);
+}
+
+/* Botones (todos) */
+.btn,
+.btn-solid,
+.btn-outline,
+.btn-subtle,
+.btn-text {
+    --bs-btn-font-weight: 700;
+    --bs-btn-border-radius: var(--btp-radio-boton);
+    --bs-btn-min-height: var(--btp-alto-boton);
+}
+
+.btn-sm,
+.btn-group-sm > [class*=btn-] {
+    --bs-btn-border-radius: var(--btp-radio-campo);
+    --bs-btn-min-height: var(--btp-alto-tactil);
+}
+
+.btn-lg,
+.btn-group-lg > [class*=btn-] {
+    --bs-btn-border-radius: var(--btp-radio-boton);
+    --bs-btn-min-height: var(--btp-alto-boton-acceso);
+}
+
+/* Botón principal: guinda; al pasar el mouse, guinda oscuro */
+.btn-solid.theme-primary {
+    --bs-btn-bg: var(--btp-guinda);
+    --bs-btn-border-color: var(--btp-guinda);
+    --bs-btn-color: var(--btp-superficie);
+}
+
+.btn-solid.theme-primary:hover,
+.btn-solid.theme-primary:active,
+.btn-solid.theme-primary.active {
+    --bs-btn-hover-bg: var(--btp-guinda-oscuro);
+    --bs-btn-hover-border-color: var(--btp-guinda-oscuro);
+    --bs-btn-hover-color: var(--btp-superficie);
+    --bs-btn-active-bg: var(--btp-guinda-oscuro);
+    --bs-btn-active-border-color: var(--btp-guinda-oscuro);
+    --bs-btn-active-color: var(--btp-superficie);
+}
+
+/* Botón secundario: blanco, borde dorado de 1.5px, texto guinda */
+.btn-outline.theme-primary,
+.btn-outline.theme-secondary,
+.btn-outline.theme-accent {
+    --bs-btn-bg: var(--btp-superficie);
+    --bs-btn-color: var(--btp-guinda);
+    --bs-btn-border-color: var(--btp-dorado);
+    --bs-btn-border-width: 1.5px;
+}
+
+.btn-outline.theme-primary:hover,
+.btn-outline.theme-secondary:hover,
+.btn-outline.theme-accent:hover,
+.btn-outline.theme-primary:active,
+.btn-outline.theme-secondary:active,
+.btn-outline.theme-accent:active {
+    --bs-btn-hover-bg: var(--btp-dorado-claro);
+    --bs-btn-hover-color: var(--btp-guinda-oscuro);
+    --bs-btn-hover-border-color: var(--btp-dorado);
+    --bs-btn-active-bg: var(--btp-dorado-claro);
+    --bs-btn-active-color: var(--btp-guinda-oscuro);
+    --bs-btn-active-border-color: var(--btp-dorado);
+}
+
+/* Botón de contorno de peligro (ej. eliminar) */
+.btn-outline.theme-danger {
+    --bs-btn-bg: var(--btp-superficie);
+    --bs-btn-border-width: 1.5px;
+}
+
+.btn-outline.theme-danger:hover {
+    --bs-btn-hover-bg: var(--btp-error-fondo);
+    --bs-btn-hover-color: var(--btp-error-texto);
+    --bs-btn-hover-border-color: var(--btp-error);
+}
+
+/* Enlaces y botones de texto: dorado oscuro; hover guinda */
+.btn-text.theme-primary,
+.btn-text.theme-secondary,
+.btn-text.theme-accent {
+    --bs-btn-color: var(--btp-dorado-oscuro);
+}
+
+.btn-text.theme-primary:hover,
+.btn-text.theme-secondary:hover,
+.btn-text.theme-accent:hover {
+    --bs-btn-hover-color: var(--btp-guinda);
+    --bs-btn-hover-bg: var(--btp-dorado-claro);
+}
+
+.btn-subtle.theme-primary {
+    --bs-btn-color: var(--btp-guinda);
+}
+
+/* Campos de formulario */
+.form-control {
+    --bs-control-bg: var(--btp-superficie);
+    --bs-control-border-color: var(--btp-borde-campo-50);
+    --bs-control-border-radius: var(--btp-radio-campo);
+    --bs-control-min-height: var(--btp-alto-boton);
+    --bs-control-box-shadow: none;
+    --bs-focus-ring: 2px solid var(--btp-guinda);
+}
+
+.form-control:focus,
+.form-control:focus-visible,
+.form-control:focus-within {
+    --bs-control-border-color: var(--btp-guinda);
+    border-color: var(--btp-guinda);
+}
+
+/* La etiqueta se pone guinda cuando su campo está enfocado */
+.form-label {
     font-weight: 600;
 }
 
-/* ---------- Portada (hero) ---------- */
+:is(div, fieldset, label):has(> .form-control:focus) .form-label,
+.form-label:has(+ .form-control:focus) {
+    color: var(--btp-guinda);
+}
+
+.check,
+.radio {
+    accent-color: var(--btp-guinda);
+}
+
+.form-text {
+    color: var(--btp-texto-secundario);
+}
+
+/* Etiquetas (insignias) en forma de pastilla */
+.badge {
+    --bs-badge-border-radius: 999px;
+    --bs-badge-font-weight: 700;
+    --bs-badge-padding-x: 0.875em;
+}
+
+/* Etiquetas de estado: siempre con texto, no solo color */
+.badge.estado {
+    --bs-badge-padding-y: 0.3em;
+    border-color: transparent;
+}
+
+.badge.estado.theme-warning,
+.badge.estado.theme-info,
+.badge.estado.theme-primary {
+    color: var(--btp-estado-pendiente-texto);
+    background-color: var(--btp-estado-pendiente-fondo);
+}
+
+.badge.estado.theme-success {
+    color: var(--btp-estado-aceptada-texto);
+    background-color: var(--btp-estado-aceptada-fondo);
+}
+
+.badge.estado.theme-danger {
+    color: var(--btp-estado-rechazada-texto);
+    background-color: var(--btp-estado-rechazada-fondo);
+}
+
+.badge.estado.theme-secondary {
+    color: var(--btp-estado-cerrada-texto);
+    background-color: var(--btp-estado-cerrada-fondo);
+}
+
+/* Avisos */
+.alert {
+    --bs-alert-border-radius: var(--btp-radio-boton);
+    border-color: transparent;
+}
+
+.alert.theme-info,
+.alert.theme-warning,
+.alert.theme-secondary,
+.alert.theme-primary {
+    color: var(--btp-texto-sobre-dorado);
+    background-color: var(--btp-dorado-claro);
+}
+
+.alert > .bi:first-child {
+    color: var(--btp-dorado-oscuro);
+    font-size: 1.125rem;
+    line-height: 1.3;
+}
+
+.alert.theme-danger {
+    color: var(--btp-error-texto);
+    background-color: var(--btp-error-fondo);
+}
+
+.alert.theme-danger > .bi:first-child {
+    color: var(--btp-error);
+}
+
+.alert.theme-success {
+    color: var(--btp-estado-aceptada-texto);
+    background-color: var(--btp-estado-aceptada-fondo);
+}
+
+.alert.theme-success > .bi:first-child {
+    color: var(--btp-estado-aceptada-texto);
+}
+
+/* Ventanas de confirmación */
+.dialog {
+    --bs-dialog-border-radius: var(--btp-radio-tarjeta);
+    --bs-dialog-border-color: var(--btp-borde);
+}
+
+/* Listas */
+.list-group {
+    --bs-list-group-border-color: var(--btp-borde);
+}
+
+/* Tablas */
+.table {
+    --bs-table-border-color: var(--btp-borde);
+}
+
+.table > thead th {
+    color: var(--btp-guinda);
+    font-weight: 700;
+}
+
+/* Paginación */
+.pagination {
+    --bs-pagination-active-bg: var(--btp-guinda);
+    --bs-pagination-active-border-color: var(--btp-guinda);
+    --bs-pagination-color: var(--btp-dorado-oscuro);
+    --bs-pagination-hover-color: var(--btp-guinda);
+}
+
+/* Cuadro de ícono (40px, dorado claro, ícono dorado oscuro) */
+.icono-cuadro,
+.icono-cuadro.ambar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--btp-radio-campo);
+    background: var(--btp-dorado-claro);
+    color: var(--btp-dorado-oscuro);
+    font-size: 1.25rem;
+}
+
+/* ---------- Portada del sitio (inicio) ---------- */
 .portada {
     position: relative;
     overflow: hidden;
-    background:
-        radial-gradient(1200px 420px at 85% -10%, var(--btp-ambar-100), transparent 60%),
-        linear-gradient(180deg, var(--btp-verde-50), #ffffff 85%);
+    background-color: var(--btp-fondo);
 }
 
 .portada-titulo {
     font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
     font-weight: 800;
     line-height: 1.1;
-    color: var(--btp-verde-900);
+    color: var(--btp-guinda);
 }
 
 .portada-titulo .resaltado {
-    color: var(--btp-verde-600);
-    background: linear-gradient(transparent 62%, var(--btp-ambar-300) 62%);
+    color: var(--btp-guinda);
+    text-decoration: underline;
+    text-decoration-color: var(--btp-dorado);
+    text-decoration-thickness: 4px;
+    text-underline-offset: 0.18em;
 }
 
 .portada-imagen {
@@ -107,45 +1094,71 @@ h3 {
 }
 
 .buscador {
-    background: #ffffff;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 1rem;
-    box-shadow: var(--btp-sombra);
     padding: 0.75rem;
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-tarjeta);
+    background: var(--btp-superficie);
 }
 
-/* ---------- Cifras ---------- */
+/* ---------- Tarjetas de números (resumen) ---------- */
 .cifra {
-    border-radius: 1rem;
-    background: var(--btp-fondo-suave);
-    padding: 1.25rem 1.5rem;
+    display: block;
     height: 100%;
+    padding: 1.25rem 1.5rem;
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-tarjeta);
+    background: var(--btp-superficie);
+    color: var(--btp-texto-secundario);
+}
+
+a.cifra:hover {
+    border-color: var(--btp-dorado);
+    color: var(--btp-texto-secundario);
 }
 
 .cifra-numero {
-    font-size: 2rem;
+    font-size: 2.25rem;
     font-weight: 800;
-    line-height: 1;
-    color: var(--btp-verde-700);
+    line-height: 1.1;
+    color: var(--btp-guinda);
+}
+
+/* La tarjeta más importante va en guinda */
+.cifra-destacada {
+    --bs-fg-2: var(--btp-crema-sobre-guinda);
+    --bs-fg-3: var(--btp-crema-sobre-guinda);
+    border-color: var(--btp-guinda);
+    background: var(--btp-guinda);
+    color: var(--btp-crema-sobre-guinda);
+}
+
+a.cifra-destacada:hover {
+    border-color: var(--btp-guinda-oscuro);
+    background: var(--btp-guinda-oscuro);
+    color: var(--btp-crema-sobre-guinda);
+}
+
+.cifra-destacada .cifra-numero {
+    color: var(--btp-superficie);
 }
 
 /* ---------- Tarjetas de vacante ---------- */
 .tarjeta-vacante {
     height: 100%;
-    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .tarjeta-vacante:hover,
 .tarjeta-vacante:focus-within {
-    transform: translateY(-3px);
-    border-color: var(--btp-verde-300);
+    border-color: var(--btp-dorado);
     box-shadow: var(--btp-sombra);
 }
 
 .tarjeta-vacante .titulo-vacante {
-    font-size: 1.125rem;
-    font-weight: 700;
     margin-bottom: 0.25rem;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--btp-guinda);
 }
 
 .tarjeta-vacante .titulo-vacante a {
@@ -153,46 +1166,137 @@ h3 {
     text-decoration: none;
 }
 
-.icono-cuadro {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    width: 2.75rem;
-    height: 2.75rem;
-    border-radius: 0.75rem;
-    background: var(--btp-verde-50);
-    color: var(--btp-verde-600);
-    font-size: 1.25rem;
-}
-
-.icono-cuadro.ambar {
-    background: var(--btp-ambar-100);
-    color: var(--btp-ambar-700);
-}
-
 .salario {
     font-weight: 700;
-    color: var(--btp-verde-700);
+    color: var(--btp-texto);
 }
 
-/* ---------- Categorías ---------- */
+/* ---------- Menú de acceso rápido (cuadrícula) ---------- */
+.acceso-rapido {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .acceso-rapido {
+        grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+    }
+}
+
 .tarjeta-categoria {
     display: flex;
-    align-items: center;
-    gap: 0.875rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
     height: 100%;
-    padding: 1rem 1.125rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 1rem;
-    color: inherit;
+    min-height: 7.5rem;
+    padding: 1.125rem;
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-tarjeta);
+    background: var(--btp-superficie);
+    color: var(--btp-guinda);
     text-decoration: none;
-    transition: background-color 0.18s ease, border-color 0.18s ease;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.tarjeta-categoria strong {
+    color: var(--btp-guinda);
+    font-weight: 700;
 }
 
 .tarjeta-categoria:hover {
-    background: var(--btp-verde-50);
-    border-color: var(--btp-verde-300);
+    border-color: var(--btp-dorado);
+    color: var(--btp-guinda);
+}
+
+.tarjeta-categoria .icono-cuadro {
+    width: auto;
+    height: auto;
+    background: transparent;
+    color: var(--btp-dorado-oscuro);
+    font-size: 1.75rem;
+}
+
+/* Acción principal del menú: fondo guinda, texto blanco */
+.tarjeta-categoria.principal {
+    --bs-fg-3: var(--btp-crema-sobre-guinda);
+    border-color: var(--btp-guinda);
+    background: var(--btp-guinda);
+}
+
+.tarjeta-categoria.principal strong {
+    color: var(--btp-superficie);
+}
+
+.tarjeta-categoria.principal .icono-cuadro {
+    color: var(--btp-dorado-sobre-guinda);
+}
+
+.tarjeta-categoria.principal:hover {
+    border-color: var(--btp-guinda-oscuro);
+    background: var(--btp-guinda-oscuro);
+}
+
+/* ---------- Lista de opciones ---------- */
+.lista-opciones {
+    display: flex;
+    flex-direction: column;
+    padding: 0.5rem;
+}
+
+.opcion {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--btp-radio-campo);
+    color: var(--btp-texto);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.opcion:hover {
+    background-color: var(--btp-fondo);
+    color: var(--btp-guinda);
+}
+
+.opcion > span:not(.icono-cuadro) {
+    flex: 1;
+}
+
+.opcion > .bi-chevron-right {
+    color: var(--btp-dorado);
+}
+
+/* ---------- Fecha destacada ---------- */
+.fecha-destacada {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 4rem;
+    padding: 0.5rem 0;
+    border-radius: var(--btp-radio-boton);
+    background: var(--btp-guinda);
+    line-height: 1.1;
+    text-align: center;
+}
+
+.fecha-destacada-texto {
+    color: var(--btp-dorado-sobre-guinda);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.fecha-destacada-dia {
+    color: var(--btp-superficie);
+    font-size: 1.625rem;
+    font-weight: 800;
 }
 
 /* ---------- Pasos "¿Cómo funciona?" ---------- */
@@ -200,16 +1304,19 @@ h3 {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex-shrink: 0;
     width: 2.25rem;
     height: 2.25rem;
     border-radius: 50%;
-    background: var(--btp-ambar-500);
-    color: #2b1a00;
+    background: var(--btp-dorado);
+    color: var(--btp-texto-sobre-dorado);
     font-weight: 800;
 }
 
 .franja-suave {
-    background: var(--btp-fondo-suave);
+    border-top: 1px solid var(--btp-borde);
+    border-bottom: 1px solid var(--btp-borde);
+    background: var(--btp-superficie);
 }
 
 /* ---------- Formularios ---------- */
@@ -223,12 +1330,12 @@ h3 {
 
 .requerido::after {
     content: " *";
-    color: var(--bs-danger-fg, #c0392b);
+    color: var(--btp-error);
 }
 
 .field-validation-error,
 .validation-summary-errors {
-    color: var(--bs-danger-fg, #c0392b);
+    color: var(--btp-error);
     font-size: 0.875rem;
 }
 
@@ -238,52 +1345,75 @@ h3 {
 }
 
 .input-validation-error {
-    border-color: var(--bs-danger-border, #e4a0a0) !important;
+    border-color: var(--btp-error) !important;
 }
 
 .opcion-cuenta {
     display: flex;
     gap: 0.75rem;
     align-items: flex-start;
-    padding: 1rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.875rem;
-    cursor: pointer;
     height: 100%;
+    padding: 1rem;
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-boton);
+    cursor: pointer;
+}
+
+.opcion-cuenta strong {
+    color: var(--btp-guinda);
+}
+
+.opcion-cuenta .bi {
+    color: var(--btp-dorado-oscuro);
 }
 
 .opcion-cuenta:has(input:checked) {
-    border-color: var(--btp-verde-500);
-    background: var(--btp-verde-50);
+    border-color: var(--btp-guinda);
+    background: var(--btp-guinda-claro);
 }
 
 /* ---------- Panel de administración ---------- */
 .barra-grafica {
     height: 0.625rem;
-    border-radius: 999px;
-    background: var(--btp-verde-100);
     overflow: hidden;
+    border-radius: 999px;
+    background: var(--btp-guinda-claro);
 }
 
 .barra-grafica > span {
     display: block;
     height: 100%;
     border-radius: 999px;
-    background: var(--btp-verde-500);
+    background: var(--btp-guinda);
 }
 
 /* ---------- Pie de página ---------- */
 .pie {
-    background: var(--btp-fondo-suave);
+    background: var(--btp-superficie);
+    border-top-color: var(--btp-borde) !important;
+}
+
+.pie strong {
+    color: var(--btp-guinda);
+    font-weight: 800;
+}
+
+.pie h2 {
+    color: var(--btp-dorado-oscuro);
+    letter-spacing: 1.4px;
+}
+
+.pie .bi {
+    color: var(--btp-dorado-oscuro);
 }
 
 .pie a {
-    color: var(--bs-fg-2);
+    color: var(--btp-texto-secundario);
     text-decoration: none;
 }
 
 .pie a:hover {
-    color: var(--btp-verde-600);
+    color: var(--btp-guinda);
 }
 
 /* ---------- Texto largo con saltos de línea ---------- */
@@ -347,11 +1477,11 @@ h3 {
     display: block;
     min-height: 2px;
     border-radius: 4px 4px 0 0;
-    background: var(--btp-verde-500);
+    background: var(--btp-guinda);
 }
 
 .columna-dia:hover .barra-dia {
-    background: var(--btp-ambar-500);
+    background: var(--btp-dorado);
 }
 
 .etiqueta-dia {
@@ -360,12 +1490,13 @@ h3 {
     left: 50%;
     transform: translateX(-50%);
     font-size: 0.7rem;
-    color: var(--bs-fg-3, #6b7280);
+    color: var(--btp-texto-secundario);
 }
 
 /* ---------- Impresión (Imprimir / guardar como PDF) ---------- */
 @media print {
     .barra-principal,
+    .portada-acceso,
     .pie,
     .boton-regresar,
     .no-imprimir,
@@ -374,7 +1505,7 @@ h3 {
     }
 
     body {
-        background: #ffffff;
+        background: var(--btp-superficie);
     }
 
     .card,
@@ -383,7 +1514,8 @@ h3 {
     }
 
     .barra-dia,
-    .barra-grafica > span {
+    .barra-grafica > span,
+    .cifra-destacada {
         -webkit-print-color-adjust: exact;
         print-color-adjust: exact;
     }
@@ -410,14 +1542,36 @@ main {
             transform: translateX(calc(100% + var(--bs-drawer-inset)));
         }
     }
+
+    /* En el celular la línea institucional no cabe junto al menú */
+    .barra-principal .navbar-brand .linea-institucional {
+        display: none;
+    }
+
+    .barra-principal .nombre-sistema {
+        font-size: 0.9375rem;
+    }
+
+    /* Dentro del menú lateral, el botón Salir puede bajar de renglón */
+    .zona-usuario {
+        flex-wrap: wrap !important;
+    }
+}
+
+/* Los menús de empresa (6 secciones) y administrador (7) son largos: entre 1280 y 1500 px
+   solo se muestra el círculo con las iniciales para que todo quepa en un renglón */
+@container (width >= 1280px) and (width < 1500px) {
+    .barra-principal .navbar-nav:has(> li:nth-child(6)) ~ .zona-usuario .usuario-sesion > span:not(.avatar-iniciales) {
+        display: none;
+    }
 }
 
 /* ---------- Perfil del participante ---------- */
 .caja-privacidad {
     padding: 1.25rem;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.75rem;
-    background: var(--btp-verde-50, #f0f8f6);
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-boton);
+    background: var(--btp-dorado-claro);
 }
 
 .caja-privacidad legend {
@@ -436,9 +1590,9 @@ main {
 .galeria-foto {
     margin: 0;
     overflow: hidden;
-    border: 1px solid var(--bs-border-color);
-    border-radius: 0.75rem;
-    background: var(--bs-bg-body);
+    border: 1px solid var(--btp-borde);
+    border-radius: var(--btp-radio-boton);
+    background: var(--btp-superficie);
 }
 
 .galeria-foto img {
@@ -458,6 +1612,6 @@ main {
 }
 
 .insignia-verificada {
-    color: var(--btp-verde-500);
+    color: var(--btp-estado-aceptada-texto);
     font-weight: 600;
 }

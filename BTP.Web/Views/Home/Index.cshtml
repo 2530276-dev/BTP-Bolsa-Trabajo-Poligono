@@ -9,8 +9,8 @@
     <div class="container">
         <div class="row align-items-center g-9">
             <div class="lg:col-7 aparecer">
-                <span class="badge badge-subtle theme-accent mb-5">
-                    <i class="bi bi-geo-alt-fill" aria-hidden="true"></i> Polígono Guadalupe · Tulancingo, Hgo.
+                <span class="etiqueta-seccion mb-4">
+                    <i class="bi bi-geo-alt" aria-hidden="true"></i> Polígono Guadalupe · Tulancingo, Hgo.
                 </span>
 
                 <h1 class="portada-titulo mb-5">
@@ -61,7 +61,7 @@
     <!-- Cifras -->
     <section class="row g-5 mt-2" aria-label="Cifras de la bolsa de trabajo">
         <div class="col-6 md:col-3">
-            <div class="cifra">
+            <div class="cifra cifra-destacada">
                 <div class="cifra-numero">@Model.VacantesActivas</div>
                 <div class="fg-2">Vacantes activas</div>
             </div>
@@ -90,6 +90,7 @@
     <section class="mt-12">
         <div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-7">
             <div>
+                <span class="etiqueta-seccion">Vacantes disponibles</span>
                 <h2 class="h3 mb-1">Vacantes recientes</h2>
                 <p class="fg-2 mb-0">Las últimas ofertas publicadas por empresas de la zona.</p>
             </div>
@@ -120,21 +121,28 @@
 
     <!-- Talleres del Centro -->
     <section class="mt-12">
-        <h2 class="h3 mb-1">Busca por taller</h2>
-        <p class="fg-2 mb-7">Elige el oficio que aprendiste en el Centro.</p>
+        <span class="etiqueta-seccion">Busca por taller</span>
+        <h2 class="h3 mb-1">Elige el oficio que aprendiste</h2>
+        <p class="fg-2 mb-7">Vacantes agrupadas por los talleres del Centro.</p>
 
-        <div class="row g-4">
+        <div class="acceso-rapido">
+            <a class="tarjeta-categoria principal" asp-controller="Vacantes" asp-action="Index">
+                <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+                <span>
+                    <strong class="d-block">Todas las vacantes</strong>
+                    <span class="fs-sm fg-3">@Model.VacantesActivas @(Model.VacantesActivas == 1 ? "vacante" : "vacantes")</span>
+                </span>
+            </a>
+
             @foreach (var categoria in Model.Categorias)
             {
-                <div class="col-12 sm:col-6 lg:col-3">
-                    <a class="tarjeta-categoria" asp-controller="Vacantes" asp-action="Index" asp-route-CategoriaId="@categoria.Id">
-                        <span class="icono-cuadro ambar" aria-hidden="true"><i class="bi @categoria.Icono"></i></span>
-                        <span>
-                            <strong class="d-block">@categoria.Nombre</strong>
-                            <span class="fs-sm fg-3">@categoria.Total @(categoria.Total == 1 ? "vacante" : "vacantes")</span>
-                        </span>
-                    </a>
-                </div>
+                <a class="tarjeta-categoria" asp-controller="Vacantes" asp-action="Index" asp-route-CategoriaId="@categoria.Id">
+                    <span class="icono-cuadro" aria-hidden="true"><i class="bi @categoria.Icono"></i></span>
+                    <span>
+                        <strong class="d-block">@categoria.Nombre</strong>
+                        <span class="fs-sm fg-3">@categoria.Total @(categoria.Total == 1 ? "vacante" : "vacantes")</span>
+                    </span>
+                </a>
             }
         </div>
     </section>
@@ -145,7 +153,7 @@
     <div class="container">
         <div class="row g-9">
             <div class="lg:col-6">
-                <h2 class="h3 mb-7"><i class="bi bi-person-check fg-primary" aria-hidden="true"></i> Si buscas empleo</h2>
+                <h2 class="h3 mb-7"><i class="bi bi-person-check fg-accent" aria-hidden="true"></i> Si buscas empleo</h2>
                 <ol class="list-unstyled d-grid gap-6 mb-7">
                     <li class="d-flex gap-4">
                         <span class="paso-numero">1</span>

@@ -1,14 +1,16 @@
 @model string
 @{
     ViewData["Title"] = "Revisa tu correo";
+    ViewData["PantallaAcceso"] = true;
 }
 
-<div class="formulario-angosto mx-auto text-center py-9">
-    <i class="bi bi-envelope-check fs-5xl fg-primary" aria-hidden="true"></i>
-    <h1 class="mt-5 mb-3">Revisa tu correo</h1>
+<div>
+    <span class="icono-cuadro mb-5" aria-hidden="true"><i class="bi bi-envelope-check"></i></span>
+    <span class="rayita" aria-hidden="true"></span>
+    <h1 class="mb-3">Revisa tu correo</h1>
     <p class="fg-2">
         Si <strong>@Model</strong> está registrado en BTP, te enviamos un enlace para crear una nueva contraseña.
         Revisa también la carpeta de spam. El enlace vence en 3 horas.
     </p>
-    <a asp-action="IniciarSesion" class="btn-solid theme-primary mt-5">Volver a iniciar sesión</a>
+    <a asp-action="IniciarSesion" class="btn-solid theme-primary btn-lg w-100 mt-5">Volver a iniciar sesión</a>
 </div>

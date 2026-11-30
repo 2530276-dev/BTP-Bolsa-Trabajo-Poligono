@@ -49,7 +49,7 @@ else
                             <td data-cell="Empresa">@vacante.Empresa?.NombreComercial</td>
                             <td data-cell="Fecha">@vacante.FechaPublicacion.ToString("dd/MM/yyyy")</td>
                             <td data-cell="Postulaciones">@vacante.Postulaciones.Count</td>
-                            <td data-cell="Estatus"><span class="badge badge-subtle @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span></td>
+                            <td data-cell="Estatus"><span class="badge badge-subtle estado @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span></td>
                             <td data-cell="Acciones" class="text-end">
                                 <div class="d-inline-flex flex-wrap gap-2 justify-content-end">
                                     @if (vacante.Estatus == EstatusVacante.EnRevision)

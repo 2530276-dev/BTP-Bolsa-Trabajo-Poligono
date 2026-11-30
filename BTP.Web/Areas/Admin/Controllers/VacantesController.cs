@@ -96,6 +96,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             vacante.FechaPublicacion = DateTime.Now;
             await _context.SaveChangesAsync();
 
+            await Notificador.AvisarAsync(
+                _context,
+                vacante.Empresa!.UsuarioId,
+                "Vacante publicada",
+                $"«{vacante.Titulo}» ya se ve en el listado de vacantes.",
+                $"/Vacantes/Detalles/{vacante.Id}",
+                "bi-megaphone");
+
             await _correo.EnviarAsync(
                 vacante.Empresa!.CorreoContacto,
                 $"Vacante publicada: {vacante.Titulo}",
@@ -131,6 +139,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             vacante.Estatus = EstatusVacante.Rechazada;
             vacante.MotivoRechazo = modelo.Motivo.Trim();
             await _context.SaveChangesAsync();
+
+            await Notificador.AvisarAsync(
+                _context,
+                vacante.Empresa?.UsuarioId,
+                "Tu vacante necesita cambios",
+                $"«{vacante.Titulo}». Motivo: {vacante.MotivoRechazo}",
+                $"/Vacantes/Editar/{vacante.Id}",
+                "bi-exclamation-circle");
 
             if (vacante.Empresa != null)
             {

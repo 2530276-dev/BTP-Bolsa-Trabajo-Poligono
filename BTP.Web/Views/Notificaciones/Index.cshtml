@@ -1,0 +1,68 @@
+@using BTP.Web.Services
+@model CampanitaViewModel
+@{
+    ViewData["Title"] = "Notificaciones";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-7">
+    <div>
+        <span class="etiqueta-seccion">Notificaciones</span>
+        <h1 class="mb-1">Tus avisos</h1>
+        <p class="fg-2 mb-0">
+            Las novedades de tus postulaciones, vacantes, constancias y mensajes.
+            @if (Model.NoLeidas > 0)
+            {
+                <strong>Tienes @Model.NoLeidas sin leer.</strong>
+            }
+        </p>
+    </div>
+
+    @if (Model.NoLeidas > 0)
+    {
+        <form asp-action="MarcarTodas" method="post">
+            <button type="submit" class="btn-outline theme-primary">
+                <i class="bi bi-check2-all" aria-hidden="true"></i> Marcar todas como leídas
+            </button>
+        </form>
+    }
+</div>
+
+@if (Model.Recientes.Count == 0)
+{
+    <div class="card">
+        <div class="card-body text-center py-11">
+            <span class="icono-cuadro mx-auto" aria-hidden="true"><i class="bi bi-bell"></i></span>
+            <h2 class="h5 mt-4">No tienes avisos por ahora</h2>
+            <p class="fg-2 mb-0">Aquí aparecerán las novedades en cuanto ocurran.</p>
+        </div>
+    </div>
+}
+else
+{
+    <div class="card lista-opciones">
+        <ul class="notificaciones-lista list-unstyled mb-0">
+            @foreach (var notificacion in Model.Recientes)
+            {
+                <li>
+                    <form asp-action="Abrir" asp-route-id="@notificacion.Id" method="post">
+                        <button type="submit" class="notificacion @(notificacion.Leida ? "" : "no-leida")">
+                            <span class="icono-cuadro" aria-hidden="true"><i class="bi @notificacion.Icono"></i></span>
+                            <span class="notificacion-texto">
+                                <strong>@notificacion.Titulo</strong>
+                                <span>@notificacion.Mensaje</span>
+                                <small>
+                                    @notificacion.Fecha.ToString("dd/MM/yyyy HH:mm") · @Notificador.Hace(notificacion.Fecha)
+                                    @if (!notificacion.Leida)
+                                    {
+                                        <span class="notificacion-nueva">Nueva</span>
+                                    }
+                                </small>
+                            </span>
+                            <i class="bi bi-chevron-right notificacion-flecha" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                </li>
+            }
+        </ul>
+    </div>
+}

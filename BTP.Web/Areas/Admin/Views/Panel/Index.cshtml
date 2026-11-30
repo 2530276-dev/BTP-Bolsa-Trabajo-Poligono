@@ -5,13 +5,14 @@
     var totalPostulaciones = Math.Max(1, Model.Postulaciones);
 }
 
+<span class="etiqueta-seccion">Panel de administración</span>
 <h1 class="mb-1">Resumen</h1>
 <p class="fg-2 mb-7">Totales de la bolsa de trabajo desde que empezó a funcionar.</p>
 
 <!-- Tarjetas de resumen -->
 <div class="row g-5 mb-9">
     <div class="col-6 lg:col-3">
-        <a class="cifra d-block text-decoration-none" asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente">
+        <a class="cifra cifra-destacada d-block text-decoration-none" asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente">
             <div class="cifra-numero">@Model.EmpresasPendientes</div>
             <div class="fg-2">Empresas por validar</div>
         </a>
@@ -36,6 +37,37 @@
     </div>
 </div>
 
+<!-- Acceso rápido -->
+<section class="mb-9" aria-label="Acceso rápido">
+    <span class="etiqueta-seccion mb-4">Acceso rápido</span>
+    <div class="acceso-rapido">
+        <a class="tarjeta-categoria principal" asp-controller="Empresas" asp-action="Index" asp-route-estatus="@EstatusEmpresa.Pendiente">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-building-check"></i></span>
+            <strong>Validar empresas</strong>
+        </a>
+        <a class="tarjeta-categoria" asp-controller="Vacantes" asp-action="Index" asp-route-estatus="@EstatusVacante.EnRevision">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-file-earmark-text"></i></span>
+            <strong>Revisar vacantes</strong>
+        </a>
+        <a class="tarjeta-categoria" asp-controller="Categorias" asp-action="Index">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-mortarboard"></i></span>
+            <strong>Talleres</strong>
+        </a>
+        <a class="tarjeta-categoria" asp-controller="Constancias" asp-action="Index">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-patch-check"></i></span>
+            <strong>Constancias</strong>
+        </a>
+        <a class="tarjeta-categoria" asp-controller="Usuarios" asp-action="Index">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-people"></i></span>
+            <strong>Usuarios</strong>
+        </a>
+        <a class="tarjeta-categoria" asp-controller="Reportes" asp-action="Index">
+            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-bar-chart-line"></i></span>
+            <strong>Reportes</strong>
+        </a>
+    </div>
+</section>
+
 <div class="row g-7">
     <!-- Pendientes -->
     <div class="lg:col-6">
@@ -44,7 +76,7 @@
             <ul class="list-group list-group-flush">
                 @if (Model.UltimasEmpresasPendientes.Count == 0)
                 {
-                    <li class="list-group-item fg-2">No hay empresas por validar. <i class="bi bi-emoji-smile" aria-hidden="true"></i></li>
+                    <li class="list-group-item fg-2">No hay empresas por validar.</li>
                 }
                 @foreach (var empresa in Model.UltimasEmpresasPendientes)
                 {
@@ -111,7 +143,7 @@
                 @foreach (var par in Model.PostulacionesPorEstatus)
                 {
                     <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <span class="badge badge-subtle @par.Key.Tema()">@par.Key.Nombre()</span>
+                        <span class="badge badge-subtle estado @par.Key.Tema()">@par.Key.Nombre()</span>
                         <span>
                             <strong>@par.Value</strong>
                             <span class="fs-sm fg-3">(@(par.Value * 100 / totalPostulaciones)%)</span>

@@ -9,7 +9,7 @@
         <h1 class="mb-1">Mis vacantes</h1>
         <p class="fg-2 mb-0">
             <i class="bi bi-building" aria-hidden="true"></i> @empresa.NombreComercial ·
-            <span class="badge badge-subtle @empresa.Estatus.Tema()">@empresa.Estatus.Nombre()</span>
+            <span class="badge badge-subtle estado @empresa.Estatus.Tema()">@empresa.Estatus.Nombre()</span>
             · <a asp-controller="Empresas" asp-action="Perfil">Editar datos</a>
         </p>
     </div>
@@ -82,7 +82,7 @@ else
                                 }
                             </td>
                             <td data-cell="Estatus">
-                                <span class="badge badge-subtle @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span>
+                                <span class="badge badge-subtle estado @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span>
                             </td>
                             <td data-cell="Postulantes">
                                 <a asp-controller="Postulaciones" asp-action="Candidatos" asp-route-id="@vacante.Id">
@@ -107,7 +107,7 @@ else
                                     {
                                         <form asp-action="Reabrir" asp-route-id="@vacante.Id" method="post">
                                             <button type="submit" class="btn-subtle theme-success btn-sm" title="Reanudar">
-                                                <i class="bi bi-play-fill" aria-hidden="true"></i><span class="visually-hidden">Reanudar</span>
+                                                <i class="bi bi-play" aria-hidden="true"></i><span class="visually-hidden">Reanudar</span>
                                             </button>
                                         </form>
                                     }
@@ -119,7 +119,7 @@ else
                                               data-confirmar-boton="Sí, pausar"
                                               data-confirmar-tema="theme-warning">
                                             <button type="submit" class="btn-subtle theme-warning btn-sm" title="Pausar">
-                                                <i class="bi bi-pause-fill" aria-hidden="true"></i><span class="visually-hidden">Pausar</span>
+                                                <i class="bi bi-pause" aria-hidden="true"></i><span class="visually-hidden">Pausar</span>
                                             </button>
                                         </form>
                                     }

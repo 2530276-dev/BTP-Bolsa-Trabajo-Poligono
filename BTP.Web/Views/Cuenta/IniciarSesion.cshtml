@@ -2,17 +2,18 @@
 @{
     ViewData["Title"] = "Iniciar sesión";
     ViewData["ReturnUrl"] = Model.ReturnUrl;
+    ViewData["PantallaAcceso"] = true;
 }
 
-<div class="formulario-angosto mx-auto">
-    <div class="text-center mb-8">
-        <img src="~/img/logo-btp.svg" alt="" width="56" height="56" class="mb-4" />
-        <h1 class="mb-2">Iniciar sesión</h1>
+<div>
+    <div class="mb-7">
+        <span class="rayita" aria-hidden="true"></span>
+        <h1 class="mb-2">Inicia sesión</h1>
         <p class="fg-2 mb-0">Entra para postularte o administrar tus vacantes.</p>
     </div>
 
-    <div class="card">
-        <div class="card-body">
+    <div>
+        <div>
             <partial name="_BotonGoogle" />
 
             <form asp-action="IniciarSesion" method="post" class="d-grid gap-6">

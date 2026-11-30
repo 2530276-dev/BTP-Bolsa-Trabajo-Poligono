@@ -137,6 +137,15 @@ namespace BTP.Web.Controllers
                 return RedirectToAction(nameof(Perfil), new { id = datos.CandidatoId });
             }
 
+            // Aviso en la campanita del participante
+            await Notificador.AvisarAsync(
+                _context,
+                usuarioParticipante.Id,
+                $"{negocio.NombreComercial} quiere contactarte",
+                "Te envió un mensaje a tu correo con sus datos de contacto.",
+                $"/Empresas/Detalles/{negocio.Id}",
+                "bi-chat-dots");
+
             await _correo.EnviarAsync(
                 usuarioParticipante.Email,
                 $"{negocio.NombreComercial} quiere contactarte (BTP)",

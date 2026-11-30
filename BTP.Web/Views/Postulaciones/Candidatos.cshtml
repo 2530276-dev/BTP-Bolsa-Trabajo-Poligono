@@ -47,7 +47,7 @@ else
                             <td data-cell="Escolaridad">@postulacion.Candidato?.Escolaridad.Nombre()</td>
                             <td data-cell="Fecha">@postulacion.FechaPostulacion.ToString("dd/MM/yyyy")</td>
                             <td data-cell="Estatus">
-                                <span class="badge badge-subtle @postulacion.Estatus.Tema()">@postulacion.Estatus.Nombre()</span>
+                                <span class="badge badge-subtle estado @postulacion.Estatus.Tema()">@postulacion.Estatus.Nombre()</span>
                             </td>
                             <td data-cell="Acción" class="text-end">
                                 <a asp-action="Revisar" asp-route-id="@postulacion.Id" class="btn-outline theme-primary btn-sm">Revisar</a>

@@ -101,7 +101,7 @@
                         <i class="bi bi-send-check" aria-hidden="true"></i>
                         <div>
                             Ya te postulaste el @Model.MiPostulacion.FechaPostulacion.ToString("dd/MM/yyyy").<br />
-                            Estatus: <span class="badge @Model.MiPostulacion.Estatus.Tema()">@Model.MiPostulacion.Estatus.Nombre()</span>
+                            Estatus: <span class="badge estado @Model.MiPostulacion.Estatus.Tema()">@Model.MiPostulacion.Estatus.Nombre()</span>
                         </div>
                     </div>
                     <a asp-controller="Postulaciones" asp-action="MisPostulaciones" class="btn-outline theme-primary">Ver mis postulaciones</a>

@@ -78,6 +78,15 @@ namespace BTP.Web.Controllers
             _context.Postulaciones.Add(postulacion);
             await _context.SaveChangesAsync();
 
+            // Aviso en la campanita de la empresa
+            await Notificador.AvisarAsync(
+                _context,
+                vacante.Empresa?.UsuarioId,
+                "Nueva postulación",
+                $"{candidato.NombreCompleto} se postuló a «{vacante.Titulo}».",
+                $"/Postulaciones/Revisar/{postulacion.Id}",
+                "bi-person-plus");
+
             // Aviso por correo a la empresa
             if (vacante.Empresa != null)
             {
@@ -239,6 +248,15 @@ namespace BTP.Web.Controllers
             postulacion.FechaActualizacion = DateTime.Now;
 
             await _context.SaveChangesAsync();
+
+            // Aviso en la campanita del candidato
+            await Notificador.AvisarAsync(
+                _context,
+                postulacion.Candidato?.UsuarioId,
+                $"Tu postulación: {modelo.Estatus.Nombre()}",
+                $"«{postulacion.Vacante?.Titulo}» de {postulacion.Vacante?.Empresa?.NombreComercial} cambió a «{modelo.Estatus.Nombre()}».",
+                "/Postulaciones/MisPostulaciones",
+                "bi-send-check");
 
             // Aviso por correo al candidato
             var correoCandidato = postulacion.Candidato?.Usuario?.Email;

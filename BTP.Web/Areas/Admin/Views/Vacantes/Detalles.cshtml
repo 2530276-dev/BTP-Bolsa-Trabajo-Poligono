@@ -9,7 +9,7 @@
         <h1 class="mb-1">@Model.Titulo</h1>
         <p class="fg-2 mb-5">
             <a asp-controller="Empresas" asp-action="Detalles" asp-route-id="@Model.EmpresaId">@Model.Empresa?.NombreComercial</a>
-            (<span class="badge badge-subtle @(Model.Empresa?.Estatus.Tema() ?? "")">@Model.Empresa?.Estatus.Nombre()</span>)
+            (<span class="badge badge-subtle estado @(Model.Empresa?.Estatus.Tema() ?? "")">@Model.Empresa?.Estatus.Nombre()</span>)
             · @Model.Categoria?.Nombre
         </p>
 
@@ -17,7 +17,7 @@
             <div class="card-body">
                 <dl class="row g-3 mb-0">
                     <dt class="sm:col-4 fg-3 fw-normal">Estatus</dt>
-                    <dd class="sm:col-8 mb-0"><span class="badge badge-subtle @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></dd>
+                    <dd class="sm:col-8 mb-0"><span class="badge badge-subtle estado @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></dd>
                     <dt class="sm:col-4 fg-3 fw-normal">Sueldo</dt>
                     <dd class="sm:col-8 mb-0">@EnumHelper.Salario(Model.SalarioMinimo, Model.SalarioMaximo)</dd>
                     <dt class="sm:col-4 fg-3 fw-normal">Jornada / modalidad</dt>

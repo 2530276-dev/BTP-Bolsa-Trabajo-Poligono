@@ -1,17 +1,18 @@
 @model RestablecerContrasenaViewModel
 @{
     ViewData["Title"] = "Nueva contraseña";
+    ViewData["PantallaAcceso"] = true;
 }
 
-<div class="formulario-angosto mx-auto">
-    <div class="text-center mb-8">
-        <i class="bi bi-shield-lock fs-4xl fg-primary" aria-hidden="true"></i>
-        <h1 class="mt-4 mb-2">Crea una nueva contraseña</h1>
+<div>
+    <div class="mb-7">
+        <span class="rayita" aria-hidden="true"></span>
+        <h1 class="mb-2">Crea una nueva contraseña</h1>
         <p class="fg-2 mb-0">Para la cuenta <strong>@Model.Email</strong></p>
     </div>
 
-    <div class="card">
-        <div class="card-body">
+    <div>
+        <div>
             <form asp-action="RestablecerContrasena" method="post" class="d-grid gap-6">
                 <input type="hidden" asp-for="Email" />
                 <input type="hidden" asp-for="Codigo" />

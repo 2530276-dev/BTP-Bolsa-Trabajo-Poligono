@@ -1,0 +1,52 @@
+@* Lista de avisos de la campanita. La usan el encabezado y la consulta de cada 30 segundos. *@
+@using BTP.Web.Services
+@model CampanitaViewModel
+
+<div class="notificaciones-encabezado">
+    <strong>Notificaciones</strong>
+
+    @if (Model.NoLeidas > 0)
+    {
+        <form asp-area="" asp-controller="Notificaciones" asp-action="MarcarTodas" method="post">
+            <button type="submit" class="btn-text theme-primary btn-sm">Marcar todas como leídas</button>
+        </form>
+    }
+</div>
+
+@if (Model.Recientes.Count == 0)
+{
+    <p class="notificaciones-vacio">
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        No tienes avisos por ahora.
+    </p>
+}
+else
+{
+    <ul class="notificaciones-lista list-unstyled mb-0">
+        @foreach (var notificacion in Model.Recientes)
+        {
+            <li>
+                <form asp-area="" asp-controller="Notificaciones" asp-action="Abrir" asp-route-id="@notificacion.Id" method="post">
+                    <button type="submit" class="notificacion @(notificacion.Leida ? "" : "no-leida")">
+                        <span class="icono-cuadro" aria-hidden="true"><i class="bi @notificacion.Icono"></i></span>
+                        <span class="notificacion-texto">
+                            <strong>@notificacion.Titulo</strong>
+                            <span>@notificacion.Mensaje</span>
+                            <small>
+                                @Notificador.Hace(notificacion.Fecha)
+                                @if (!notificacion.Leida)
+                                {
+                                    <span class="notificacion-nueva">Nueva</span>
+                                }
+                            </small>
+                        </span>
+                    </button>
+                </form>
+            </li>
+        }
+    </ul>
+}
+
+<a class="notificaciones-ver-todas" asp-area="" asp-controller="Notificaciones" asp-action="Index">
+    Ver todas las notificaciones <i class="bi bi-chevron-right" aria-hidden="true"></i>
+</a>

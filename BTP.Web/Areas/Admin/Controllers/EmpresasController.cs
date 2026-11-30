@@ -86,6 +86,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             empresa.MotivoRechazo = null;
             await _context.SaveChangesAsync();
 
+            await Notificador.AvisarAsync(
+                _context,
+                empresa.UsuarioId,
+                "Tu empresa fue aprobada",
+                $"El Centro validó a «{empresa.NombreComercial}». Ya puedes publicar vacantes.",
+                "/Vacantes/Crear",
+                "bi-building-check");
+
             await _correo.EnviarAsync(
                 empresa.CorreoContacto,
                 "Tu empresa fue aprobada en BTP",
@@ -129,6 +137,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             }
 
             await _context.SaveChangesAsync();
+
+            await Notificador.AvisarAsync(
+                _context,
+                empresa.UsuarioId,
+                "Revisa los datos de tu empresa",
+                $"Motivo: {empresa.MotivoRechazo}",
+                "/Empresas/Perfil",
+                "bi-exclamation-circle");
 
             await _correo.EnviarAsync(
                 empresa.CorreoContacto,

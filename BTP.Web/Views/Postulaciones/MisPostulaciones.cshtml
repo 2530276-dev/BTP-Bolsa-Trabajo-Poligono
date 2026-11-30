@@ -5,7 +5,8 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-end gap-4 mb-7">
     <div>
-        <h1 class="mb-1">Mis postulaciones</h1>
+        <span class="etiqueta-seccion">Mis postulaciones</span>
+        <h1 class="mb-1">Avance de tus solicitudes</h1>
         <p class="fg-2 mb-0">Aquí ves el avance de cada solicitud que enviaste.</p>
     </div>
     <a asp-controller="Vacantes" asp-action="Index" class="btn-solid theme-primary">
@@ -17,7 +18,7 @@
 {
     <div class="card">
         <div class="card-body text-center py-11">
-            <i class="bi bi-send fs-4xl fg-3" aria-hidden="true"></i>
+            <span class="icono-cuadro mx-auto" aria-hidden="true"><i class="bi bi-send"></i></span>
             <h2 class="h5 mt-4">Todavía no te has postulado</h2>
             <p class="fg-2 mb-5">Explora las vacantes y envía tu primera solicitud.</p>
             <a asp-controller="Vacantes" asp-action="Index" class="btn-outline theme-primary">Ver vacantes</a>
@@ -26,48 +27,83 @@
 }
 else
 {
-    <div class="d-grid gap-5">
-        @foreach (var postulacion in Model)
-        {
-            <article class="card">
-                <div class="card-body">
-                    <div class="d-flex flex-wrap justify-content-between gap-4">
-                        <div>
-                            <h2 class="h5 mb-1">
-                                <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@postulacion.VacanteId">@postulacion.Vacante?.Titulo</a>
-                            </h2>
-                            <p class="fg-2 mb-0">
-                                @postulacion.Vacante?.Empresa?.NombreComercial ·
-                                enviada el @postulacion.FechaPostulacion.ToString("dd/MM/yyyy")
-                            </p>
-                        </div>
-                        <div class="text-end">
-                            <span class="badge @postulacion.Estatus.Tema()">@postulacion.Estatus.Nombre()</span>
-                            <div class="fs-xs fg-3 mt-2">Actualizada: @postulacion.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</div>
+    <div class="row g-7">
+        <div class="lg:col-8 d-grid gap-5 align-content-start">
+            @foreach (var postulacion in Model)
+            {
+                <article class="card">
+                    <div class="card-body">
+                        <div class="d-flex gap-4 align-items-start">
+                            @* Fecha en que se envió la postulación *@
+                            <div class="fecha-destacada" aria-hidden="true">
+                                <span class="fecha-destacada-texto">@postulacion.FechaPostulacion.ToString("ddd").TrimEnd('.')</span>
+                                <span class="fecha-destacada-dia">@postulacion.FechaPostulacion.ToString("dd")</span>
+                                <span class="fecha-destacada-texto">@postulacion.FechaPostulacion.ToString("MMM").TrimEnd('.')</span>
+                            </div>
+
+                            <div class="flex-grow-1 min-w-0">
+                                <div class="d-flex flex-wrap justify-content-between gap-4">
+                                    <div>
+                                        <h2 class="h5 mb-1">
+                                            <a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@postulacion.VacanteId">@postulacion.Vacante?.Titulo</a>
+                                        </h2>
+                                        <p class="fg-2 mb-0">
+                                            @postulacion.Vacante?.Empresa?.NombreComercial ·
+                                            enviada el @postulacion.FechaPostulacion.ToString("dd/MM/yyyy")
+                                        </p>
+                                    </div>
+                                    <div class="text-end">
+                                        <span class="badge estado @postulacion.Estatus.Tema()">@postulacion.Estatus.Nombre()</span>
+                                        <div class="fs-xs fg-3 mt-2">Actualizada: @postulacion.FechaActualizacion.ToString("dd/MM/yyyy HH:mm")</div>
+                                    </div>
+                                </div>
+
+                                @if (!string.IsNullOrWhiteSpace(postulacion.NotasEmpresa))
+                                {
+                                    <div class="alert theme-info mt-5 mb-0">
+                                        <i class="bi bi-chat-dots" aria-hidden="true"></i>
+                                        <div><strong>Mensaje de la empresa:</strong> @postulacion.NotasEmpresa</div>
+                                    </div>
+                                }
+
+                                @if (postulacion.Estatus is EstatusPostulacion.Enviada or EstatusPostulacion.EnRevision)
+                                {
+                                    <form asp-action="Retirar" asp-route-id="@postulacion.Id" method="post" class="mt-5"
+                                          data-confirmar="La empresa ya no la verá como activa y no podrás deshacerlo."
+                                          data-confirmar-titulo="¿Retirar tu postulación?"
+                                          data-confirmar-boton="Sí, retirar">
+                                        <button type="submit" class="btn-text theme-danger btn-sm">
+                                            <i class="bi bi-x-circle" aria-hidden="true"></i> Retirar postulación
+                                        </button>
+                                    </form>
+                                }
+                            </div>
                         </div>
                     </div>
+                </article>
+            }
+        </div>
 
-                    @if (!string.IsNullOrWhiteSpace(postulacion.NotasEmpresa))
-                    {
-                        <div class="alert theme-info mt-5 mb-0">
-                            <i class="bi bi-chat-dots" aria-hidden="true"></i>
-                            <div><strong>Mensaje de la empresa:</strong> @postulacion.NotasEmpresa</div>
-                        </div>
-                    }
-
-                    @if (postulacion.Estatus is EstatusPostulacion.Enviada or EstatusPostulacion.EnRevision)
-                    {
-                        <form asp-action="Retirar" asp-route-id="@postulacion.Id" method="post" class="mt-5"
-                              data-confirmar="La empresa ya no la verá como activa y no podrás deshacerlo."
-                              data-confirmar-titulo="¿Retirar tu postulación?"
-                              data-confirmar-boton="Sí, retirar">
-                            <button type="submit" class="btn-text theme-danger btn-sm">
-                                <i class="bi bi-x-circle" aria-hidden="true"></i> Retirar postulación
-                            </button>
-                        </form>
-                    }
-                </div>
-            </article>
-        }
+        @* Lista de opciones de la cuenta *@
+        <aside class="lg:col-4">
+            <nav class="card lista-opciones" aria-label="Mi cuenta">
+                <span class="etiqueta-seccion px-3 pt-2">Mi cuenta</span>
+                <a class="opcion" asp-controller="Candidatos" asp-action="Perfil">
+                    <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-person-vcard"></i></span>
+                    <span>Mi perfil y CV</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+                <a class="opcion" asp-controller="Candidatos" asp-action="Documentos">
+                    <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-patch-check"></i></span>
+                    <span>Constancias y portafolio</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+                <a class="opcion" asp-controller="Vacantes" asp-action="Index">
+                    <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-briefcase"></i></span>
+                    <span>Ver vacantes</span>
+                    <i class="bi bi-chevron-right" aria-hidden="true"></i>
+                </a>
+            </nav>
+        </aside>
     </div>
 }

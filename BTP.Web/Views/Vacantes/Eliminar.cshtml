@@ -25,7 +25,7 @@
                 <dt class="sm:col-4 fg-3 fw-normal">Taller</dt>
                 <dd class="sm:col-8 mb-0">@Model.Categoria?.Nombre</dd>
                 <dt class="sm:col-4 fg-3 fw-normal">Estatus</dt>
-                <dd class="sm:col-8 mb-0"><span class="badge badge-subtle @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></dd>
+                <dd class="sm:col-8 mb-0"><span class="badge badge-subtle estado @Model.Estatus.Tema()">@Model.Estatus.Nombre()</span></dd>
                 <dt class="sm:col-4 fg-3 fw-normal">Publicada</dt>
                 <dd class="sm:col-8 mb-0">@Model.FechaPublicacion.ToString("dd/MM/yyyy")</dd>
             </dl>

@@ -2,14 +2,17 @@
 @{
     ViewData["Title"] = "Crear cuenta";
     ViewData["TipoCuenta"] = Model.TipoCuenta.ToString();
+    ViewData["PantallaAcceso"] = true;
+    ViewData["AnchoHoja"] = "hoja-ancha";
 }
 
-<div class="formulario mx-auto">
+<div>
+    <span class="rayita" aria-hidden="true"></span>
     <h1 class="mb-2">Crear cuenta</h1>
     <p class="fg-2 mb-8">Regístrate gratis para postularte o para publicar vacantes.</p>
 
-    <div class="card">
-        <div class="card-body">
+    <div>
+        <div>
             <partial name="_BotonGoogle" />
 
             <form asp-action="Registro" method="post" class="d-grid gap-6">

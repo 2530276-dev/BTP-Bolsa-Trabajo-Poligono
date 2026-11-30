@@ -65,6 +65,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             constancia.FechaRevision = DateTime.Now;
             await _context.SaveChangesAsync();
 
+            await Notificador.AvisarAsync(
+                _context,
+                constancia.Candidato?.UsuarioId,
+                "Constancia verificada",
+                $"El Centro verificó tu constancia de {constancia.Categoria?.Nombre ?? "taller"}.",
+                "/Candidatos/Documentos",
+                "bi-patch-check");
+
             await AvisarAsync(constancia, PlantillasCorreo.ConstanciaVerificada(
                 constancia.Candidato!.NombreCompleto,
                 constancia.Categoria?.Nombre ?? "del Centro",
@@ -97,6 +105,14 @@ namespace BTP.Web.Areas.Admin.Controllers
             constancia.MotivoRechazo = modelo.Motivo.Trim();
             constancia.FechaRevision = DateTime.Now;
             await _context.SaveChangesAsync();
+
+            await Notificador.AvisarAsync(
+                _context,
+                constancia.Candidato?.UsuarioId,
+                "Revisa tu constancia",
+                $"{constancia.Categoria?.Nombre ?? "Constancia"}. Motivo: {constancia.MotivoRechazo}",
+                "/Candidatos/Documentos",
+                "bi-exclamation-circle");
 
             await AvisarAsync(constancia, PlantillasCorreo.ConstanciaRechazada(
                 constancia.Candidato!.NombreCompleto,

@@ -1,0 +1,22 @@
+@* Campanita de notificaciones del encabezado.
+   notificaciones.js la actualiza cada 30 segundos con /Notificaciones/Lista. *@
+@model CampanitaViewModel
+
+<div class="position-relative campanita"
+     data-notificaciones
+     data-url-lista="@Url.Action("Lista", "Notificaciones", new { area = "" })">
+    <button class="boton-campana" type="button"
+            data-bs-toggle="menu" data-bs-placement="bottom-end" aria-expanded="false"
+            aria-label="Notificaciones (@Model.NoLeidas sin leer)"
+            data-notificaciones-boton>
+        <i class="bi bi-bell" aria-hidden="true"></i>
+        <span class="campana-contador" data-notificaciones-contador @(Model.NoLeidas == 0 ? "hidden" : null)>@Model.TextoContador</span>
+    </button>
+
+    <div class="menu menu-notificaciones" data-notificaciones-lista>
+        <partial name="_ListaNotificaciones" model="Model" />
+    </div>
+
+    @* Lectores de pantalla: avisa cuando llegan notificaciones nuevas *@
+    <span class="visually-hidden" aria-live="polite" data-notificaciones-aviso></span>
+</div>

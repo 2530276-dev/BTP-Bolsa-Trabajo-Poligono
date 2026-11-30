@@ -89,10 +89,10 @@
                                 </td>
                                 <td data-cell="Subida">@constancia.FechaSubida.ToString("dd/MM/yyyy")</td>
                                 <td data-cell="Estatus">
-                                    <span class="badge badge-subtle @constancia.Estatus.Tema()">
+                                    <span class="badge badge-subtle estado @constancia.Estatus.Tema()">
                                         @if (constancia.Estatus == EstatusConstancia.Verificada)
                                         {
-                                            <i class="bi bi-patch-check-fill" aria-hidden="true"></i>
+                                            <i class="bi bi-patch-check" aria-hidden="true"></i>
                                         }
                                         @constancia.Estatus.Nombre()
                                     </span>

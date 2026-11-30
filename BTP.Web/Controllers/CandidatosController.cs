@@ -1,6 +1,7 @@
 using BTP.Web.Data;
 using BTP.Web.Helpers;
 using BTP.Web.Models;
+using BTP.Web.Services;
 using BTP.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
@@ -286,6 +287,13 @@ namespace BTP.Web.Controllers
             });
 
             await _context.SaveChangesAsync();
+
+            await Notificador.AvisarAdministradoresAsync(
+                _context,
+                "Constancia por verificar",
+                $"{candidato.NombreCompleto} subió una constancia de taller.",
+                "/Admin/Constancias",
+                "bi-patch-question");
 
             TempData["Exito"] = "Constancia recibida. Queda «Pendiente de verificación» hasta que el Centro la revise.";
             return RedirectToAction(nameof(Documentos));

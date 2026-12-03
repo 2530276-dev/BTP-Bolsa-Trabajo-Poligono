@@ -49,7 +49,8 @@ git push
 | `Administrador__Correo` | Correo del administrador (p. ej. `admin@btp.mx`) |
 | `Administrador__Password` | Contraseña segura: 8+ caracteres, mayúscula, minúscula, número y carácter especial (no `Admin1234!`) |
 | `Autenticacion__Google__ClientId` / `ClientSecret` | Las de Google (o vacías si no se usará Google) |
-| `Correo__Usuario` / `Correo__Password` | Las de Mailtrap (o vacías) |
+| `Correo__ApiKey` | La clave de la API de Brevo (`xkeysib-…`), o vacía si todavía no se mandarán correos |
+| `Correo__Remitente` | El correo verificado como remitente en Brevo, o vacío |
 
 4. *Apply*. La primera compilación tarda de 5 a 10 minutos. Cuando diga **Live**, abre la dirección `https://….onrender.com`.
 5. Cada `git push` a `main` vuelve a publicar la app sola.
@@ -58,7 +59,7 @@ git push
 
 **Google:** en Google Cloud agrega `https://TU-SERVICIO.onrender.com/signin-google` como URI de redireccionamiento autorizada.
 
-**Correo:** Render gratis bloquea los puertos 25, 465 y 587. Mailtrap funciona por el puerto **2525** (ya configurado). Para activarlo, pon `Correo__Habilitado = true`.
+**Correo:** Render gratis bloquea los puertos de SMTP (25, 465 y 587), por eso la app manda los correos con la **API de Brevo** por HTTPS. Cómo sacar la clave y verificar el remitente: README, sección *Servicio de correo con Brevo*. En Brevo → **Security** → **Authorized IPs**, desactiva el bloqueo de IP para la API, porque la IP de Render cambia. Si `Correo__ApiKey` o `Correo__Remitente` quedan vacíos, la app funciona igual, pero no manda correos.
 
 ### Límites del plan gratis
 
@@ -106,14 +107,14 @@ Estas variables se definen en el panel del servidor (Azure: *Configuración → 
 | `Administrador__Password` | Contraseña segura (mínimo 8, con mayúscula, minúscula, número y carácter especial) |
 | `Archivos__CarpetaPrivada` | Carpeta permanente para CVs y llaves (p. ej. `D:\BTP\Privado` o `/home/btp-privado`) |
 | `Autenticacion__Google__ClientId` / `ClientSecret` | Credenciales de Google |
-| `Correo__Habilitado`, `Correo__Servidor`, `Correo__Puerto`, `Correo__Usuario`, `Correo__Password`, `Correo__Remitente` | Servicio de correo real (Gmail o un proveedor de envío) |
+| `Correo__Habilitado`, `Correo__Proveedor`, `Correo__ApiKey`, `Correo__Remitente` | Correo real con Brevo (`Proveedor = Brevo`) |
+| `Correo__Servidor`, `Correo__Puerto`, `Correo__Usuario`, `Correo__Password` | Solo con `Proveedor = Smtp` (Gmail u otro servidor SMTP) |
 
 Después de publicar:
 
 1. En **Google Cloud → Clientes → BTP web**, agrega la URI `https://TU-DOMINIO/signin-google`.
 2. En **Google Auth Platform → Información de la marca**, agrega el dominio, la página de inicio y una página de **política de privacidad**; luego en **Público → Publicar app** para que cualquier persona del Polígono pueda entrar con Google.
-3. Cambia Mailtrap *Sandbox* por envío real de correos.
-4. Entra con el administrador y crea las categorías de los talleres que imparte el Centro.
+3. Configura Brevo (clave y remitente verificado) para que los correos lleguen.
 
 ## 4. Respaldos
 

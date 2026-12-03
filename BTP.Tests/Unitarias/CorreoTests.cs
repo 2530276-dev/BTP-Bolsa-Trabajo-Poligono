@@ -118,7 +118,7 @@ namespace BTP.Tests.Unitarias
                 Servidor = "127.0.0.1",
                 Puerto = 1,
                 UsarSsl = false,
-                Usuario = "usuario-mailtrap",
+                Usuario = "usuario-prueba",
                 Password = "x"
             });
 

@@ -16,7 +16,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Base de datos | PostgreSQL en **Neon** (gratis; una rama para desarrollo y otra para el servidor) |
 | Acceso a datos | Entity Framework Core 10 con migraciones |
 | Autenticación | ASP.NET Core Identity con roles + **inicio de sesión con Google** (OAuth 2.0) |
-| Correo | SMTP con **Mailtrap** (pruebas) o Gmail (`System.Net.Mail`) |
+| Correo | API de **Brevo** por HTTPS (correos reales, funciona en Render gratis) o SMTP con Gmail (`System.Net.Mail`) |
 | Interfaz | Razor, Bootstrap 6 alfa, Bootstrap Icons |
 | PDF del reporte | jsPDF y jsPDF-AutoTable (licencia MIT), se arma en el navegador |
 | Servidor | Kestrel (incluido en ASP.NET Core) |
@@ -27,7 +27,7 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 |---|---|
 | Aplicación monolítica | Un solo proyecto (`BTP.Web`) con vistas, lógica y acceso a datos |
 | Autenticación de terceros (Google) | Botón *Continuar con Google* en *Iniciar sesión* y *Crear cuenta* (`CuentaController.LoginExterno` / `CallbackExterno`) |
-| Servicio de correo | `Services/ServicioCorreoSmtp.cs`: bienvenida, recuperación de contraseña, nueva postulación, cambio de estatus, empresa aprobada/rechazada, vacante publicada/rechazada |
+| Servicio de correo | `Services/ServicioCorreoBrevo.cs` (Brevo) y `Services/ServicioCorreoSmtp.cs` (Gmail): bienvenida, recuperación de contraseña, nueva postulación, cambio de estatus, empresa aprobada/rechazada, vacante publicada/rechazada |
 | Personalización acorde al contexto | Colores, textos, categorías y datos de ejemplo basados en los talleres del Centro |
 | Diseño limpio y flujo lógico | Registro → perfil → postulación → seguimiento; empresa → validación → vacante → revisión → publicación |
 | Comodines de captura | Máscaras visibles: `6` = número, `X` = letra o número. Teléfono `666-666-6666`, RFC `XXXX666666XXX`, fechas `DD/MM/AAAA`; nombres solo letras y direcciones alfanuméricas. Se filtran al escribir y se validan en el servidor (`Helpers/Comodines.cs`) |
@@ -90,24 +90,30 @@ Sin estas claves la app funciona igual: el botón de Google no aparece y los cor
    dotnet user-secrets set "Autenticacion:Google:ClientSecret" "TU_CLIENT_SECRET"
    ```
 
-### 2. Servicio de correo con Mailtrap (el de la guía de la materia)
+### 2. Servicio de correo con Brevo (correos reales)
 
-Mailtrap atrapa todos los correos que envía la app y los muestra en su bandeja, sin mandarlos a nadie.
-Así se pueden ver incluso los correos de las cuentas de prueba `@demo.mx`.
+Brevo manda los correos de verdad a la bandeja de cada persona. El plan gratis permite **300 correos al día**.
+La app usa su API por HTTPS, por eso también funciona en Render gratis (que bloquea los puertos de SMTP).
 
-1. Crea una cuenta gratis en **mailtrap.io**.
-2. Entra a **Sandboxes** (o *Email Testing → Inboxes*), abre tu bandeja y ve a la pestaña **Integration → SMTP**.
-3. Copia el **Username** y el **Password** y guárdalos (dentro de `BTP.Web`):
+1. Crea una cuenta gratis en **brevo.com**.
+2. Verifica el correo que aparecerá como remitente: menú de tu cuenta → **Senders, domains & dedicated IPs** → **Senders** → **Add a sender**. Brevo manda un código a ese correo.
+3. Crea la clave: menú de tu cuenta → **SMTP & API** → pestaña **API Keys** → **Generate a new API key**. Empieza con `xkeysib-` y solo se ve una vez.
+4. Guárdalas (dentro de `BTP.Web`):
    ```powershell
    dotnet user-secrets set "Correo:Habilitado" "true"
-   dotnet user-secrets set "Correo:Usuario" "TU_USERNAME_DE_MAILTRAP"
-   dotnet user-secrets set "Correo:Password" "TU_PASSWORD_DE_MAILTRAP"
+   dotnet user-secrets set "Correo:ApiKey" "xkeysib-TU_CLAVE"
+   dotnet user-secrets set "Correo:Remitente" "el-correo-que-verificaste@gmail.com"
    ```
-   El servidor (`sandbox.smtp.mailtrap.io`) y el puerto (`2525`) ya vienen en `appsettings.json`.
-4. Reinicia con `dotnet run`, regístrate o usa *¿Olvidaste tu contraseña?* y revisa la bandeja de Mailtrap.
+5. Reinicia con `dotnet watch`, regístrate con un correo tuyo o usa *¿Olvidaste tu contraseña?* y revisa tu bandeja (y la carpeta de spam).
 
-**Opción: correos reales con Gmail.** Activa la verificación en 2 pasos, crea una *contraseña de aplicación* en *Seguridad → Contraseñas de aplicaciones* y usa:
+Si Brevo rechaza un correo, el motivo queda en la terminal (o en *Logs* de Render). Los dos más comunes:
+- **Remitente sin verificar**: repite el paso 2 con el mismo correo que pusiste en `Correo:Remitente`.
+- **IP no autorizada**: en Brevo → **Security** → **Authorized IPs** → **Deactivate blocking** para la API (Render cambia de IP).
+
+**Opción: Gmail por SMTP** (solo en tu computadora; en Render gratis los puertos 465 y 587 están bloqueados). Activa la verificación en 2 pasos, crea una *contraseña de aplicación* en *Seguridad → Contraseñas de aplicaciones* y usa:
 ```powershell
+dotnet user-secrets set "Correo:Habilitado" "true"
+dotnet user-secrets set "Correo:Proveedor" "Smtp"
 dotnet user-secrets set "Correo:Servidor" "smtp.gmail.com"
 dotnet user-secrets set "Correo:Puerto" "587"
 dotnet user-secrets set "Correo:Usuario" "tucuenta@gmail.com"
@@ -128,19 +134,19 @@ dotnet user-secrets set "Correo:Remitente" "tucuenta@gmail.com"
 | Participante (perfil privado, velas y LSM) | daniela@demo.mx | Demo1234! |
 | Participantes del historial del reporte por empresa (4 aceptados entre Barbería Don Chuy y Karla Nails; otros en proceso, no seleccionados o retirados) | ana@, pedro@, carmen@, jorge@, lucia@ y raul@demo.mx | Demo1234! |
 
-Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la bandeja de Mailtrap.
+Los correos `@demo.mx` no existen: Brevo no puede entregarles sus avisos. Para ver un correo real, regístrate con un correo tuyo.
 
 ## Flujo para la demostración
 
-1. **Crear cuenta → Continuar con Google** → elegir *Busco empleo* → el correo de bienvenida aparece en Mailtrap.
+1. **Crear cuenta → Continuar con Google** → elegir *Busco empleo* → el correo de bienvenida llega a tu bandeja.
 2. Completar el perfil, subir un CV en PDF y postularse a *Barbero o barbera*.
-3. Entrar como **empresa@demo.mx** → *Mis vacantes* → *Postulantes* → *Revisar* → cambiar a **Entrevista** con un comentario → el correo al candidato aparece en Mailtrap.
+3. Entrar como **empresa@demo.mx** → *Mis vacantes* → *Postulantes* → *Revisar* → cambiar a **Entrevista** con un comentario → si el candidato se registró con un correo real, le llega el aviso.
 4. Entrar como **admin@btp.mx** → *Empresas* → aprobar *Velas Luz de Tulancingo*, y en *Vacantes* publicar la que está en revisión.
 5. Cerrar sesión → *¿Olvidaste tu contraseña?* → abrir el enlace del correo y crear una nueva.
 
 ## Pruebas
 
-El proyecto `BTP.Tests` tiene **207 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, archivos, seguridad, correo, exportaciones y controladores.
+El proyecto `BTP.Tests` tiene **233 pruebas automatizadas** (xUnit) de modelos, validaciones, comodines de captura, archivos, seguridad, correo, exportaciones y controladores.
 Se ejecutan desde la carpeta de `BTP.sln` con:
 
 ```powershell

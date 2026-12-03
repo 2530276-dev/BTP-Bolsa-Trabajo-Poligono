@@ -1,12 +1,12 @@
 using System.Net;
 using System.Net.Mail;
 using System.Text;
-using System.Text.RegularExpressions;
 using Microsoft.Extensions.Options;
 
 namespace BTP.Web.Services
 {
-    // Envía correos por SMTP: Mailtrap (pruebas, como en la guía de la materia) o Gmail (correos reales).
+    // Envía correos por SMTP (por ejemplo Gmail). Se usa con "Correo:Proveedor" = "Smtp".
+    // En Render gratis los puertos de SMTP están bloqueados: ahí se usa ServicioCorreoBrevo.
     // Si el correo no está habilitado, guarda cada mensaje como HTML para revisarlo.
     public class ServicioCorreoSmtp : IServicioCorreo
     {
@@ -18,7 +18,7 @@ namespace BTP.Web.Services
         {
             _opciones = opciones.Value;
             _logger = logger;
-            _carpetaPrueba = Path.Combine(entorno.ContentRootPath, "ArchivosPrivados", "correos");
+            _carpetaPrueba = CopiaCorreo.Carpeta(entorno);
         }
 
         public async Task<bool> EnviarAsync(string destinatario, string asunto, string cuerpoHtml)
@@ -30,12 +30,12 @@ namespace BTP.Web.Services
 
             if (!_opciones.Habilitado || string.IsNullOrWhiteSpace(_opciones.Usuario))
             {
-                return await GuardarCopiaAsync(destinatario, asunto, cuerpoHtml);
+                return await CopiaCorreo.GuardarAsync(_carpetaPrueba, destinatario, asunto, cuerpoHtml, _logger);
             }
 
             try
             {
-                // En Mailtrap el usuario no es un correo, por eso se usa "Remitente"
+                // Si no hay "Remitente", se usa la cuenta con la que se entra al servidor
                 var remitente = !string.IsNullOrWhiteSpace(_opciones.Remitente)
                     ? _opciones.Remitente
                     : _opciones.Usuario.Contains('@') ? _opciones.Usuario : "notificaciones@btp.mx";
@@ -68,37 +68,6 @@ namespace BTP.Web.Services
             {
                 // Un error de correo no debe detener la acción del usuario
                 _logger.LogError(ex, "No se pudo enviar el correo a {Destinatario}: {Asunto}", destinatario, asunto);
-                return false;
-            }
-        }
-
-        // Modo prueba: guarda el correo en ArchivosPrivados/correos para poder abrirlo en el navegador
-        private async Task<bool> GuardarCopiaAsync(string destinatario, string asunto, string cuerpoHtml)
-        {
-            try
-            {
-                Directory.CreateDirectory(_carpetaPrueba);
-
-                var nombreSeguro = Regex.Replace(asunto, @"[^a-zA-Z0-9áéíóúñÁÉÍÓÚÑ]+", "-").Trim('-');
-                if (nombreSeguro.Length > 50)
-                {
-                    nombreSeguro = nombreSeguro[..50];
-                }
-
-                var archivo = Path.Combine(_carpetaPrueba, $"{DateTime.Now:yyyyMMdd-HHmmss-fff}_{nombreSeguro}.html");
-                var encabezado = $"<!-- Para: {WebUtility.HtmlEncode(destinatario)} | Asunto: {WebUtility.HtmlEncode(asunto)} -->\n";
-
-                await File.WriteAllTextAsync(archivo, encabezado + cuerpoHtml, Encoding.UTF8);
-
-                _logger.LogWarning(
-                    "Correo NO enviado (servicio deshabilitado). Copia guardada en {Archivo}. Para: {Destinatario}",
-                    archivo, destinatario);
-
-                return true;
-            }
-            catch (Exception ex)
-            {
-                _logger.LogError(ex, "No se pudo guardar la copia del correo para {Destinatario}", destinatario);
                 return false;
             }
         }

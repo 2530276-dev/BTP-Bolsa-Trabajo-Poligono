@@ -82,9 +82,21 @@ if (!string.IsNullOrWhiteSpace(googleClientId) && !string.IsNullOrWhiteSpace(goo
         });
 }
 
-// Servicio de correo (SMTP). Configuración en la sección "Correo"
+// Servicio de correo. Configuración en la sección "Correo".
+// "Proveedor" = "Brevo" usa la API de Brevo por HTTPS (funciona en Render gratis);
+// "Smtp" usa un servidor SMTP como Gmail.
 builder.Services.Configure<OpcionesCorreo>(builder.Configuration.GetSection("Correo"));
-builder.Services.AddScoped<IServicioCorreo, ServicioCorreoSmtp>();
+
+var opcionesCorreo = builder.Configuration.GetSection("Correo").Get<OpcionesCorreo>() ?? new OpcionesCorreo();
+
+if (opcionesCorreo.UsaBrevo)
+{
+    builder.Services.AddHttpClient<IServicioCorreo, ServicioCorreoBrevo>();
+}
+else
+{
+    builder.Services.AddScoped<IServicioCorreo, ServicioCorreoSmtp>();
+}
 
 // Reporte mensual del administrador
 builder.Services.AddScoped<ServicioReportes>();

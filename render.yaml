@@ -37,14 +37,15 @@ services:
       - key: Autenticacion__Google__ClientSecret
         sync: false
 
-      # Correo (opcional). Render gratis bloquea los puertos 25, 465 y 587: usar el puerto 2525.
+      # Correo real con la API de Brevo (gratis, 300 al día). Va por HTTPS, así que Render no lo bloquea.
+      # Si ApiKey o Remitente quedan vacíos, la app funciona igual pero no manda correos.
       - key: Correo__Habilitado
-        value: "false"
-      - key: Correo__Servidor
-        value: sandbox.smtp.mailtrap.io
-      - key: Correo__Puerto
-        value: "2525"
-      - key: Correo__Usuario
+        value: "true"
+      - key: Correo__Proveedor
+        value: Brevo
+      # Clave de la API de Brevo (empieza con xkeysib-)
+      - key: Correo__ApiKey
         sync: false
-      - key: Correo__Password
+      # Correo verificado como remitente en Brevo
+      - key: Correo__Remitente
         sync: false

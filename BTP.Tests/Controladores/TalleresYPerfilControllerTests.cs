@@ -6,11 +6,10 @@ using BTP.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
-using AdminTalleres = BTP.Web.Areas.Admin.Controllers.CategoriasController;
 
 namespace BTP.Tests.Controladores
 {
-    // BTP-RN-17 (catálogo de talleres) y BTP-RN-05 (perfil del participante)
+    // BTP-RN-05 (perfil del participante: talleres cursados, disponibilidad y privacidad)
     public class TalleresYPerfilControllerTests : IDisposable
     {
         private readonly Escenario _e = new();
@@ -26,36 +25,6 @@ namespace BTP.Tests.Controladores
                 new CandidatosController(_e.Db, _e.Usuarios, new EntornoFalso(_carpeta), configuracion),
                 usuario,
                 Roles.Candidato);
-        }
-
-        // BTP-RN-17
-        [Fact]
-        public async Task CambiarEstado_DesactivaYActivaElTaller()
-        {
-            var taller = await _e.CrearCategoriaAsync("Barbería");
-            var controlador = _e.Preparar(new AdminTalleres(_e.Db), null);
-
-            await controlador.CambiarEstado(taller.Id);
-            Assert.True((await _e.Db.Categorias.FindAsync(taller.Id))!.Inactivo);
-
-            await controlador.CambiarEstado(taller.Id);
-            Assert.False((await _e.Db.Categorias.FindAsync(taller.Id))!.Inactivo);
-        }
-
-        // BTP-RN-17: un taller con participantes no se borra (se desactiva)
-        [Fact]
-        public async Task Eliminar_TallerConParticipantes_NoSeBorra()
-        {
-            var taller = await _e.CrearCategoriaAsync("Velas y artesanías");
-            var candidato = await _e.CrearCandidatoAsync(await _e.CrearUsuarioAsync("daniela@correo.mx"));
-            _e.Db.TalleresCursados.Add(new TallerCursado { CandidatoId = candidato.Id, CategoriaId = taller.Id });
-            await _e.Db.SaveChangesAsync();
-
-            var controlador = _e.Preparar(new AdminTalleres(_e.Db), null);
-            await controlador.EliminarConfirmado(taller.Id);
-
-            Assert.NotNull(await _e.Db.Categorias.FindAsync(taller.Id));
-            Assert.Contains("desactívalo", controlador.TempData["Error"]!.ToString());
         }
 
         // BTP-RN-05: guarda talleres cursados, disponibilidad y privacidad

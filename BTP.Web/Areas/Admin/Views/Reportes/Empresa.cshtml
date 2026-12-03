@@ -1,0 +1,220 @@
+@model ReporteEmpresaViewModel
+@{
+    var r = Model.Resumen;
+    ViewData["Title"] = $"Reporte de {r.Nombre}";
+
+    var porResolver = r.SinRevisar + r.EnProceso;
+    var maximoTendencia = Math.Max(1, Model.Tendencia.Select(m => Math.Max(m.Postulaciones, m.Contrataciones)).DefaultIfEmpty(0).Max());
+
+    // Descripción de la gráfica para lectores de pantalla
+    var descripcionGrafica = "Postulaciones y contrataciones por mes: "
+        + string.Join("; ", Model.Tendencia.Select(m => $"{m.Nombre}: {m.Postulaciones} postulaciones y {m.Contrataciones} contrataciones"));
+
+    var textoUltima = r.UltimaContratacion == null
+        ? "Sin contrataciones todavía"
+        : $"Última: {r.UltimaContratacion.Value:dd/MM/yyyy}";
+}
+
+<a asp-action="Empresas" asp-route-periodo="@Model.Periodo.Clave" class="btn-outline theme-secondary btn-sm mb-6 no-imprimir">
+    <i class="bi bi-arrow-left" aria-hidden="true"></i> Todas las empresas
+</a>
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-5 mb-8">
+    <div>
+        <span class="etiqueta-seccion">Reporte por empresa · @Model.Periodo.Nombre</span>
+        <h1 class="mb-2">@r.Nombre</h1>
+        <p class="fg-2 mb-0">
+            @r.Giro · <span class="badge estado @r.Estatus.Tema()">@r.Estatus.Nombre()</span>
+        </p>
+        <p class="fs-sm fg-3 mb-0 mt-2">
+            <i class="bi bi-person" aria-hidden="true"></i> @Model.PersonaContacto
+            · <i class="bi bi-telephone" aria-hidden="true"></i> @Comodines.FormatoTelefono(Model.Telefono)
+            · <i class="bi bi-envelope" aria-hidden="true"></i> @Model.CorreoContacto
+            · Registrada el @Model.FechaRegistro.ToString("dd/MM/yyyy")
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 no-imprimir">
+        <partial name="_SelectorPeriodo" model="Model.Periodo" />
+
+        <button type="button" class="btn-outline theme-secondary" data-imprimir>
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir o PDF
+        </button>
+        <a asp-controller="Empresas" asp-action="Detalles" asp-route-id="@r.Id" class="btn-outline theme-secondary">
+            <i class="bi bi-building" aria-hidden="true"></i> Datos de la empresa
+        </a>
+    </div>
+</div>
+
+<!-- Resumen -->
+<section class="row g-4 mb-9" aria-label="Resumen de la empresa">
+    <div class="col-6 lg:col-3">
+        <div class="cifra cifra-destacada h-100">
+            <div class="cifra-numero">@r.Contratados</div>
+            <div class="fg-2">@(r.Contratados == 1 ? "Persona aceptada" : "Personas aceptadas")</div>
+            <div class="fs-sm fg-3">
+                @textoUltima
+            </div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@r.Recibidas</div>
+            <div class="fg-2">Postulaciones recibidas</div>
+            <div class="fs-sm fg-3">@r.VacantesActivas @(r.VacantesActivas == 1 ? "vacante activa" : "vacantes activas")</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@(r.Recibidas == 0 ? "—" : $"{r.Tasa}%")</div>
+            <div class="fg-2">De contratación</div>
+            <div class="fs-sm fg-3">@r.NoSeleccionados no @(r.NoSeleccionados == 1 ? "seleccionado" : "seleccionados") · @r.Retiradas @(r.Retiradas == 1 ? "retirada" : "retiradas")</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@porResolver</div>
+            <div class="fg-2">Por resolver</div>
+            <div class="fs-sm fg-3">@r.SinRevisar sin revisar · @r.EnProceso en revisión o entrevista</div>
+        </div>
+    </div>
+</section>
+
+<div class="row g-7 mb-9">
+    <!-- Tendencia -->
+    <div class="lg:col-7">
+        <section class="card h-100">
+            <div class="card-header"><strong>Últimos 6 meses</strong></div>
+            <div class="card-body">
+                <div class="grafica-tendencia" role="img" aria-label="@descripcionGrafica">
+                    @foreach (var mes in Model.Tendencia)
+                    {
+                        <div class="mes-tendencia">
+                            <div class="barras-mes">
+                                <span class="barra-mes barra-postulaciones" style="height: @(mes.Postulaciones * 100 / maximoTendencia)%" title="@mes.Postulaciones postulaciones"></span>
+                                <span class="barra-mes barra-contrataciones" style="height: @(mes.Contrataciones * 100 / maximoTendencia)%" title="@mes.Contrataciones contrataciones"></span>
+                            </div>
+                            <span class="etiqueta-mes">@mes.Nombre</span>
+                            <span class="valores-mes">@mes.Postulaciones / <strong>@mes.Contrataciones</strong></span>
+                        </div>
+                    }
+                </div>
+
+                <ul class="leyenda-avance mt-5">
+                    <li><span class="muestra barra-postulaciones" aria-hidden="true"></span> Postulaciones recibidas</li>
+                    <li><span class="muestra segmento-aceptado" aria-hidden="true"></span> Contrataciones (en el mes en que se aceptó a la persona)</li>
+                </ul>
+            </div>
+        </section>
+    </div>
+
+    <!-- Personas aceptadas -->
+    <div class="lg:col-5">
+        <section class="card h-100">
+            <div class="card-header"><strong>Personas aceptadas (@Model.Aceptados.Count)</strong></div>
+            @if (Model.Aceptados.Count == 0)
+            {
+                <div class="card-body fg-2">Esta empresa todavía no ha marcado a nadie como «Contratado» en este periodo.</div>
+            }
+            else
+            {
+                <ul class="list-group list-group-flush">
+                    @foreach (var persona in Model.Aceptados)
+                    {
+                        <li class="list-group-item d-flex gap-3 align-items-start">
+                            <span class="icono-cuadro" aria-hidden="true"><i class="bi bi-person-check"></i></span>
+                            <span class="flex-grow-1">
+                                <strong class="d-block">@persona.Nombre</strong>
+                                <span class="d-block fs-sm">@persona.Vacante</span>
+                                <span class="d-block fs-xs fg-3">
+                                    Se postuló el @persona.FechaPostulacion.ToString("dd/MM/yyyy") · aceptada el @persona.FechaContratacion.ToString("dd/MM/yyyy")
+                                </span>
+                            </span>
+                            <span class="badge estado theme-success">Contratado</span>
+                        </li>
+                    }
+                </ul>
+            }
+        </section>
+    </div>
+</div>
+
+<!-- Vacantes -->
+<section class="card mb-9">
+    <div class="card-header"><strong>Vacantes de la empresa</strong></div>
+    @if (Model.Vacantes.Count == 0)
+    {
+        <div class="card-body fg-2">La empresa no ha publicado vacantes.</div>
+    }
+    else
+    {
+        <div class="tabla-desplazable">
+            <table class="table mb-0 tabla-reporte">
+                <thead>
+                    <tr>
+                        <th scope="col">Vacante</th>
+                        <th scope="col">Estatus</th>
+                        <th scope="col" class="text-end">Plazas</th>
+                        <th scope="col" class="text-end">Postulaciones</th>
+                        <th scope="col" class="text-end">Por resolver</th>
+                        <th scope="col" class="text-end">Aceptados</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var vacante in Model.Vacantes)
+                    {
+                        <tr>
+                            <td><a asp-controller="Vacantes" asp-action="Detalles" asp-route-id="@vacante.Id">@vacante.Titulo</a></td>
+                            <td><span class="badge badge-subtle estado @vacante.Estatus.Tema()">@vacante.Estatus.Nombre()</span></td>
+                            <td class="text-end">@vacante.Plazas</td>
+                            <td class="text-end">@vacante.Recibidas</td>
+                            <td class="text-end">@vacante.EnProceso</td>
+                            <td class="text-end">
+                                <strong class="numero-aceptados">@vacante.Contratados</strong>
+                                @if (vacante.Contratados >= vacante.Plazas && vacante.Plazas > 0)
+                                {
+                                    <span class="d-block fs-xs fg-3">Plazas cubiertas</span>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</section>
+
+<!-- Pendientes -->
+<section class="card">
+    <div class="card-header"><strong>Postulaciones sin revisar (@Model.Pendientes.Count)</strong></div>
+    @if (Model.Pendientes.Count == 0)
+    {
+        <div class="card-body fg-2">La empresa no tiene postulaciones esperando respuesta.</div>
+    }
+    else
+    {
+        <ul class="list-group list-group-flush">
+            @foreach (var pendiente in Model.Pendientes)
+            {
+                <li class="list-group-item d-flex flex-wrap justify-content-between align-items-center gap-3">
+                    <span>
+                        <strong>@pendiente.Nombre</strong>
+                        <span class="d-block fs-sm fg-2">@pendiente.Vacante · enviada el @pendiente.Fecha.ToString("dd/MM/yyyy")</span>
+                    </span>
+                    @if (pendiente.Dias >= 7)
+                    {
+                        <span class="badge estado theme-danger">Esperando @pendiente.Dias días</span>
+                    }
+                    else
+                    {
+                        <span class="badge estado theme-warning">@(pendiente.Dias == 0 ? "Llegó hoy" : $"Esperando {pendiente.Dias} {(pendiente.Dias == 1 ? "día" : "días")}")</span>
+                    }
+                </li>
+            }
+        </ul>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/reportes-empresa.js" asp-append-version="true"></script>
+}

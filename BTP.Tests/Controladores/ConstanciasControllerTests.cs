@@ -232,7 +232,10 @@ namespace BTP.Tests.Controladores
 
             var resultado = await Candidatos(negocio, Roles.Empresa).Constancia(constancia.Id);
 
-            Assert.IsType<PhysicalFileResult>(resultado);
+            // El archivo se entrega desde el almacén (disco o base de datos)
+            var archivo = Assert.IsType<FileContentResult>(resultado);
+            Assert.Equal("application/pdf", archivo.ContentType);
+            Assert.Equal(Archivos.FirmaPdf, archivo.FileContents);
         }
 
         public void Dispose()

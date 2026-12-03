@@ -2,7 +2,74 @@
 
 Esta guía explica qué hace falta para que el **Centro de Desarrollo Comunitario Polígono Guadalupe** use BTP de verdad, con sus datos guardados de forma segura.
 
-> En desarrollo (tu computadora) BTP usa **SQL Server LocalDB**. LocalDB sirve para programar y probar, pero **no para producción**: vive en una sola laptop y nadie más puede entrar.
+> **Servidor elegido: Render (plan gratis) + base de datos PostgreSQL en Neon (gratis, no expira).**
+> Los pasos están en la sección [Render + Neon](#render--neon). Las demás opciones quedan como referencia.
+
+## Render + Neon
+
+**Por qué así:** Render publica la app desde GitHub con Docker y le da una dirección `https://…onrender.com`. Render no tiene SQL Server y su base gratis se borra a los 30 días, por eso la base vive en **Neon** (PostgreSQL gratis que no expira). El disco de Render se borra cada vez que se reinicia, así que los **CV, constancias, fotos y llaves de las sesiones se guardan dentro de la base** (`Archivos__Almacen = BaseDatos`).
+
+### A. Base de datos en Neon
+
+1. Entra a **https://neon.com** → *Sign up* (puedes entrar con tu cuenta de GitHub).
+2. *Create project*: nombre `btp`, versión de PostgreSQL la que proponga, región **AWS US East 2 (Ohio)** (la misma región que Render).
+3. Neon crea la rama **production**. Crea otra para programar en tu computadora: *Branches → New branch* → nombre `desarrollo`.
+4. En cada rama: botón **Connect** → copia la cadena que empieza con `postgresql://…` (desactiva *Connection pooling* para copiar la conexión directa). Guarda las dos:
+   - `desarrollo` → para tu computadora.
+   - `production` → para Render.
+
+### B. Preparar el proyecto en tu computadora (una sola vez)
+
+Desde la carpeta donde está `BTP.sln`:
+
+```powershell
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "CADENA_DE_LA_RAMA_desarrollo" --project BTP.Web
+dotnet tool install --global dotnet-ef --version 10.*
+dotnet ef migrations add InicialPostgres --project BTP.Web
+dotnet watch --project BTP.Web
+```
+
+La app crea las tablas en Neon y carga los datos de ejemplo. Revisa que funcione y luego sube los cambios a GitHub (incluida la carpeta nueva `BTP.Web/Migrations`):
+
+```powershell
+git add .
+git commit -m "PostgreSQL (Neon) y despliegue en Render"
+git push
+```
+
+### C. Publicar en Render
+
+1. Entra a **https://render.com** → *Get Started* → entra con tu cuenta de **GitHub**.
+2. *New → Blueprint* → elige el repositorio **BTP-Bolsa-Trabajo-Poligono**. Render lee el archivo `render.yaml`.
+3. Render pide los valores marcados como secretos:
+
+| Variable | Qué poner |
+|---|---|
+| `ConnectionStrings__DefaultConnection` | La cadena de la rama **production** de Neon |
+| `Administrador__Correo` | Correo del administrador (p. ej. `admin@btp.mx`) |
+| `Administrador__Password` | Contraseña segura: 8+ caracteres, mayúscula, minúscula, número y carácter especial (no `Admin1234!`) |
+| `Autenticacion__Google__ClientId` / `ClientSecret` | Las de Google (o vacías si no se usará Google) |
+| `Correo__Usuario` / `Correo__Password` | Las de Mailtrap (o vacías) |
+
+4. *Apply*. La primera compilación tarda de 5 a 10 minutos. Cuando diga **Live**, abre la dirección `https://….onrender.com`.
+5. Cada `git push` a `main` vuelve a publicar la app sola.
+
+**Datos de ejemplo:** `render.yaml` trae `SembrarDatosDemo` y `PermitirDemoEnServidor` en `true` para la presentación (cuentas `empresa@demo.mx`, `candidato@demo.mx`… con `Demo1234!`). Cuando el Centro la use con datos reales, cámbialos a `false` en *Environment* y usa una base nueva.
+
+**Google:** en Google Cloud agrega `https://TU-SERVICIO.onrender.com/signin-google` como URI de redireccionamiento autorizada.
+
+**Correo:** Render gratis bloquea los puertos 25, 465 y 587. Mailtrap funciona por el puerto **2525** (ya configurado). Para activarlo, pon `Correo__Habilitado = true`.
+
+### Límites del plan gratis
+
+| Límite | Qué significa |
+|---|---|
+| Se duerme tras 15 minutos sin visitas | La primera visita después tarda ~1 minuto en cargar. Ábrela unos minutos antes de presentar |
+| 750 horas al mes | Alcanza para un servicio encendido todo el mes |
+| Neon gratis: 1 GB por proyecto y 100 horas de cómputo al mes | Suficiente para cientos de usuarios con CV y fotos de hasta 2–3 MB. La base se duerme tras 5 minutos sin uso y despierta sola |
+| Historial de solo 6 horas en Neon | Haz respaldos con `pg_dump` (sección 4) |
+
+> En la versión anterior BTP usaba **SQL Server LocalDB**. Ahora usa PostgreSQL tanto en la computadora (rama `desarrollo` de Neon) como en el servidor (rama `production`).
 
 ## 1. Qué ya está preparado en el código
 
@@ -24,7 +91,7 @@ Esta guía explica qué hace falta para que el **Centro de Desarrollo Comunitari
 | **Azure App Service + Azure SQL** | Azure SQL Database | Respaldos automáticos, HTTPS incluido, disco permanente; créditos para estudiantes con GitHub Education / Azure for Students | Al terminar los créditos tiene costo; alguien del Centro debe ser dueño de la cuenta |
 | **Computadora del Centro con IIS** | SQL Server Express (gratis) | Sin costo mensual; los datos se quedan en el Centro | La PC debe estar siempre encendida; hay que abrir acceso desde internet y hacer respaldos manuales |
 | **Hosting ASP.NET con SQL Server** (p. ej. MonsterASP.NET, Somee) | SQL Server del proveedor | Fácil de publicar desde Visual Studio | Planes gratuitos con límites de espacio y tráfico; revisar si respaldan los datos |
-| Render / Railway | No ofrecen SQL Server administrado | Gratis o barato para APIs (como el backend de COP) | Sin un disco persistente de pago, los archivos se borran al reiniciar y se perderían los CV. **No recomendados para BTP** |
+| **Render + Neon** (elegida) | PostgreSQL en Neon | Gratis, se publica sola con cada `git push`, HTTPS incluido | Se duerme sin visitas; los archivos van dentro de la base porque el disco se borra al reiniciar |
 
 ## 3. Configuración en el servidor
 
@@ -33,7 +100,8 @@ Estas variables se definen en el panel del servidor (Azure: *Configuración → 
 | Variable | Ejemplo / descripción |
 |---|---|
 | `ASPNETCORE_ENVIRONMENT` | `Production` |
-| `ConnectionStrings__DefaultConnection` | Cadena de conexión del SQL Server del servidor |
+| `ConnectionStrings__DefaultConnection` | Cadena de conexión de PostgreSQL (acepta la dirección `postgresql://…` de Neon) |
+| `Archivos__Almacen` | `BaseDatos` en Render (archivos dentro de la base) o `Disco` en un servidor con disco permanente |
 | `Administrador__Correo` | Correo del administrador del Centro |
 | `Administrador__Password` | Contraseña segura (mínimo 8, con mayúscula, minúscula, número y carácter especial) |
 | `Archivos__CarpetaPrivada` | Carpeta permanente para CVs y llaves (p. ej. `D:\BTP\Privado` o `/home/btp-privado`) |
@@ -51,7 +119,7 @@ Después de publicar:
 
 | Qué respaldar | Cómo | Frecuencia sugerida |
 |---|---|---|
-| Base de datos | Script `Scripts/respaldo-base-datos.sql` (SQL Server/Express) · automático en Azure SQL | Diario |
+| Base de datos (incluye CV, constancias y fotos en Render) | `pg_dump "CADENA_DE_NEON" -Fc -f btp-AAAA-MM-DD.dump` (se restaura con `pg_restore`) · Neon guarda además 6 horas de historial | Diario o semanal |
 | Carpeta privada (CVs y llaves) | Copiar la carpeta `Archivos:CarpetaPrivada` a otro disco o a la nube | Semanal |
 | Código | Repositorio en GitHub | En cada cambio |
 
@@ -71,7 +139,7 @@ Guarda al menos una copia **fuera** del equipo del servidor, por ejemplo en una 
 
 - [ ] Servidor elegido y publicado
 - [ ] `ASPNETCORE_ENVIRONMENT=Production`
-- [ ] Base de datos en SQL Server del servidor (no LocalDB)
+- [ ] Base de datos en la rama `production` de Neon (no la de desarrollo)
 - [ ] Contraseña del administrador cambiada
 - [ ] Carpeta privada en un disco permanente
 - [ ] Google con el dominio real y publicado en producción

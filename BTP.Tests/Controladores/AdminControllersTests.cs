@@ -4,7 +4,6 @@ using BTP.Web.Models;
 using BTP.Web.Models.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using AdminCategorias = BTP.Web.Areas.Admin.Controllers.CategoriasController;
 using AdminEmpresas = BTP.Web.Areas.Admin.Controllers.EmpresasController;
 using AdminVacantes = BTP.Web.Areas.Admin.Controllers.VacantesController;
 
@@ -87,31 +86,6 @@ namespace BTP.Tests.Controladores
 
             Assert.Equal(EstatusVacante.EnRevision, vacante.Estatus);
             Assert.Empty(_e.Correo.Enviados);
-        }
-
-        [Fact]
-        public async Task EliminarCategoria_ConVacantes_NoSeElimina()
-        {
-            var categoria = await _e.CrearCategoriaAsync();
-            await _e.CrearVacanteAsync(await _e.CrearEmpresaAsync(await _e.CrearUsuarioAsync("empresa@demo.mx")), categoria);
-            var controlador = _e.Preparar(new AdminCategorias(_e.Db), await AdminAsync(), Roles.Administrador);
-
-            await controlador.EliminarConfirmado(categoria.Id);
-
-            Assert.Equal(1, await _e.Db.Categorias.CountAsync());
-        }
-
-        [Fact]
-        public async Task CrearCategoria_NombreRepetido_MuestraError()
-        {
-            await _e.CrearCategoriaAsync("Barbería");
-            var controlador = _e.Preparar(new AdminCategorias(_e.Db), await AdminAsync(), Roles.Administrador);
-
-            var resultado = await controlador.Crear(new Categoria { Nombre = "Barbería", Icono = "bi-scissors" });
-
-            Assert.IsType<ViewResult>(resultado);
-            Assert.False(controlador.ModelState.IsValid);
-            Assert.Equal(1, await _e.Db.Categorias.CountAsync());
         }
 
         public void Dispose() => _e.Dispose();

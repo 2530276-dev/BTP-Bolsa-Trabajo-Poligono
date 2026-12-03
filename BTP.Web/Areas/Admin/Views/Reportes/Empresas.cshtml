@@ -1,0 +1,168 @@
+@model ReporteEmpresasViewModel
+@{
+    ViewData["Title"] = $"Reporte por empresa · {Model.Periodo.Nombre}";
+    var conPostulaciones = Model.Empresas.Count(e => e.Recibidas > 0);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-5 mb-8">
+    <div>
+        <span class="etiqueta-seccion">Reportes</span>
+        <h1 class="mb-1">Reporte por empresa</h1>
+        <p class="fg-2 mb-0">
+            ¿Las empresas están aceptando personas? Postulaciones recibidas en
+            <strong>@Model.Periodo.Nombre.ToLower()</strong> y cómo van hoy.
+        </p>
+    </div>
+
+    <div class="d-flex flex-wrap align-items-center gap-3 no-imprimir">
+        <partial name="_SelectorPeriodo" model="Model.Periodo" />
+
+        <button type="button" class="btn-outline theme-secondary" data-imprimir>
+            <i class="bi bi-printer" aria-hidden="true"></i> Imprimir o PDF
+        </button>
+        <a asp-action="EmpresasCsv" asp-route-periodo="@Model.Periodo.Clave" class="btn-solid theme-primary">
+            <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel (CSV)
+        </a>
+        <a asp-action="Index" class="btn-outline theme-secondary">
+            <i class="bi bi-calendar3" aria-hidden="true"></i> Reporte mensual
+        </a>
+    </div>
+</div>
+
+<!-- Resumen -->
+<section class="row g-4 mb-9" aria-label="Resumen de contrataciones">
+    <div class="col-6 lg:col-3">
+        <div class="cifra cifra-destacada h-100">
+            <div class="cifra-numero">@Model.TotalContratados</div>
+            <div class="fg-2">@(Model.TotalContratados == 1 ? "Persona aceptada" : "Personas aceptadas")</div>
+            <div class="fs-sm fg-3">Postulaciones con estatus «Contratado»</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@Model.TasaGlobal%</div>
+            <div class="fg-2">De las postulaciones terminan en contratación</div>
+            <div class="fs-sm fg-3">@Model.TotalContratados de @Model.TotalRecibidas @(Model.TotalRecibidas == 1 ? "postulación" : "postulaciones")</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@Model.EmpresasQueContratan</div>
+            <div class="fg-2">@(Model.EmpresasQueContratan == 1 ? "Empresa que sí contrata" : "Empresas que sí contratan")</div>
+            <div class="fs-sm fg-3">de @conPostulaciones con postulaciones</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra h-100">
+            <div class="cifra-numero">@Model.TotalSinRevisar</div>
+            <div class="fg-2">Postulaciones sin revisar</div>
+            <div class="fs-sm fg-3">en @Model.EmpresasConPendientes @(Model.EmpresasConPendientes == 1 ? "empresa" : "empresas")</div>
+        </div>
+    </div>
+</section>
+
+<!-- Tabla por empresa -->
+<section class="card">
+    <div class="card-header">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3">
+            <strong>¿Quién está contratando?</strong>
+            <span class="fs-sm fg-3">Ordenado por personas aceptadas</span>
+        </div>
+    </div>
+
+    @if (Model.Empresas.Count == 0)
+    {
+        <div class="card-body fg-2">Todavía no hay empresas aprobadas.</div>
+    }
+    else
+    {
+        <div class="tabla-desplazable">
+            <table class="table mb-0 tabla-reporte">
+                <thead>
+                    <tr>
+                        <th scope="col">Empresa</th>
+                        <th scope="col" class="text-end">Vacantes activas</th>
+                        <th scope="col" class="text-end">Postulaciones</th>
+                        <th scope="col">Avance</th>
+                        <th scope="col" class="text-end">Aceptados</th>
+                        <th scope="col" class="text-end">% contratación</th>
+                        <th scope="col">Última contratación</th>
+                        <th scope="col">Situación</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var fila in Model.Empresas)
+                    {
+                        var porResolver = fila.SinRevisar + fila.EnProceso;
+                        var claseSituacion = fila.Contratados > 0 ? "theme-success"
+                            : porResolver > 0 ? "theme-warning"
+                            : "theme-secondary";
+
+                        <tr>
+                            <td>
+                                <a asp-action="Empresa" asp-route-id="@fila.Id" asp-route-periodo="@Model.Periodo.Clave" class="fw-semibold">@fila.Nombre</a>
+                                <span class="d-block fs-xs fg-3">@fila.Giro</span>
+                            </td>
+                            <td class="text-end">@fila.VacantesActivas</td>
+                            <td class="text-end">@fila.Recibidas</td>
+                            <td>
+                                @if (fila.Recibidas == 0)
+                                {
+                                    <span class="fs-sm fg-3">—</span>
+                                }
+                                else
+                                {
+                                    <div class="barra-avance" role="img"
+                                         aria-label="@fila.Contratados aceptados, @porResolver por resolver, @fila.NoSeleccionados no seleccionados, @fila.Retiradas retiradas">
+                                        <span class="segmento-aceptado" style="width: @fila.Porcentaje(fila.Contratados)%"></span>
+                                        <span class="segmento-proceso" style="width: @fila.Porcentaje(porResolver)%"></span>
+                                        <span class="segmento-no" style="width: @fila.Porcentaje(fila.NoSeleccionados)%"></span>
+                                        <span class="segmento-retirada" style="width: @fila.Porcentaje(fila.Retiradas)%"></span>
+                                    </div>
+                                    @if (fila.SinRevisar > 0)
+                                    {
+                                        <span class="d-block fs-xs fg-3 mt-1">
+                                            @fila.SinRevisar sin revisar
+                                            @if (fila.DiasSinRevisarMaximo > 0)
+                                            {
+                                                <text>· la más antigua hace @fila.DiasSinRevisarMaximo @(fila.DiasSinRevisarMaximo == 1 ? "día" : "días")</text>
+                                            }
+                                        </span>
+                                    }
+                                }
+                            </td>
+                            <td class="text-end"><strong class="numero-aceptados">@fila.Contratados</strong></td>
+                            <td class="text-end">@(fila.Recibidas == 0 ? "—" : $"{fila.Tasa}%")</td>
+                            <td>@(fila.UltimaContratacion?.ToString("dd/MM/yyyy") ?? "—")</td>
+                            <td><span class="badge badge-subtle estado @claseSituacion">@fila.Situacion</span></td>
+                        </tr>
+                    }
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th scope="row">Total</th>
+                        <td class="text-end">@Model.Empresas.Sum(e => e.VacantesActivas)</td>
+                        <td class="text-end">@Model.TotalRecibidas</td>
+                        <td></td>
+                        <td class="text-end"><strong class="numero-aceptados">@Model.TotalContratados</strong></td>
+                        <td class="text-end">@Model.TasaGlobal%</td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+
+        <div class="card-body pt-4">
+            <ul class="leyenda-avance" aria-label="Colores de la barra de avance">
+                <li><span class="muestra segmento-aceptado" aria-hidden="true"></span> Aceptados (Contratado)</li>
+                <li><span class="muestra segmento-proceso" aria-hidden="true"></span> Por resolver (sin revisar, en revisión o entrevista)</li>
+                <li><span class="muestra segmento-no" aria-hidden="true"></span> No seleccionados</li>
+                <li><span class="muestra segmento-retirada" aria-hidden="true"></span> Retiradas por el candidato</li>
+            </ul>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script src="~/js/reportes-empresa.js" asp-append-version="true"></script>
+}

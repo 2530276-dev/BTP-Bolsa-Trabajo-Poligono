@@ -1,0 +1,41 @@
+@* Selector de periodo de los reportes por empresa: todo el historial o un mes de los últimos 2 años *@
+@model PeriodoReporte
+@{
+    var cultura = new System.Globalization.CultureInfo("es-MX");
+    var primerMes = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+}
+
+<form method="get" class="selector-mes" data-formulario-periodo>
+    <label for="periodo" class="visually-hidden">Periodo</label>
+    <select id="periodo" name="periodo" class="form-control" data-enviar-al-cambiar>
+        @if (Model.Todo)
+        {
+            <option value="todo" selected>Todo el historial</option>
+        }
+        else
+        {
+            <option value="todo">Todo el historial</option>
+        }
+
+        @for (var i = 0; i < 24; i++)
+        {
+            var mes = primerMes.AddMonths(-i);
+            var clave = mes.ToString("yyyy-MM");
+            var nombre = mes.ToString("MMMM yyyy", cultura);
+            nombre = char.ToUpper(nombre[0]) + nombre[1..];
+
+            if (!Model.Todo && clave == Model.Clave)
+            {
+                <option value="@clave" selected>@nombre</option>
+            }
+            else
+            {
+                <option value="@clave">@nombre</option>
+            }
+        }
+    </select>
+
+    <noscript>
+        <button type="submit" class="btn-solid theme-primary">Ver</button>
+    </noscript>
+</form>

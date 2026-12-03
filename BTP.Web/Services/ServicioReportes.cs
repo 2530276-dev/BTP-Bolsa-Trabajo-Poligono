@@ -256,6 +256,277 @@ namespace BTP.Web.Services
                 .ToList();
         }
 
+        // ===================== Reporte por empresa =====================
+        // Cuenta las postulaciones que recibió cada empresa en el periodo
+        // y cómo van hoy: sin revisar, en proceso, contratadas (aceptadas), no seleccionadas o retiradas.
+
+        // "2026-11" = noviembre de 2026; vacío o "todo" = todo el historial
+        public static PeriodoReporte Periodo(string? periodo)
+        {
+            if (!string.IsNullOrWhiteSpace(periodo)
+                && DateTime.TryParseExact(periodo, "yyyy-MM", CultureInfo.InvariantCulture, DateTimeStyles.None, out var fecha))
+            {
+                return Periodo(fecha.Year, fecha.Month);
+            }
+
+            return Periodo(null, null);
+        }
+
+        public static PeriodoReporte Periodo(int? anio, int? mes)
+        {
+            var hoy = DateTime.Today;
+
+            if (anio is null || mes is null || mes < 1 || mes > 12 || anio < 2000 || anio > hoy.Year + 1)
+            {
+                return new PeriodoReporte
+                {
+                    Todo = true,
+                    Anio = hoy.Year,
+                    Mes = hoy.Month,
+                    Nombre = "Todo el historial"
+                };
+            }
+
+            var inicio = new DateTime(anio.Value, mes.Value, 1);
+
+            return new PeriodoReporte
+            {
+                Todo = false,
+                Anio = anio.Value,
+                Mes = mes.Value,
+                Nombre = NombreDelMes(anio.Value, mes.Value),
+                Inicio = inicio,
+                Fin = inicio.AddMonths(1)
+            };
+        }
+
+        public async Task<ReporteEmpresasViewModel> EmpresasAsync(PeriodoReporte periodo)
+        {
+            var empresas = await _db.Empresas
+                .Where(e => e.Estatus == EstatusEmpresa.Aprobada || e.Vacantes.Any())
+                .AsNoTracking()
+                .ToListAsync();
+
+            var vacantes = await _db.Vacantes
+                .AsNoTracking()
+                .ToListAsync();
+
+            var postulaciones = await PostulacionesDelPeriodoAsync(periodo, empresaId: null);
+
+            var filas = empresas
+                .Select(e => ArmarFila(
+                    e,
+                    vacantes.Where(v => v.EmpresaId == e.Id).ToList(),
+                    postulaciones.Where(p => p.Vacante!.EmpresaId == e.Id).ToList()))
+                .OrderByDescending(f => f.Contratados)
+                .ThenByDescending(f => f.Recibidas)
+                .ThenBy(f => f.Nombre)
+                .ToList();
+
+            return new ReporteEmpresasViewModel
+            {
+                Periodo = periodo,
+                Empresas = filas
+            };
+        }
+
+        public async Task<ReporteEmpresaViewModel?> EmpresaAsync(int empresaId, PeriodoReporte periodo)
+        {
+            var empresa = await _db.Empresas
+                .AsNoTracking()
+                .FirstOrDefaultAsync(e => e.Id == empresaId);
+
+            if (empresa == null)
+            {
+                return null;
+            }
+
+            var vacantes = await _db.Vacantes
+                .Where(v => v.EmpresaId == empresaId)
+                .OrderByDescending(v => v.FechaPublicacion)
+                .AsNoTracking()
+                .ToListAsync();
+
+            var postulaciones = await PostulacionesDelPeriodoAsync(periodo, empresaId);
+            var hoy = DateTime.Today;
+
+            var reporte = new ReporteEmpresaViewModel
+            {
+                Periodo = periodo,
+                Resumen = ArmarFila(empresa, vacantes, postulaciones),
+                PersonaContacto = empresa.PersonaContacto,
+                Telefono = empresa.Telefono,
+                CorreoContacto = empresa.CorreoContacto,
+                FechaRegistro = empresa.FechaRegistro,
+
+                Vacantes = vacantes
+                    .Select(v =>
+                    {
+                        var deLaVacante = postulaciones.Where(p => p.VacanteId == v.Id).ToList();
+
+                        return new FilaVacanteReporte
+                        {
+                            Id = v.Id,
+                            Titulo = v.Titulo,
+                            Estatus = v.Estatus,
+                            Plazas = v.Plazas,
+                            Recibidas = deLaVacante.Count,
+                            EnProceso = deLaVacante.Count(p => EstaEnProceso(p.Estatus) || p.Estatus == EstatusPostulacion.Enviada),
+                            Contratados = deLaVacante.Count(p => p.Estatus == EstatusPostulacion.Contratado)
+                        };
+                    })
+                    .ToList(),
+
+                Aceptados = postulaciones
+                    .Where(p => p.Estatus == EstatusPostulacion.Contratado)
+                    .OrderByDescending(p => p.FechaActualizacion)
+                    .Select(p => new PersonaAceptada
+                    {
+                        CandidatoId = p.CandidatoId,
+                        Nombre = p.Candidato?.NombreCompleto ?? "Participante",
+                        Vacante = p.Vacante?.Titulo ?? string.Empty,
+                        FechaPostulacion = p.FechaPostulacion,
+                        FechaContratacion = p.FechaActualizacion
+                    })
+                    .ToList(),
+
+                Pendientes = postulaciones
+                    .Where(p => p.Estatus == EstatusPostulacion.Enviada)
+                    .OrderBy(p => p.FechaPostulacion)
+                    .Select(p => new PostulacionPendiente
+                    {
+                        Nombre = p.Candidato?.NombreCompleto ?? "Participante",
+                        Vacante = p.Vacante?.Titulo ?? string.Empty,
+                        Fecha = p.FechaPostulacion,
+                        Dias = (hoy - p.FechaPostulacion.Date).Days
+                    })
+                    .ToList()
+            };
+
+            // Tendencia de los últimos 6 meses (sin importar el periodo elegido)
+            var inicioTendencia = new DateTime(hoy.Year, hoy.Month, 1).AddMonths(-5);
+
+            var historial = await _db.Postulaciones
+                .Where(p => p.Vacante!.EmpresaId == empresaId
+                    && (p.FechaPostulacion >= inicioTendencia || p.FechaActualizacion >= inicioTendencia))
+                .Select(p => new { p.FechaPostulacion, p.FechaActualizacion, p.Estatus })
+                .ToListAsync();
+
+            for (var i = 0; i < 6; i++)
+            {
+                var inicioMes = inicioTendencia.AddMonths(i);
+                var finMes = inicioMes.AddMonths(1);
+                var nombre = inicioMes.ToString("MMM yyyy", new CultureInfo("es-MX")).Replace(".", "");
+
+                reporte.Tendencia.Add(new MesTendencia
+                {
+                    Nombre = char.ToUpper(nombre[0]) + nombre[1..],
+                    Postulaciones = historial.Count(p => p.FechaPostulacion >= inicioMes && p.FechaPostulacion < finMes),
+                    Contrataciones = historial.Count(p => p.Estatus == EstatusPostulacion.Contratado
+                        && p.FechaActualizacion >= inicioMes && p.FechaActualizacion < finMes)
+                });
+            }
+
+            return reporte;
+        }
+
+        public static byte[] ExportarEmpresasCsv(ReporteEmpresasViewModel reporte)
+        {
+            var csv = new StringBuilder();
+
+            csv.AppendLine($"Reporte por empresa BTP;{Celda(reporte.Periodo.Nombre)}");
+            csv.AppendLine("Se cuentan las postulaciones recibidas en el periodo según su estatus actual");
+            csv.AppendLine();
+            csv.AppendLine("Empresa;Giro;Estatus de la empresa;Vacantes activas;Postulaciones recibidas;Sin revisar;En proceso;Contratados;No seleccionados;Retiradas;% de contratación;Última contratación;Situación");
+
+            foreach (var fila in reporte.Empresas)
+            {
+                csv.AppendLine(string.Join(";",
+                    Celda(fila.Nombre),
+                    Celda(fila.Giro),
+                    Celda(fila.Estatus.Nombre()),
+                    fila.VacantesActivas,
+                    fila.Recibidas,
+                    fila.SinRevisar,
+                    fila.EnProceso,
+                    fila.Contratados,
+                    fila.NoSeleccionados,
+                    fila.Retiradas,
+                    $"{fila.Tasa}%",
+                    fila.UltimaContratacion?.ToString("dd/MM/yyyy") ?? "",
+                    Celda(fila.Situacion)));
+            }
+
+            csv.AppendLine(string.Join(";",
+                "Total",
+                "",
+                "",
+                reporte.Empresas.Sum(e => e.VacantesActivas),
+                reporte.TotalRecibidas,
+                reporte.TotalSinRevisar,
+                reporte.Empresas.Sum(e => e.EnProceso),
+                reporte.TotalContratados,
+                reporte.Empresas.Sum(e => e.NoSeleccionados),
+                reporte.Empresas.Sum(e => e.Retiradas),
+                $"{reporte.TasaGlobal}%",
+                "",
+                ""));
+
+            // Con BOM para que Excel muestre bien los acentos
+            return Encoding.UTF8.GetPreamble().Concat(Encoding.UTF8.GetBytes(csv.ToString())).ToArray();
+        }
+
+        private async Task<List<Postulacion>> PostulacionesDelPeriodoAsync(PeriodoReporte periodo, int? empresaId)
+        {
+            var consulta = _db.Postulaciones
+                .Include(p => p.Candidato)
+                .Include(p => p.Vacante)
+                .AsNoTracking()
+                .AsQueryable();
+
+            if (empresaId != null)
+            {
+                consulta = consulta.Where(p => p.Vacante!.EmpresaId == empresaId);
+            }
+
+            if (!periodo.Todo && periodo.Inicio != null && periodo.Fin != null)
+            {
+                consulta = consulta.Where(p => p.FechaPostulacion >= periodo.Inicio && p.FechaPostulacion < periodo.Fin);
+            }
+
+            return await consulta.ToListAsync();
+        }
+
+        private static FilaEmpresaReporte ArmarFila(Empresa empresa, List<Vacante> vacantes, List<Postulacion> postulaciones)
+        {
+            var hoy = DateTime.Today;
+            var sinRevisar = postulaciones.Where(p => p.Estatus == EstatusPostulacion.Enviada).ToList();
+            var contratadas = postulaciones.Where(p => p.Estatus == EstatusPostulacion.Contratado).ToList();
+
+            return new FilaEmpresaReporte
+            {
+                Id = empresa.Id,
+                Nombre = empresa.NombreComercial,
+                Giro = empresa.Giro,
+                Estatus = empresa.Estatus,
+                VacantesActivas = vacantes.Count(v => v.Estatus == EstatusVacante.Publicada),
+                VacantesTotales = vacantes.Count,
+                Recibidas = postulaciones.Count,
+                SinRevisar = sinRevisar.Count,
+                EnProceso = postulaciones.Count(p => EstaEnProceso(p.Estatus)),
+                Contratados = contratadas.Count,
+                NoSeleccionados = postulaciones.Count(p => p.Estatus == EstatusPostulacion.NoSeleccionado),
+                Retiradas = postulaciones.Count(p => p.Estatus == EstatusPostulacion.Retirada),
+                UltimaContratacion = contratadas.Count == 0 ? null : contratadas.Max(p => p.FechaActualizacion),
+                DiasSinRevisarMaximo = sinRevisar.Count == 0 ? null : sinRevisar.Max(p => (hoy - p.FechaPostulacion.Date).Days)
+            };
+        }
+
+        private static bool EstaEnProceso(EstatusPostulacion estatus)
+        {
+            return estatus == EstatusPostulacion.EnRevision || estatus == EstatusPostulacion.Entrevista;
+        }
+
         // ----- Exportar a CSV (se abre en Excel) -----
 
         public static byte[] ExportarCsv(ReporteMensualViewModel reporte)

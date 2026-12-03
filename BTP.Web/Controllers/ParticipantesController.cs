@@ -55,10 +55,11 @@ namespace BTP.Web.Controllers
 
             if (!string.IsNullOrWhiteSpace(filtro.Habilidad))
             {
-                var habilidad = filtro.Habilidad.Trim();
+                // Sin distinguir mayúsculas: PostgreSQL sí las distingue al buscar
+                var habilidad = filtro.Habilidad.Trim().ToLower();
                 consulta = consulta.Where(c =>
-                    (c.Habilidades != null && c.Habilidades.Contains(habilidad))
-                    || (c.ExperienciaLaboral != null && c.ExperienciaLaboral.Contains(habilidad)));
+                    (c.Habilidades != null && c.Habilidades.ToLower().Contains(habilidad))
+                    || (c.ExperienciaLaboral != null && c.ExperienciaLaboral.ToLower().Contains(habilidad)));
             }
 
             if (filtro.Horario.HasValue && filtro.Horario != Horario.Ninguno)

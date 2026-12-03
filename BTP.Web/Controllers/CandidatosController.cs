@@ -18,9 +18,7 @@ namespace BTP.Web.Controllers
 
         private readonly ApplicationDbContext _context;
         private readonly UserManager<ApplicationUser> _userManager;
-        private readonly string _carpetaCv;
-        private readonly string _carpetaConstancias;
-        private readonly string _carpetaPortafolio;
+        private readonly IAlmacenArchivos _almacen;
 
         public CandidatosController(
             ApplicationDbContext context,
@@ -31,14 +29,10 @@ namespace BTP.Web.Controllers
             _context = context;
             _userManager = userManager;
 
-            // Los CV se guardan FUERA de wwwroot para que no sean públicos.
-            // En el servidor la carpeta se configura con "Archivos:CarpetaPrivada".
-            var carpetaPrivada = RutasPrivadas.Carpeta(configuracion, entorno.ContentRootPath);
-            _carpetaCv = Path.Combine(carpetaPrivada, "cv");
-
-            // BTP-RN-06 / BTP-RN-07: constancias y fotos también fuera de wwwroot
-            _carpetaConstancias = Path.Combine(carpetaPrivada, "constancias");
-            _carpetaPortafolio = Path.Combine(carpetaPrivada, "portafolio");
+            // CV, constancias y fotos (BTP-RN-06 / BTP-RN-07) NUNCA se guardan en wwwroot para que no sean públicos.
+            // En la computadora van a la carpeta privada ("Archivos:CarpetaPrivada");
+            // en Render, dentro de la base de datos ("Archivos:Almacen" = "BaseDatos"). Ver Services/AlmacenArchivos.cs
+            _almacen = AlmacenArchivos.Crear(configuracion, context, entorno.ContentRootPath);
         }
 
         // GET: /Candidatos/Perfil
@@ -147,26 +141,14 @@ namespace BTP.Web.Controllers
 
             if (modelo.ArchivoCv != null)
             {
-                Directory.CreateDirectory(_carpetaCv);
-
                 // Borra el CV anterior si existía
                 if (!string.IsNullOrEmpty(candidato.CvRuta))
                 {
-                    var anterior = Path.Combine(_carpetaCv, candidato.CvRuta);
-                    if (System.IO.File.Exists(anterior))
-                    {
-                        System.IO.File.Delete(anterior);
-                    }
+                    await _almacen.BorrarAsync(AlmacenArchivos.Cv, candidato.CvRuta);
                 }
 
-                var nombreArchivo = $"{Guid.NewGuid():N}.pdf";
-
-                await using (var flujo = new FileStream(Path.Combine(_carpetaCv, nombreArchivo), FileMode.Create))
-                {
-                    await modelo.ArchivoCv.CopyToAsync(flujo);
-                }
-
-                candidato.CvRuta = nombreArchivo;
+                var contenido = await AlmacenArchivos.LeerSubidaAsync(modelo.ArchivoCv);
+                candidato.CvRuta = await _almacen.GuardarAsync(AlmacenArchivos.Cv, contenido, ".pdf");
             }
 
             await _context.SaveChangesAsync();
@@ -203,15 +185,15 @@ namespace BTP.Web.Controllers
                 return Forbid();
             }
 
-            var ruta = Path.Combine(_carpetaCv, candidato.CvRuta);
+            var contenido = await _almacen.LeerAsync(AlmacenArchivos.Cv, candidato.CvRuta);
 
-            if (!System.IO.File.Exists(ruta))
+            if (contenido == null)
             {
                 return NotFound();
             }
 
             var nombreDescarga = $"CV_{candidato.NombreCompleto.Replace(' ', '_')}.pdf";
-            return PhysicalFile(ruta, "application/pdf", nombreDescarga);
+            return File(contenido, "application/pdf", nombreDescarga);
         }
 
         // ===================== Constancias y portafolio =====================
@@ -273,7 +255,7 @@ namespace BTP.Web.Controllers
             }
 
             var formato = revision.Formato!.Value;
-            var nombreArchivo = await GuardarArchivoAsync(datos.Archivo!, _carpetaConstancias, formato);
+            var nombreArchivo = await GuardarArchivoAsync(datos.Archivo!, AlmacenArchivos.Constancias, formato);
 
             _context.Constancias.Add(new Constancia
             {
@@ -314,7 +296,7 @@ namespace BTP.Web.Controllers
                 return NotFound();
             }
 
-            BorrarArchivo(_carpetaConstancias, constancia.ArchivoRuta);
+            await _almacen.BorrarAsync(AlmacenArchivos.Constancias, constancia.ArchivoRuta);
             _context.Constancias.Remove(constancia);
             await _context.SaveChangesAsync();
 
@@ -358,7 +340,7 @@ namespace BTP.Web.Controllers
                 else if (ModelState.IsValid)
                 {
                     var formato = revision.Formato!.Value;
-                    var nombreArchivo = await GuardarArchivoAsync(datos.Archivo!, _carpetaPortafolio, formato);
+                    var nombreArchivo = await GuardarArchivoAsync(datos.Archivo!, AlmacenArchivos.Portafolio, formato);
 
                     _context.FotosPortafolio.Add(new FotoPortafolio
                     {
@@ -395,7 +377,7 @@ namespace BTP.Web.Controllers
                 return NotFound();
             }
 
-            BorrarArchivo(_carpetaPortafolio, foto.ArchivoRuta);
+            await _almacen.BorrarAsync(AlmacenArchivos.Portafolio, foto.ArchivoRuta);
             _context.FotosPortafolio.Remove(foto);
             await _context.SaveChangesAsync();
 
@@ -429,7 +411,7 @@ namespace BTP.Web.Controllers
                 return Forbid();
             }
 
-            return ServirArchivo(_carpetaConstancias, constancia.ArchivoRuta, constancia.TipoContenido);
+            return await ServirArchivoAsync(AlmacenArchivos.Constancias, constancia.ArchivoRuta, constancia.TipoContenido);
         }
 
         // GET: /Candidatos/Foto/5
@@ -457,7 +439,7 @@ namespace BTP.Web.Controllers
                 return Forbid();
             }
 
-            return ServirArchivo(_carpetaPortafolio, foto.ArchivoRuta, foto.TipoContenido);
+            return await ServirArchivoAsync(AlmacenArchivos.Portafolio, foto.ArchivoRuta, foto.TipoContenido);
         }
 
         private async Task<Candidato?> CandidatoActualAsync()
@@ -491,38 +473,22 @@ namespace BTP.Web.Controllers
         }
 
         // Guarda el archivo con un nombre nuevo y la extensión de su contenido real
-        private static async Task<string> GuardarArchivoAsync(IFormFile archivo, string carpeta, FormatoArchivo formato)
+        private async Task<string> GuardarArchivoAsync(IFormFile archivo, string carpeta, FormatoArchivo formato)
         {
-            Directory.CreateDirectory(carpeta);
-
-            var nombre = $"{Guid.NewGuid():N}{ValidadorArchivos.Extension(formato)}";
-
-            await using var flujo = new FileStream(Path.Combine(carpeta, nombre), FileMode.Create);
-            await archivo.CopyToAsync(flujo);
-
-            return nombre;
+            var contenido = await AlmacenArchivos.LeerSubidaAsync(archivo);
+            return await _almacen.GuardarAsync(carpeta, contenido, ValidadorArchivos.Extension(formato));
         }
 
-        private static void BorrarArchivo(string carpeta, string nombre)
+        private async Task<IActionResult> ServirArchivoAsync(string carpeta, string nombre, string tipo)
         {
-            var ruta = Path.Combine(carpeta, Path.GetFileName(nombre));
+            var contenido = await _almacen.LeerAsync(carpeta, nombre);
 
-            if (System.IO.File.Exists(ruta))
-            {
-                System.IO.File.Delete(ruta);
-            }
-        }
-
-        private IActionResult ServirArchivo(string carpeta, string nombre, string tipo)
-        {
-            var ruta = Path.Combine(carpeta, Path.GetFileName(nombre));
-
-            if (!System.IO.File.Exists(ruta))
+            if (contenido == null)
             {
                 return NotFound();
             }
 
-            return PhysicalFile(ruta, tipo);
+            return File(contenido, tipo);
         }
 
         // BTP-RN-05: deja en la base exactamente los talleres elegidos

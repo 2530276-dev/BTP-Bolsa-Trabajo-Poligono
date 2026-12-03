@@ -1,10 +1,12 @@
 using BTP.Web.Models;
+using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace BTP.Web.Data
 {
-    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>
+    // IDataProtectionKeyContext: en Render las llaves de cifrado de las sesiones se guardan en la base
+    public class ApplicationDbContext : IdentityDbContext<ApplicationUser>, IDataProtectionKeyContext
     {
         public ApplicationDbContext(DbContextOptions<ApplicationDbContext> options)
             : base(options)
@@ -20,6 +22,12 @@ namespace BTP.Web.Data
         public DbSet<Constancia> Constancias { get; set; } = null!;
         public DbSet<FotoPortafolio> FotosPortafolio { get; set; } = null!;
         public DbSet<Notificacion> Notificaciones { get; set; } = null!;
+
+        // Archivos privados guardados en la base (cuando "Archivos:Almacen" = "BaseDatos")
+        public DbSet<ArchivoGuardado> ArchivosGuardados { get; set; } = null!;
+
+        // Llaves de cifrado de cookies y enlaces de "olvidé mi contraseña"
+        public DbSet<DataProtectionKey> DataProtectionKeys { get; set; } = null!;
 
         protected override void OnModelCreating(ModelBuilder builder)
         {
@@ -93,6 +101,12 @@ namespace BTP.Web.Data
                     .WithMany(c => c.Fotos)
                     .HasForeignKey(f => f.CandidatoId)
                     .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Un archivo por carpeta y nombre
+            builder.Entity<ArchivoGuardado>(entidad =>
+            {
+                entidad.HasIndex(a => new { a.Carpeta, a.Nombre }).IsUnique();
             });
 
             // Notificaciones de la campanita (se borran junto con el usuario)

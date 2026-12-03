@@ -1,0 +1,50 @@
+# Configuración de Render (Blueprint): Render lee este archivo y crea el servicio web.
+# Los valores con "sync: false" los pide Render al crearlo; NUNCA se escriben aquí.
+# Pasos completos en DESPLIEGUE.md, sección "Render + Neon".
+services:
+  - type: web
+    name: btp-bolsa-trabajo-poligono
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      # Base de datos de Neon (dirección postgresql://... que da Neon)
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+
+      # Administrador del Centro (contraseña segura: 8+, mayúscula, minúscula, número y carácter especial)
+      - key: Administrador__Correo
+        sync: false
+      - key: Administrador__Password
+        sync: false
+
+      # CV, constancias y fotos dentro de la base (el disco de Render se borra al reiniciar)
+      - key: Archivos__Almacen
+        value: BaseDatos
+
+      # Datos de ejemplo para presentar el proyecto. Cambiar ambos a false con datos reales del Centro.
+      - key: SembrarDatosDemo
+        value: "true"
+      - key: PermitirDemoEnServidor
+        value: "true"
+
+      # Inicio de sesión con Google (opcional)
+      - key: Autenticacion__Google__ClientId
+        sync: false
+      - key: Autenticacion__Google__ClientSecret
+        sync: false
+
+      # Correo (opcional). Render gratis bloquea los puertos 25, 465 y 587: usar el puerto 2525.
+      - key: Correo__Habilitado
+        value: "false"
+      - key: Correo__Servidor
+        value: sandbox.smtp.mailtrap.io
+      - key: Correo__Puerto
+        value: "2525"
+      - key: Correo__Usuario
+        sync: false
+      - key: Correo__Password
+        sync: false

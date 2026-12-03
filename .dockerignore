@@ -1,0 +1,12 @@
+# Lo que NO se manda a Docker al construir la imagen
+**/bin/
+**/obj/
+**/.vs/
+**/.vscode/
+.git/
+Evidencias/
+BTP.Tests/
+BTP.Web/ArchivosPrivados/
+**/*.user
+**/appsettings.*.local.json
+**/*.env

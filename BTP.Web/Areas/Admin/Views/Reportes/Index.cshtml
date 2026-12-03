@@ -105,6 +105,9 @@
         <a asp-action="ExportarCsv" asp-route-anio="@Model.Anio" asp-route-mes="@Model.Mes" class="btn-solid theme-primary">
             <i class="bi bi-file-earmark-spreadsheet" aria-hidden="true"></i> Excel (CSV)
         </a>
+        <a asp-action="Empresas" class="btn-outline theme-secondary">
+            <i class="bi bi-building" aria-hidden="true"></i> Por empresa
+        </a>
         <a asp-controller="Exportaciones" asp-action="Index" class="btn-outline theme-secondary">
             <i class="bi bi-box-arrow-down" aria-hidden="true"></i> Exportar datos
         </a>

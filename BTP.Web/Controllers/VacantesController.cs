@@ -38,14 +38,16 @@ namespace BTP.Web.Controllers
 
             if (!string.IsNullOrWhiteSpace(filtro.Q))
             {
-                var texto = filtro.Q.Trim();
+                // Sin distinguir mayúsculas: PostgreSQL sí las distingue al buscar
+                var texto = filtro.Q.Trim().ToLower();
+
                 // BTP-RN-10: también busca en las habilidades solicitadas y los requisitos
                 consulta = consulta.Where(v =>
-                    v.Titulo.Contains(texto) ||
-                    v.Descripcion.Contains(texto) ||
-                    v.Requisitos.Contains(texto) ||
-                    (v.HabilidadesSolicitadas != null && v.HabilidadesSolicitadas.Contains(texto)) ||
-                    v.Empresa!.NombreComercial.Contains(texto));
+                    v.Titulo.ToLower().Contains(texto) ||
+                    v.Descripcion.ToLower().Contains(texto) ||
+                    v.Requisitos.ToLower().Contains(texto) ||
+                    (v.HabilidadesSolicitadas != null && v.HabilidadesSolicitadas.ToLower().Contains(texto)) ||
+                    v.Empresa!.NombreComercial.ToLower().Contains(texto));
             }
 
             if (filtro.CategoriaId.HasValue)

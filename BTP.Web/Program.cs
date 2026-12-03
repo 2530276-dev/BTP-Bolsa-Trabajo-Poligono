@@ -11,9 +11,14 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 
+// PostgreSQL guarda las fechas tal como las manda la app (hora de México), igual que lo hacía SQL Server.
+// Debe ir antes de usar la base de datos.
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Base de datos SQL Server (cadena en appsettings.json, user-secrets o variable de entorno del servidor)
+// Base de datos PostgreSQL (Neon). La cadena va en user-secrets o en la variable de entorno del servidor.
+// Acepta el formato "Host=...;Database=..." o la dirección postgresql://usuario:clave@servidor/base que da Neon.
 var cadenaConexion = builder.Configuration.GetConnectionString("DefaultConnection");
 
 if (string.IsNullOrWhiteSpace(cadenaConexion))
@@ -23,7 +28,8 @@ if (string.IsNullOrWhiteSpace(cadenaConexion))
 }
 
 builder.Services.AddDbContext<ApplicationDbContext>(opciones =>
-    opciones.UseSqlServer(cadenaConexion));
+    opciones.UseNpgsql(CadenaConexion.Normalizar(cadenaConexion), postgres =>
+        postgres.EnableRetryOnFailure(3)));
 
 // Identity con roles (Administrador, Empresa, Candidato)
 builder.Services
@@ -33,14 +39,22 @@ builder.Services
     .AddErrorDescriber<IdentityErroresEspanol>()
     .AddDefaultTokenProviders();
 
-// Llaves de cifrado de cookies y enlaces guardadas en disco:
-// así las sesiones y los enlaces de "olvidé mi contraseña" siguen funcionando después de reiniciar el servidor
-var carpetaPrivada = RutasPrivadas.Carpeta(builder.Configuration, builder.Environment.ContentRootPath);
-
-builder.Services
+// Llaves de cifrado de cookies y enlaces: así las sesiones y los enlaces de "olvidé mi contraseña"
+// siguen funcionando después de reiniciar el servidor.
+// En Render el disco se borra al reiniciar, por eso con "Archivos:Almacen" = "BaseDatos" se guardan en la base.
+var proteccion = builder.Services
     .AddDataProtection()
-    .SetApplicationName("BTP")
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(carpetaPrivada, "llaves")));
+    .SetApplicationName("BTP");
+
+if (AlmacenArchivos.UsaBaseDatos(builder.Configuration))
+{
+    proteccion.PersistKeysToDbContext<ApplicationDbContext>();
+}
+else
+{
+    var carpetaPrivada = RutasPrivadas.Carpeta(builder.Configuration, builder.Environment.ContentRootPath);
+    proteccion.PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(carpetaPrivada, "llaves")));
+}
 
 // Si el servidor está detrás de un proxy (Azure, Nginx, etc.), respeta el https original
 builder.Services.Configure<ForwardedHeadersOptions>(opciones =>

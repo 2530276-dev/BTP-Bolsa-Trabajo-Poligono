@@ -12,7 +12,8 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 |---|---|
 | Lenguaje | C# (.NET 10) |
 | Framework web | ASP.NET Core MVC (aplicación monolítica) |
-| Base de datos | SQL Server (LocalDB en desarrollo) |
+| Servidor | **Render** (Docker, plan gratis) — ver [DESPLIEGUE.md](DESPLIEGUE.md) |
+| Base de datos | PostgreSQL en **Neon** (gratis; una rama para desarrollo y otra para el servidor) |
 | Acceso a datos | Entity Framework Core 10 con migraciones |
 | Autenticación | ASP.NET Core Identity con roles + **inicio de sesión con Google** (OAuth 2.0) |
 | Correo | SMTP con **Mailtrap** (pruebas) o Gmail (`System.Net.Mail`) |
@@ -42,26 +43,33 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Postulaciones | Participante / Negocio | El participante se postula y ve su estatus; el negocio revisa perfil y CV y cambia el estatus con aviso por correo | RN-11, RN-12, RN-16 |
 | Negocios | Negocio / Público | Registro del negocio con persona de contacto. Directorio público de negocios aprobados | RN-02 |
 | Buscar participantes | Negocio aprobado | Busca por taller cursado, habilidad y disponibilidad; ve el perfil completo y contacta al participante por correo sin ver su correo si no lo autorizó | RN-13, RN-14, RN-15, RI-06 |
-| Panel de administración | Centro | Valida negocios y ofertas, catálogo de talleres, verifica constancias, suspende cuentas y retira perfiles, reporte mensual y exportaciones en Excel y PDF | RN-17, RN-18, RN-19, RN-20, RNN-05, RNN-08, RI-05 |
+| Panel de administración | Centro | Valida negocios y ofertas, verifica constancias, suspende cuentas y retira perfiles, reporte mensual, reporte por empresa (postulaciones y personas aceptadas) y exportaciones en Excel y PDF | RN-18, RN-19, RN-20, RNN-05, RNN-08, RI-05 |
 | Borradores | Todos | Los formularios largos guardan lo escrito en el navegador; si se corta la conexión al enviar, se recupera | RNN-09 |
 | Notificaciones | Todos con sesión | Campanita en el encabezado con el número de avisos sin leer: postulaciones, cambios de estatus, validaciones del Centro, mensajes de negocios y pendientes del administrador. Se revisa sola cada 30 segundos | RN-16 |
 
 ## Cómo ejecutarlo
 
-Requisitos: **.NET 10 SDK** y **SQL Server LocalDB** (`sqllocaldb info` debe mostrar `MSSQLLocalDB`).
+Requisitos: **.NET 10 SDK** y una base de datos **PostgreSQL**. La más sencilla es una rama `desarrollo` en Neon (gratis); los pasos para crearla están en [DESPLIEGUE.md](DESPLIEGUE.md#render--neon).
+
+Desde la carpeta donde está `BTP.sln`:
 
 ```powershell
-cd BTP.Web
-dotnet tool install --global dotnet-ef --version 10.0.0
-dotnet restore
-dotnet ef migrations add TalleresConstanciasYModeracion   # solo la primera vez después de bajar esta versión
-dotnet ef database update
-dotnet run
+# 1. Cadena de conexión de tu rama de desarrollo en Neon (se guarda fuera del código)
+dotnet user-secrets set "ConnectionStrings:DefaultConnection" "postgresql://USUARIO:CLAVE@SERVIDOR/neondb?sslmode=require" --project BTP.Web
+
+# 2. Herramienta de migraciones (solo la primera vez)
+dotnet tool install --global dotnet-ef --version 10.*
+
+# 3. Si la carpeta BTP.Web/Migrations no existe, créala (solo una vez)
+dotnet ef migrations add InicialPostgres --project BTP.Web
+
+# 4. Ejecutar (con recarga automática al guardar cambios)
+dotnet watch --project BTP.Web
 ```
 
-Abre **http://localhost:5231**. Al iniciar, la app crea los roles, el administrador, las categorías y los datos de demostración.
+Abre **http://localhost:5231**. Al iniciar, la app aplica las migraciones y crea los roles, el administrador, las categorías y los datos de demostración.
 
-> Si la carpeta `Migrations` no existe todavía, antes de `database update` ejecuta `dotnet ef migrations add Inicial`.
+Versión en internet: **https://btp-bolsa-trabajo-poligono.onrender.com** (el nombre exacto lo da Render al crear el servicio). En el plan gratis se duerme tras 15 minutos sin visitas: la primera visita tarda alrededor de un minuto en despertar.
 
 ## Configurar Google y el correo (secretos)
 
@@ -118,6 +126,7 @@ dotnet user-secrets set "Correo:Remitente" "tucuenta@gmail.com"
 | Participante (perfil visible, uñas y LSM) | candidato@demo.mx | Demo1234! |
 | Participante (perfil visible, barbería) | jose@demo.mx | Demo1234! |
 | Participante (perfil privado, velas y LSM) | daniela@demo.mx | Demo1234! |
+| Participantes del historial del reporte por empresa (4 aceptados entre Barbería Don Chuy y Karla Nails; otros en proceso, no seleccionados o retirados) | ana@, pedro@, carmen@, jorge@, lucia@ y raul@demo.mx | Demo1234! |
 
 Los correos `@demo.mx` no existen, pero con Mailtrap sus avisos sí se ven en la bandeja de Mailtrap.
 
@@ -142,7 +151,7 @@ El plan completo, con las pruebas manuales ejecutadas y pendientes, está en [PR
 
 ## Llevarlo a producción
 
-LocalDB es solo para desarrollo. Las opciones de servidor, la configuración, los respaldos y la lista de verificación antes de entregarlo al Centro están en [DESPLIEGUE.md](DESPLIEGUE.md).
+Los pasos para publicarla en **Render + Neon**, la configuración, los respaldos y la lista de verificación antes de entregarla al Centro están en [DESPLIEGUE.md](DESPLIEGUE.md).
 
 ## Subir a GitHub (repositorio público)
 
@@ -161,7 +170,9 @@ Antes de subir, revisa que `appsettings.json` **no** tenga claves reales (deben 
 ## Estructura
 
 ```
-Scripts/                    respaldo-base-datos.sql (respaldo y restauración de SQL Server)
+Dockerfile                  Imagen para publicar en Render
+render.yaml                 Configuración del servicio en Render (Blueprint)
+Scripts/                    respaldo-base-datos.sql (respaldo de la versión anterior en SQL Server)
 
 BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 ├── Apoyo/                  Base de datos de prueba, correo falso y configuración de controladores
@@ -169,14 +180,15 @@ BTP.Tests/                  Pruebas automatizadas (xUnit + EF Core InMemory)
 └── Controladores/          Vacantes, postulaciones y panel de administración
 
 BTP.Web/
-├── Areas/Admin/            Panel del Centro (Resumen, Empresas, Vacantes, Talleres, Constancias, Usuarios, Reportes y exportaciones)
-├── ArchivosPrivados/       CVs, constancias, portafolio, llaves de cifrado y copias de correos (no se suben a GitHub)
+├── Areas/Admin/            Panel del Centro (Resumen, Empresas, Vacantes, Constancias, Usuarios, Reportes y exportaciones)
+├── ArchivosPrivados/       En la computadora: CVs, constancias, portafolio, llaves y copias de correos (no se suben a GitHub).
+│                           En Render se guardan dentro de la base de datos (tabla ArchivosGuardados)
 ├── Controllers/            Home, Cuenta (correo y Google), Vacantes, Postulaciones, Empresas, Candidatos, Participantes
 ├── Data/                   ApplicationDbContext (relaciones), SeedData (datos iniciales) y Demo/ (constancias y fotos de ejemplo)
 ├── Helpers/                Roles, enums, comodines, Seguridad (intentos e inactividad), Privacidad y ValidadorArchivos
 ├── Migrations/             Migraciones de Entity Framework
 ├── Models/                 Entidades con Data Annotations y ViewModels
-├── Services/               Correo (SMTP) y sus plantillas, reporte mensual y exportaciones
+├── Services/               Correo (SMTP) y sus plantillas, reporte mensual y por empresa, exportaciones, notificaciones y almacén de archivos
 ├── Views/                  Vistas Razor con Bootstrap 6 alfa
 └── wwwroot/
     ├── css/site.css        Colores y estilos propios (variables --bs-primary-*)
@@ -199,7 +211,7 @@ BTP.Web/
 | Toda oferta nueva o editada pasa por revisión antes de mostrarse | RNN-05 |
 | Una oferta pausada o con fecha de cierre vencida deja de aparecer al público, pero conserva sus postulaciones. Solo se pausa una oferta publicada y al reanudarla se vuelve a publicar | RN-09 |
 | Un participante no puede postularse dos veces a la misma oferta (índice único) | RN-11 |
-| Los talleres del catálogo se activan o desactivan; uno inactivo no se ofrece en formularios nuevos y uno con historial no se puede borrar | RN-17 |
+| Los talleres son fijos (se cargan al iniciar la app); ya no se administran desde el panel | — |
 | Toda constancia nueva queda «Pendiente de verificación»; el Centro la verifica o la rechaza con motivo obligatorio y avisa por correo | RN-06, RN-18 |
 | Los archivos se validan por su contenido real y tamaño, se guardan fuera de `wwwroot` y se sirven revisando permisos | RNN-03, RI-04 |
 | En el buscador de negocios solo aparecen participantes que activaron «Mostrar mi perfil a los negocios» (apagado por defecto) y que no fueron retirados ni suspendidos | RN-13, RN-20 |

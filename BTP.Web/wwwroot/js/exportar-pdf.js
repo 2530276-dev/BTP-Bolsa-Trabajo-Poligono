@@ -1,9 +1,9 @@
 // BTP-RI-05: pide al servidor la tabla filtrada y la convierte en PDF (jsPDF + AutoTable)
 
 (function () {
-    const VERDE = [11, 115, 104];
-    const GRIS = [100, 108, 120];
-    const TEXTO = [31, 41, 55];
+    const VERDE = [105, 28, 50]; // guinda institucional (#691C32); el nombre se conserva
+    const GRIS = [94, 80, 83]; // texto secundario (#5E5053)
+    const TEXTO = [35, 25, 28]; // texto principal (#23191C)
     const MARGEN = 12;
 
     document.querySelectorAll("form[data-exportacion] [data-exportar-pdf]").forEach(function (boton) {

@@ -122,12 +122,11 @@
     {
         <header class="navbar xl:navbar-expand sticky-top barra-principal">
             <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index">
+                @* El nombre "Bolsa de Trabajo Polígono" ya no se muestra en la barra; queda en aria-label para lectores de pantalla *@
+                <a class="navbar-brand d-flex align-items-center gap-3" asp-area="" asp-controller="Home" asp-action="Index"
+                   aria-label="Bolsa de Trabajo Polígono, ir al inicio">
                     <span class="monograma" aria-hidden="true">BTP</span>
-                    <span class="d-flex flex-column">
-                        <span class="linea-institucional">Presidencia Municipal de Tulancingo de Bravo</span>
-                        <span class="nombre-sistema">Bolsa de Trabajo Polígono</span>
-                    </span>
+                    <span class="linea-institucional" aria-hidden="true">Presidencia Municipal de Tulancingo de Bravo</span>
                 </a>
 
                 <button class="navbar-toggler btn-icon" type="button"

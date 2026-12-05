@@ -47,6 +47,8 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Borradores | Todos | Los formularios largos guardan lo escrito en el navegador; si se corta la conexión al enviar, se recupera | RNN-09 |
 | Entrevistas | Negocio / Participante | El negocio agenda, reprograma o cancela entrevistas (presencial, en línea o telefónica) en postulaciones «En revisión» o «Entrevista»; el participante pide otro horario en BTP y confirma su asistencia desde la app COP. Avisos por correo y en la campanita | Nuevo (dic 2026) |
 | Integración con COP | Participante con permiso | Si el participante lo autoriza en su perfil, sus entrevistas se muestran en la app COP del Centro, en su cuenta con el mismo correo; la asistencia se confirma solo desde COP: la app la pide y BTP la revisa y la aplica | Nuevo (dic 2026) |
+| Modo oscuro | Todos | Botón de luna/sol en el encabezado; se recuerda en el navegador y, si nunca se eligió, sigue el tema del sistema (`js/tema.js`, variables al final de `site.css`) | Nuevo (dic 2026) |
+| Ver contraseña | Todos | Botón de ojo en cada campo de contraseña para mostrar u ocultar lo escrito (`js/ver-contrasena.js`) | Nuevo (dic 2026) |
 | Notificaciones | Todos con sesión | Campanita en el encabezado con el número de avisos sin leer: postulaciones, cambios de estatus, validaciones del Centro, mensajes de negocios y pendientes del administrador. Se revisa sola cada 30 segundos | RN-16 |
 
 ## Cómo ejecutarlo

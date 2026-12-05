@@ -82,6 +82,28 @@
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+
+    @* Modo oscuro: se aplica antes de pintar la página para que no parpadee.
+       Usa lo que la persona eligió en este navegador; si nunca eligió, sigue el tema del sistema. *@
+    <script>
+        (function () {
+            var oscuro = false;
+
+            try {
+                var guardado = localStorage.getItem("btp-tema");
+                oscuro = guardado
+                    ? guardado === "oscuro"
+                    : window.matchMedia("(prefers-color-scheme: dark)").matches;
+            } catch (e) {
+                oscuro = false;
+            }
+
+            if (oscuro) {
+                document.documentElement.setAttribute("data-tema", "oscuro");
+                document.documentElement.setAttribute("data-bs-theme", "dark");
+            }
+        })();
+    </script>
 </head>
 @* BTP-RNN-07: con sesión iniciada, el script cuenta el tiempo sin actividad *@
 <body data-sesion-minutos="@(User.Identity?.IsAuthenticated == true ? Seguridad.MinutosInactividad : 0)"
@@ -99,6 +121,10 @@
                     <span class="linea-institucional">Presidencia Municipal de Tulancingo de Bravo</span>
 
                     <nav class="d-flex flex-wrap gap-2" aria-label="Accesos">
+                        <button type="button" class="boton-campana boton-tema" data-cambiar-tema
+                                aria-pressed="false" aria-label="Usar modo oscuro" title="Usar modo oscuro">
+                            <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                        </button>
                         <a href="@urlRespaldo" class="boton-claro boton-regresar" data-regresar>
                             <i class="bi bi-arrow-left" aria-hidden="true"></i> Regresar
                         </a>
@@ -201,6 +227,12 @@
                         </ul>
 
                         <div class="d-flex flex-wrap align-items-center gap-3 lg:ms-auto mt-6 lg:mt-0 zona-usuario">
+                            @* Modo oscuro (js/tema.js cambia el ícono y el texto) *@
+                            <button type="button" class="boton-campana boton-tema" data-cambiar-tema
+                                    aria-pressed="false" aria-label="Usar modo oscuro" title="Usar modo oscuro">
+                                <i class="bi bi-moon-stars" aria-hidden="true"></i>
+                            </button>
+
                             @if (User.Identity?.IsAuthenticated == true)
                             {
                                 @* Campanita de notificaciones *@
@@ -369,6 +401,8 @@
     }
 
     <script src="~/js/site.js" asp-append-version="true"></script>
+    <script src="~/js/tema.js" asp-append-version="true"></script>
+    <script src="~/js/ver-contrasena.js" asp-append-version="true"></script>
     @if (User.Identity?.IsAuthenticated == true)
     {
         @* Campanita: revisa si hay notificaciones nuevas cada 30 segundos *@

@@ -118,9 +118,11 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | PM-53 | COP dormido o con error | Con COP dormido (más de 15 minutos sin uso) agendar una entrevista de un candidato con permiso → *Integración con COP* → *Reintentar ahora* | Agendar responde de inmediato; la pantalla muestra el envío pendiente y el último error (sin datos de la entrevista); al despertar COP se manda solo o con *Reintentar ahora* | ⏳ Pendiente |
 | PM-55 | Confirmar asistencia desde COP | Candidato con permiso y una entrevista «Programada» → en la app COP tocar *Confirmar asistencia* → entrar a BTP como el candidato y como la empresa → *Integración con COP* | COP muestra «Asistencia confirmada»; en BTP queda «Confirmada» («Confirmaste desde la app COP» para el candidato), la empresa recibe correo y aviso; el contador de confirmaciones desde COP sube en 1 | ⏳ Pendiente |
 | PM-56 | Enlaces entre BTP y COP | En BTP: *Inicio* → *Conoce la app COP*; el pie de página; el aviso de *Mis postulaciones* y *Mi perfil* → página `/app-cop` → *Descargar APK* y *Abrir COP Web*. En COP: el botón «Bolsa de Trabajo (BTP)» | Todos llevan a `/app-cop`; el APK se descarga desde GitHub Releases de COP y COP Web abre en otra pestaña; desde COP se abre BTP | ⏳ Pendiente |
+| PM-57 | Modo oscuro | Botón de luna del encabezado (también en *Iniciar sesión*) → recorrer Inicio, Vacantes, Mis postulaciones, el formulario de entrevista, Admin → Reportes → recargar la página y abrir otra pestaña → volver a modo claro | Fondos oscuros y textos legibles en todas las pantallas (títulos en rosa, enlaces en dorado claro, etiquetas de estado con su color); el botón cambia a sol; la elección se recuerda al recargar y no parpadea; si nunca se eligió, sigue el tema del sistema | ⏳ Pendiente |
+| PM-58 | Ver contraseña | En *Iniciar sesión*, *Crear cuenta* y *Restablecer contraseña*: escribir una contraseña → botón de ojo → otra vez → enviar el formulario | El ojo muestra la contraseña y cambia a ojo tachado; al volver a pulsarlo se oculta; al enviar se oculta sola; se puede usar con el teclado (Tab y Enter) y el lector de pantalla dice «Mostrar contraseña» / «Ocultar contraseña» | ⏳ Pendiente |
 | PM-54 | Enlace «Ver en BTP» desde COP | Abrir en una ventana privada el enlace `urlBtp` que muestra COP | Pide iniciar sesión y después muestra la entrevista al candidato, con el aviso de confirmar desde COP y *Pedir otro horario* | ⏳ Pendiente |
 
-**Resumen manual:** 56 casos · 40 ejecutados y aprobados · 16 pendientes (PM-41: ya se revisó en Chrome, faltan Firefox y Edge; PM-42 y PM-43: funciones nuevas del 30/11/2026; PM-44 a PM-56: módulo de entrevistas e integración con COP del 04/12/2026, falta ejecutarlas con evidencia).
+**Resumen manual:** 58 casos · 40 ejecutados y aprobados · 18 pendientes (PM-41: ya se revisó en Chrome, faltan Firefox y Edge; PM-42 y PM-43: funciones nuevas del 30/11/2026; PM-44 a PM-56: módulo de entrevistas e integración con COP del 04/12/2026; PM-57 y PM-58: modo oscuro y ver contraseña, falta ejecutarlas con evidencia).
 
 ## Trazabilidad de requerimientos (IEEE 830)
 
@@ -175,4 +177,4 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | Tipo | Ejecutadas | Aprobadas | Pendientes |
 |---|---|---|---|
 | Pruebas unitarias automatizadas (xUnit) | 214 | 214 | 0 |
-| Pruebas manuales | 40 | 40 | 16 |
+| Pruebas manuales | 40 | 40 | 18 |

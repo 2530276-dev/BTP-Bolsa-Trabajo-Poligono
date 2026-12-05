@@ -34,6 +34,12 @@
     --btp-texto: #23191C;
     --btp-texto-secundario: #5E5053;
 
+    /* Colores de texto según el modo (en modo oscuro cambian; ver "Modo oscuro" al final) */
+    --btp-blanco: #FFFFFF;
+    --btp-titulo: var(--btp-guinda);
+    --btp-titulo-fuerte: var(--btp-guinda-oscuro);
+    --btp-dorado-texto: var(--btp-dorado-oscuro);
+
     /* Error */
     --btp-error: #B3261E;
     --btp-error-fondo: #FADBD8;
@@ -50,8 +56,8 @@
     --btp-estado-cerrada-texto: #4A4144;
 
     /* Transparencias calculadas a partir de los colores de arriba */
-    --btp-blanco-12: color-mix(in srgb, var(--btp-superficie) 12%, transparent);
-    --btp-blanco-35: color-mix(in srgb, var(--btp-superficie) 35%, transparent);
+    --btp-blanco-12: color-mix(in srgb, var(--btp-blanco) 12%, transparent);
+    --btp-blanco-35: color-mix(in srgb, var(--btp-blanco) 35%, transparent);
     --btp-borde-campo-50: color-mix(in srgb, var(--btp-borde-campo) 50%, transparent);
     --btp-sombra: 0 6px 18px color-mix(in srgb, var(--btp-guinda) 8%, transparent);
 
@@ -80,7 +86,7 @@
     --bs-primary-bg-muted: color-mix(in srgb, var(--btp-guinda) 14%, var(--btp-guinda-claro));
     --bs-primary-border: var(--btp-dorado);
     --bs-primary-focus-ring: color-mix(in srgb, var(--btp-guinda) 40%, var(--btp-superficie));
-    --bs-primary-contrast: var(--btp-superficie);
+    --bs-primary-contrast: var(--btp-blanco);
 
     /* Secundario: también botón de contorno dorado con texto guinda */
     --bs-secondary-base: var(--btp-borde);
@@ -113,7 +119,7 @@
     --bs-success-bg-muted: var(--btp-estado-aceptada-fondo);
     --bs-success-border: color-mix(in srgb, var(--btp-estado-aceptada-texto) 35%, var(--btp-superficie));
     --bs-success-focus-ring: color-mix(in srgb, var(--btp-estado-aceptada-texto) 40%, var(--btp-superficie));
-    --bs-success-contrast: var(--btp-superficie);
+    --bs-success-contrast: var(--btp-blanco);
 
     /* Peligro / error */
     --bs-danger-base: var(--btp-error);
@@ -124,7 +130,7 @@
     --bs-danger-bg-muted: var(--btp-error-fondo);
     --bs-danger-border: color-mix(in srgb, var(--btp-error) 45%, var(--btp-superficie));
     --bs-danger-focus-ring: color-mix(in srgb, var(--btp-error) 40%, var(--btp-superficie));
-    --bs-danger-contrast: var(--btp-superficie);
+    --bs-danger-contrast: var(--btp-blanco);
 
     /* Advertencia e información: avisos en dorado claro */
     --bs-warning-base: var(--btp-dorado);
@@ -166,8 +172,8 @@
     --bs-border-emphasized: var(--btp-borde-campo);
 
     /* Enlaces y botones de texto: dorado oscuro; al pasar el mouse, guinda */
-    --bs-link-color: var(--btp-dorado-oscuro);
-    --bs-link-hover-color: var(--btp-guinda);
+    --bs-link-color: var(--btp-dorado-texto);
+    --bs-link-hover-color: var(--btp-titulo);
 
     /* Casillas y opciones marcadas */
     --bs-control-checked-bg: var(--btp-guinda);
@@ -217,7 +223,7 @@ h6,
 .h4,
 .h5,
 .h6 {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     text-wrap: balance;
 }
 
@@ -249,7 +255,7 @@ h6,
     font-weight: 700;
     letter-spacing: 1.4px;
     text-transform: uppercase;
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
 }
 
 /* Rayita dorada arriba de un título */
@@ -265,16 +271,16 @@ h6,
 /* ---------- 3. Encabezado ---------- */
 .barra-principal {
     --bs-navbar-bg: var(--btp-guinda);
-    --bs-navbar-color: var(--btp-superficie);
-    --bs-navbar-hover-color: var(--btp-superficie);
-    --bs-navbar-active-color: var(--btp-superficie);
-    --bs-navbar-brand-color: var(--btp-superficie);
-    --bs-navbar-brand-hover-color: var(--btp-superficie);
+    --bs-navbar-color: var(--btp-blanco);
+    --bs-navbar-hover-color: var(--btp-blanco);
+    --bs-navbar-active-color: var(--btp-blanco);
+    --bs-navbar-brand-color: var(--btp-blanco);
+    --bs-navbar-brand-hover-color: var(--btp-blanco);
     --bs-navbar-padding-y: 0.75rem;
     --bs-focus-ring-color: var(--btp-dorado-sobre-guinda);
     background-color: var(--btp-guinda);
     border-bottom: 4px solid var(--btp-dorado);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .barra-principal .navbar-brand {
@@ -305,7 +311,7 @@ h6,
     box-sizing: border-box;
     border: 2px solid var(--btp-dorado);
     border-radius: var(--btp-radio-campo);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-weight: 800;
     font-size: 0.875rem;
     letter-spacing: 0.5px;
@@ -324,7 +330,7 @@ h6,
     display: block;
     font-size: 1.0625rem;
     font-weight: 800;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .barra-principal .nav-link {
@@ -332,19 +338,19 @@ h6,
     align-items: center;
     padding-inline: 0.5rem;
     border-radius: var(--btp-radio-campo);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-size: 0.9375rem;
     font-weight: 500;
 }
 
 .barra-principal .nav-link:hover,
 .barra-principal .nav-link:focus {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     background-color: var(--btp-blanco-12);
 }
 
 .barra-principal .navbar-nav .nav-link.active {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     background-color: var(--btp-blanco-12);
     font-weight: 700;
     box-shadow: inset 0 -3px 0 var(--btp-dorado);
@@ -353,24 +359,24 @@ h6,
 .barra-principal .navbar-toggler {
     --bs-btn-hover-bg: var(--btp-blanco-12);
     width: var(--btp-alto-tactil);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 /* Menú lateral del celular: mismo guinda que la barra */
 .barra-principal .drawer {
     --bs-drawer-bg: var(--btp-guinda);
-    --bs-drawer-color: var(--btp-superficie);
+    --bs-drawer-color: var(--btp-blanco);
     --bs-drawer-border-color: var(--btp-guinda-oscuro);
 }
 
 .barra-principal .drawer-title {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .barra-principal .drawer .btn-close {
-    --bs-btn-close-color: var(--btp-superficie);
+    --bs-btn-close-color: var(--btp-blanco);
     --bs-btn-close-opacity: 0.9;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 /* Usuario con sesión */
@@ -383,7 +389,7 @@ h6,
     border: 0;
     border-radius: var(--btp-radio-campo);
     background: transparent;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font: inherit;
     text-align: start;
     cursor: pointer;
@@ -412,7 +418,7 @@ h6,
     display: block;
     max-width: 9rem;
     overflow: hidden;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-weight: 600;
     font-size: 0.875rem;
     line-height: 1.25;
@@ -441,7 +447,7 @@ h6,
     border: 1px solid var(--btp-blanco-35);
     border-radius: var(--btp-radio-campo);
     background: transparent;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font: inherit;
     font-weight: 600;
     font-size: 0.875rem;
@@ -452,7 +458,7 @@ h6,
 .boton-claro:hover,
 .boton-claro:focus-visible {
     background-color: var(--btp-blanco-12);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .boton-claro-solido {
@@ -471,7 +477,7 @@ h6,
 /* Menú desplegable de la cuenta */
 .menu {
     --bs-menu-item-hover-bg: var(--btp-guinda-claro);
-    --bs-menu-item-hover-color: var(--btp-guinda);
+    --bs-menu-item-hover-color: var(--btp-titulo);
     --bs-menu-item-active-bg: var(--btp-guinda);
     border-radius: var(--btp-radio-boton);
 }
@@ -482,7 +488,7 @@ h6,
 }
 
 .menu-item .bi {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
 }
 
 /* ---------- Campanita de notificaciones ---------- */
@@ -497,7 +503,7 @@ h6,
     border: 1px solid var(--btp-blanco-35);
     border-radius: var(--btp-radio-campo);
     background: transparent;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-size: 1.25rem;
     cursor: pointer;
 }
@@ -587,7 +593,7 @@ h6,
 }
 
 .notificaciones-encabezado strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     font-size: 1rem;
     font-weight: 700;
 }
@@ -642,7 +648,7 @@ h6,
 }
 
 .notificacion-texto strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     font-weight: 700;
 }
 
@@ -682,7 +688,7 @@ h6,
 }
 
 .notificaciones-vacio .bi {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
 }
 
 .notificaciones-ver-todas {
@@ -692,14 +698,14 @@ h6,
     gap: 0.25rem;
     min-height: var(--btp-alto-tactil);
     border-top: 1px solid var(--btp-borde);
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
     font-size: 0.875rem;
     font-weight: 700;
     text-decoration: none;
 }
 
 .notificaciones-ver-todas:hover {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 /* ---------- 4. Portada del inicio de sesión ---------- */
@@ -708,7 +714,7 @@ h6,
     overflow: hidden;
     padding: 1.75rem 0 4.75rem;
     background-color: var(--btp-guinda);
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 /* Greca muy tenue de rombos dorados en la mitad derecha */
@@ -738,12 +744,12 @@ h6,
     display: flex;
     align-items: center;
     gap: 1.25rem;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     text-decoration: none;
 }
 
 .marca-portada:hover {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .monograma-grande {
@@ -756,7 +762,7 @@ h6,
 
 .portada-acceso-titulo {
     display: block;
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-weight: 800;
     font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
     line-height: 1.15;
@@ -806,7 +812,7 @@ h6,
     --bs-card-border-color: var(--btp-borde);
     --bs-card-border-radius: var(--btp-radio-tarjeta);
     --bs-card-cap-bg: var(--btp-superficie);
-    --bs-card-cap-color: var(--btp-guinda);
+    --bs-card-cap-color: var(--btp-titulo);
 }
 
 .card-header {
@@ -814,7 +820,7 @@ h6,
 }
 
 .card-header strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 /* Botones (todos) */
@@ -844,7 +850,7 @@ h6,
 .btn-solid.theme-primary {
     --bs-btn-bg: var(--btp-guinda);
     --bs-btn-border-color: var(--btp-guinda);
-    --bs-btn-color: var(--btp-superficie);
+    --bs-btn-color: var(--btp-blanco);
 }
 
 .btn-solid.theme-primary:hover,
@@ -852,10 +858,10 @@ h6,
 .btn-solid.theme-primary.active {
     --bs-btn-hover-bg: var(--btp-guinda-oscuro);
     --bs-btn-hover-border-color: var(--btp-guinda-oscuro);
-    --bs-btn-hover-color: var(--btp-superficie);
+    --bs-btn-hover-color: var(--btp-blanco);
     --bs-btn-active-bg: var(--btp-guinda-oscuro);
     --bs-btn-active-border-color: var(--btp-guinda-oscuro);
-    --bs-btn-active-color: var(--btp-superficie);
+    --bs-btn-active-color: var(--btp-blanco);
 }
 
 /* Botón secundario: blanco, borde dorado de 1.5px, texto guinda */
@@ -863,7 +869,7 @@ h6,
 .btn-outline.theme-secondary,
 .btn-outline.theme-accent {
     --bs-btn-bg: var(--btp-superficie);
-    --bs-btn-color: var(--btp-guinda);
+    --bs-btn-color: var(--btp-titulo);
     --bs-btn-border-color: var(--btp-dorado);
     --bs-btn-border-width: 1.5px;
 }
@@ -875,10 +881,10 @@ h6,
 .btn-outline.theme-secondary:active,
 .btn-outline.theme-accent:active {
     --bs-btn-hover-bg: var(--btp-dorado-claro);
-    --bs-btn-hover-color: var(--btp-guinda-oscuro);
+    --bs-btn-hover-color: var(--btp-titulo-fuerte);
     --bs-btn-hover-border-color: var(--btp-dorado);
     --bs-btn-active-bg: var(--btp-dorado-claro);
-    --bs-btn-active-color: var(--btp-guinda-oscuro);
+    --bs-btn-active-color: var(--btp-titulo-fuerte);
     --bs-btn-active-border-color: var(--btp-dorado);
 }
 
@@ -898,18 +904,18 @@ h6,
 .btn-text.theme-primary,
 .btn-text.theme-secondary,
 .btn-text.theme-accent {
-    --bs-btn-color: var(--btp-dorado-oscuro);
+    --bs-btn-color: var(--btp-dorado-texto);
 }
 
 .btn-text.theme-primary:hover,
 .btn-text.theme-secondary:hover,
 .btn-text.theme-accent:hover {
-    --bs-btn-hover-color: var(--btp-guinda);
+    --bs-btn-hover-color: var(--btp-titulo);
     --bs-btn-hover-bg: var(--btp-dorado-claro);
 }
 
 .btn-subtle.theme-primary {
-    --bs-btn-color: var(--btp-guinda);
+    --bs-btn-color: var(--btp-titulo);
 }
 
 /* Campos de formulario */
@@ -936,7 +942,7 @@ h6,
 
 :is(div, fieldset, label):has(> .form-control:focus) .form-label,
 .form-label:has(+ .form-control:focus) {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .check,
@@ -998,7 +1004,7 @@ h6,
 }
 
 .alert > .bi:first-child {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
     font-size: 1.125rem;
     line-height: 1.3;
 }
@@ -1038,7 +1044,7 @@ h6,
 }
 
 .table > thead th {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     font-weight: 700;
 }
 
@@ -1046,8 +1052,8 @@ h6,
 .pagination {
     --bs-pagination-active-bg: var(--btp-guinda);
     --bs-pagination-active-border-color: var(--btp-guinda);
-    --bs-pagination-color: var(--btp-dorado-oscuro);
-    --bs-pagination-hover-color: var(--btp-guinda);
+    --bs-pagination-color: var(--btp-dorado-texto);
+    --bs-pagination-hover-color: var(--btp-titulo);
 }
 
 /* Cuadro de ícono (40px, dorado claro, ícono dorado oscuro) */
@@ -1061,7 +1067,7 @@ h6,
     height: 2.5rem;
     border-radius: var(--btp-radio-campo);
     background: var(--btp-dorado-claro);
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
     font-size: 1.25rem;
 }
 
@@ -1076,11 +1082,11 @@ h6,
     font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem);
     font-weight: 800;
     line-height: 1.1;
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .portada-titulo .resaltado {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     text-decoration: underline;
     text-decoration-color: var(--btp-dorado);
     text-decoration-thickness: 4px;
@@ -1120,7 +1126,7 @@ a.cifra:hover {
     font-size: 2.25rem;
     font-weight: 800;
     line-height: 1.1;
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 /* La tarjeta más importante va en guinda */
@@ -1139,7 +1145,7 @@ a.cifra-destacada:hover {
 }
 
 .cifra-destacada .cifra-numero {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 /* ---------- Tarjetas de vacante ---------- */
@@ -1158,7 +1164,7 @@ a.cifra-destacada:hover {
     margin-bottom: 0.25rem;
     font-size: 1.0625rem;
     font-weight: 700;
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .tarjeta-vacante .titulo-vacante a {
@@ -1196,26 +1202,26 @@ a.cifra-destacada:hover {
     border: 1px solid var(--btp-borde);
     border-radius: var(--btp-radio-tarjeta);
     background: var(--btp-superficie);
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     text-decoration: none;
     transition: border-color 0.18s ease, background-color 0.18s ease;
 }
 
 .tarjeta-categoria strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     font-weight: 700;
 }
 
 .tarjeta-categoria:hover {
     border-color: var(--btp-dorado);
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .tarjeta-categoria .icono-cuadro {
     width: auto;
     height: auto;
     background: transparent;
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
     font-size: 1.75rem;
 }
 
@@ -1227,7 +1233,7 @@ a.cifra-destacada:hover {
 }
 
 .tarjeta-categoria.principal strong {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
 }
 
 .tarjeta-categoria.principal .icono-cuadro {
@@ -1260,7 +1266,7 @@ a.cifra-destacada:hover {
 
 .opcion:hover {
     background-color: var(--btp-fondo);
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .opcion > span:not(.icono-cuadro) {
@@ -1294,7 +1300,7 @@ a.cifra-destacada:hover {
 }
 
 .fecha-destacada-dia {
-    color: var(--btp-superficie);
+    color: var(--btp-blanco);
     font-size: 1.625rem;
     font-weight: 800;
 }
@@ -1360,11 +1366,11 @@ a.cifra-destacada:hover {
 }
 
 .opcion-cuenta strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 .opcion-cuenta .bi {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
 }
 
 .opcion-cuenta:has(input:checked) {
@@ -1394,17 +1400,17 @@ a.cifra-destacada:hover {
 }
 
 .pie strong {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
     font-weight: 800;
 }
 
 .pie h2 {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
     letter-spacing: 1.4px;
 }
 
 .pie .bi {
-    color: var(--btp-dorado-oscuro);
+    color: var(--btp-dorado-texto);
 }
 
 .pie a {
@@ -1413,7 +1419,7 @@ a.cifra-destacada:hover {
 }
 
 .pie a:hover {
-    color: var(--btp-guinda);
+    color: var(--btp-titulo);
 }
 
 /* ---------- Texto largo con saltos de línea ---------- */
@@ -1839,4 +1845,128 @@ main {
     .franja-app-cop .btn-solid {
         justify-self: start;
     }
+}
+
+/* =====================================================================
+   Modo oscuro
+   Se activa con el botón de luna del encabezado (js/tema.js), que pone
+   data-tema="oscuro" en <html>. Solo cambia variables: el guinda y el dorado
+   de la marca se quedan; los fondos se oscurecen y los textos se aclaran.
+   ===================================================================== */
+:root[data-tema="oscuro"] {
+    color-scheme: dark;
+
+    /* Neutros */
+    --btp-fondo: #161112;
+    --btp-superficie: #211A1C;
+    --btp-borde: #3D3034;
+    --btp-borde-campo: #8A7A7E;
+    --btp-texto: #F2EBED;
+    --btp-texto-secundario: #C4B5B9;
+
+    /* Tintes suaves de la marca (fondos de avisos, opciones marcadas, íconos) */
+    --btp-guinda-claro: #3A1C26;
+    --btp-dorado-claro: #3A2F1E;
+
+    /* Textos de marca: guinda rosado y dorado claro para que se lean sobre fondo oscuro */
+    --btp-titulo: #EFB3C2;
+    --btp-titulo-fuerte: #F7D2DB;
+    --btp-dorado-texto: #E3CBA4;
+
+    /* Error */
+    --btp-error: #F28B82;
+    --btp-error-fondo: #4A1D1A;
+    --btp-error-texto: #F9C6C0;
+
+    /* Etiquetas de estado */
+    --btp-estado-pendiente-texto: #EBCB8F;
+    --btp-estado-aceptada-fondo: #1D3A25;
+    --btp-estado-aceptada-texto: #A4DDB2;
+    --btp-estado-rechazada-fondo: #4A1F2B;
+    --btp-estado-rechazada-texto: #F3AFC0;
+    --btp-estado-cerrada-fondo: #36302F;
+    --btp-estado-cerrada-texto: #D6CCCF;
+
+    --btp-sombra: 0 6px 18px color-mix(in srgb, #000000 35%, transparent);
+
+    /* Bootstrap: textos y enlaces */
+    --bs-primary-fg: var(--btp-titulo);
+    --bs-primary-fg-emphasis: #F7D2DB;
+    --bs-secondary-fg: var(--btp-titulo);
+    --bs-secondary-fg-emphasis: #F7D2DB;
+    --bs-secondary-contrast: var(--btp-titulo);
+    --bs-accent-fg: var(--btp-dorado-texto);
+    --bs-accent-fg-emphasis: #F5E3C4;
+    --bs-info-fg: var(--btp-dorado-texto);
+    --bs-info-fg-emphasis: #F5E3C4;
+    --bs-warning-fg: var(--btp-estado-pendiente-texto);
+    --bs-warning-fg-emphasis: #F5E3C4;
+    --bs-link-color: var(--btp-dorado-texto);
+    --bs-link-hover-color: var(--btp-titulo);
+
+    /* Bootstrap: botones de éxito y peligro con fondo firme y texto blanco */
+    --bs-success-base: #2E7D45;
+    --bs-success-bg: #2E7D45;
+    --bs-danger-base: #C0392B;
+    --bs-danger-bg: #B3261E;
+}
+
+/* Avisos y notas sobre dorado claro: en modo oscuro el texto va claro */
+:root[data-tema="oscuro"] .alert.theme-info,
+:root[data-tema="oscuro"] .alert.theme-warning,
+:root[data-tema="oscuro"] .alert.theme-secondary,
+:root[data-tema="oscuro"] .alert.theme-primary,
+:root[data-tema="oscuro"] .nota-cop {
+    color: var(--btp-texto);
+}
+
+/* Ilustraciones y fotos un poco más tenues */
+:root[data-tema="oscuro"] img:not([src$=".svg"]) {
+    filter: brightness(0.9);
+}
+
+/* Botón de modo oscuro (mismo estilo que la campanita) */
+.boton-tema .bi {
+    line-height: 1;
+}
+
+/* =====================================================================
+   Ver contraseña: botón de ojo dentro de cada campo de contraseña
+   (lo agrega js/ver-contrasena.js a todos los <input type="password">)
+   ===================================================================== */
+.campo-contrasena {
+    position: relative;
+}
+
+.campo-contrasena > .form-control {
+    padding-right: calc(var(--btp-alto-tactil) + 0.25rem);
+}
+
+.boton-ver-contrasena {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--btp-alto-tactil);
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--btp-radio-campo) var(--btp-radio-campo) 0;
+    background: transparent;
+    color: var(--btp-texto-secundario);
+    font-size: 1.125rem;
+    cursor: pointer;
+}
+
+.boton-ver-contrasena:hover,
+.boton-ver-contrasena:focus-visible {
+    color: var(--btp-titulo);
+}
+
+/* Edge trae su propio ojo; se oculta para no ver dos */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+    display: none;
 }

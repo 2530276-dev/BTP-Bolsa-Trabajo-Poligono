@@ -1,0 +1,117 @@
+@model IntegracionCopViewModel
+@{
+    // Admin > Integración con COP: estado técnico del envío. Solo conteos y errores.
+    ViewData["Title"] = "Integración con COP";
+}
+
+<h1 class="mb-1">Integración con COP</h1>
+<p class="fg-2 mb-7">
+    BTP manda a la app COP del Centro las entrevistas de los candidatos que dieron su permiso,
+    para que cada uno las vea en su cuenta. Aquí solo se ve si el envío funciona:
+    las entrevistas son un asunto entre la empresa y el candidato.
+</p>
+
+@if (!Model.Configurada)
+{
+    <div class="alert theme-warning mb-7">
+        <i class="bi bi-exclamation-triangle" aria-hidden="true"></i>
+        <div>
+            <strong>La integración no está configurada.</strong>
+            Falta <code>Cop:UrlBase</code> o la clave <code>Cop:ClaveIntegracion</code>
+            (en Render, la variable <code>Cop__ClaveIntegracion</code>). Los envíos esperan en la cola.
+        </div>
+    </div>
+}
+
+<div class="row g-5 mb-7">
+    <div class="col-6 lg:col-3">
+        <div class="cifra @(Model.Pendientes > 0 ? "cifra-destacada" : string.Empty)">
+            <div class="cifra-numero">@Model.Pendientes</div>
+            <div class="fg-2">Envíos pendientes</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra">
+            <div class="cifra-numero">@Model.ConReintentos</div>
+            <div class="fg-2">Con reintentos</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra">
+            <div class="cifra-numero">@Model.Abandonados</div>
+            <div class="fg-2">Sin enviar tras 24 h</div>
+        </div>
+    </div>
+    <div class="col-6 lg:col-3">
+        <div class="cifra">
+            <div class="cifra-numero">@Model.CandidatosQueComparten</div>
+            <div class="fg-2">Candidatos que comparten</div>
+        </div>
+    </div>
+</div>
+
+<p class="fs-sm fg-2 mb-7">
+    <i class="bi bi-arrow-left-right" aria-hidden="true"></i>
+    Confirmaciones recibidas desde la app COP: <strong>@Model.ConfirmacionesDesdeCop</strong>.
+    COP solo pide la confirmación; BTP la revisa y la aplica.
+</p>
+
+<div class="row g-7">
+    <div class="lg:col-7">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-5">Último error</h2>
+
+                @if (string.IsNullOrEmpty(Model.UltimoError))
+                {
+                    <p class="fg-2 mb-0">
+                        <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                        No hay errores en los envíos pendientes.
+                    </p>
+                }
+                else
+                {
+                    <div class="alert theme-danger mb-4">
+                        <i class="bi bi-x-octagon" aria-hidden="true"></i>
+                        <div>@Model.UltimoError</div>
+                    </div>
+                    @if (Model.FechaUltimoError.HasValue)
+                    {
+                        <p class="fs-sm fg-3 mb-0">Último intento: @Model.FechaUltimoError.Value.ToString("dd/MM/yyyy HH:mm") (hora de Tulancingo)</p>
+                    }
+                }
+
+                <form asp-action="ReintentarAhora" method="post" class="mt-6">
+                    <button type="submit" class="btn-solid theme-primary" disabled="@(Model.Pendientes + Model.Abandonados == 0)">
+                        <i class="bi bi-arrow-repeat" aria-hidden="true"></i> Reintentar ahora
+                    </button>
+                </form>
+                <p class="fs-sm fg-3 mt-3 mb-0">
+                    COP en Render gratis tarda hasta un minuto en despertar. Los envíos se reintentan solos
+                    cada minuto con espera creciente, durante 24 horas.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="lg:col-5">
+        <div class="card h-100">
+            <div class="card-body">
+                <h2 class="h5 mb-5">Configuración</h2>
+                <dl class="row g-3 mb-0">
+                    <dt class="sm:col-5 fg-3 fw-normal">Dirección de COP</dt>
+                    <dd class="sm:col-7 mb-0 text-break">@(string.IsNullOrWhiteSpace(Model.UrlBase) ? "Sin configurar" : Model.UrlBase)</dd>
+
+                    <dt class="sm:col-5 fg-3 fw-normal">Clave de envío (BTP → COP)</dt>
+                    <dd class="sm:col-7 mb-0">@(Model.ClaveConfigurada ? "Configurada" : "Falta")</dd>
+
+                    <dt class="sm:col-5 fg-3 fw-normal">Clave de retorno (COP → BTP)</dt>
+                    <dd class="sm:col-7 mb-0">@(Model.ClaveRetornoConfigurada ? "Configurada" : "Falta")</dd>
+
+                    <dt class="sm:col-5 fg-3 fw-normal">Dirección pública de BTP</dt>
+                    <dd class="sm:col-7 mb-0 text-break">@(string.IsNullOrWhiteSpace(Model.UrlPublicaBtp) ? "Sin configurar" : Model.UrlPublicaBtp)</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+</div>

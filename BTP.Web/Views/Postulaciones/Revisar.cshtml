@@ -86,6 +86,12 @@
     </section>
 
     <aside class="lg:col-5">
+        @* Módulo de entrevistas: agendar, reprogramar, cancelar y ver la respuesta del candidato *@
+        @if (Model.Estatus != EstatusPostulacion.Retirada)
+        {
+            <partial name="~/Views/Entrevistas/_TarjetaEmpresa.cshtml" model="Model" />
+        }
+
         <div class="card">
             <div class="card-body">
                 <h2 class="h5 mb-5">Seguimiento</h2>

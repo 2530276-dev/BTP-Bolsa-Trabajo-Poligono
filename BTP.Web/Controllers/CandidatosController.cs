@@ -121,6 +121,9 @@ namespace BTP.Web.Controllers
 
             var datos = modelo.Candidato;
 
+            // Integración con COP: se recuerda el permiso anterior para saber si cambió
+            var permisoCopAnterior = candidato?.MostrarEntrevistasEnCop ?? false;
+
             if (candidato == null)
             {
                 candidato = new Candidato { UsuarioId = usuarioId };
@@ -138,6 +141,7 @@ namespace BTP.Web.Controllers
             candidato.MostrarPerfilANegocios = datos.MostrarPerfilANegocios;
             candidato.MostrarTelefono = datos.MostrarTelefono;
             candidato.MostrarCorreo = datos.MostrarCorreo;
+            candidato.MostrarEntrevistasEnCop = datos.MostrarEntrevistasEnCop;
 
             if (modelo.ArchivoCv != null)
             {
@@ -154,6 +158,12 @@ namespace BTP.Web.Controllers
             await _context.SaveChangesAsync();
 
             await GuardarTalleresAsync(candidato.Id, modelo.TalleresSeleccionados);
+
+            // Al activar el permiso se mandan a COP sus entrevistas activas; al quitarlo se borran de COP
+            if (candidato.MostrarEntrevistasEnCop != permisoCopAnterior)
+            {
+                await ColaCop.SincronizarPermisoAsync(_context, candidato.Id, candidato.MostrarEntrevistasEnCop);
+            }
 
             TempData["Exito"] = "Tu perfil se guardó correctamente.";
             TempData["BorradorEnviado"] = "perfil-candidato";

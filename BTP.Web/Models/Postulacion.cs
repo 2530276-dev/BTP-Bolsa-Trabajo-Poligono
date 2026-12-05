@@ -35,5 +35,8 @@ namespace BTP.Web.Models
 
         [Display(Name = "Última actualización")]
         public DateTime FechaActualizacion { get; set; } = DateTime.Now;
+
+        // Entrevistas agendadas por la empresa (solo una activa a la vez)
+        public ICollection<Entrevista> Entrevistas { get; set; } = new List<Entrevista>();
     }
 }

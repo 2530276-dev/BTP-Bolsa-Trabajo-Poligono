@@ -1,0 +1,44 @@
+@model Entrevista
+@using BTP.Web.Services
+
+@* Datos de una entrevista: se usan en Mis postulaciones, en Revisar y en la pantalla de la entrevista *@
+
+<dl class="row g-3 mb-0 datos-entrevista">
+    <dt class="sm:col-4">Fecha y hora</dt>
+    <dd class="sm:col-8 mb-0">
+        <strong>@PlantillasCorreoEntrevista.FechaLarga(Model)</strong>
+        <span class="d-block fs-sm fg-3">Hora de Tulancingo</span>
+    </dd>
+
+    <dt class="sm:col-4">Duración</dt>
+    <dd class="sm:col-8 mb-0">@Model.DuracionMinutos minutos</dd>
+
+    <dt class="sm:col-4">Modalidad</dt>
+    <dd class="sm:col-8 mb-0">
+        <i class="bi @Model.Modalidad.Icono()" aria-hidden="true"></i>
+        @Model.Modalidad.Nombre()
+    </dd>
+
+    @if (!string.IsNullOrWhiteSpace(Model.Lugar))
+    {
+        <dt class="sm:col-4">Lugar</dt>
+        <dd class="sm:col-8 mb-0">@Model.Lugar</dd>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Enlace))
+    {
+        <dt class="sm:col-4">Enlace</dt>
+        <dd class="sm:col-8 mb-0">
+            <a href="@Model.Enlace" target="_blank" rel="noopener noreferrer">
+                @Model.Enlace
+                <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i>
+            </a>
+        </dd>
+    }
+
+    @if (!string.IsNullOrWhiteSpace(Model.Notas))
+    {
+        <dt class="sm:col-4">Notas</dt>
+        <dd class="sm:col-8 mb-0 texto-con-saltos">@Model.Notas</dd>
+    }
+</dl>

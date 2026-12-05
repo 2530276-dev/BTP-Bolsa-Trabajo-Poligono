@@ -61,6 +61,14 @@ namespace BTP.Web.Controllers
             return View();
         }
 
+        // GET: /app-cop
+        // Página para descargar o abrir COP (Citas Oficiales Polígono), la app de citas del mismo Centro
+        [HttpGet("/app-cop")]
+        public IActionResult AppCop()
+        {
+            return View();
+        }
+
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         public IActionResult Error()
         {

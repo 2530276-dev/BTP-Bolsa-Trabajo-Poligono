@@ -1,0 +1,127 @@
+@using Microsoft.Extensions.Options
+@using BTP.Web.Services
+@inject IOptions<OpcionesCop> OpcionesCop
+@{
+    // Página para llevar a las personas de BTP a COP (Citas Oficiales Polígono), la app de citas del Centro.
+    // Los enlaces salen de la sección "Cop" de appsettings.json (UrlWebCop y UrlApkCop).
+    ViewData["Title"] = "App COP del Centro";
+
+    var opciones = OpcionesCop.Value;
+    var esCandidato = User.IsInRole(Roles.Candidato);
+}
+
+<div class="row justify-content-center">
+    <div class="lg:col-10">
+        <div class="text-center mb-9">
+            <span class="etiqueta-seccion">App del Centro</span>
+            <h1 class="mb-3">COP · Citas Oficiales Polígono</h1>
+            <p class="fs-lg fg-2 mb-0">
+                Agenda tus citas de fisioterapia, nutrición, psicología y terapia de lenguaje en el
+                Centro de Desarrollo Comunitario Polígono Guadalupe. Si buscas empleo en BTP, ahí también
+                ves tus entrevistas de trabajo y confirmas tu asistencia.
+            </p>
+        </div>
+
+        <div class="row g-7">
+            @if (!string.IsNullOrWhiteSpace(opciones.UrlApkCop))
+            {
+                <div class="lg:col-6">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <span class="icono-cuadro mb-5" aria-hidden="true"><i class="bi bi-android2"></i></span>
+                            <span class="badge estado theme-success align-self-start mb-3">Android 7 o superior</span>
+                            <h2 class="h3 mb-3">Aplicación para Android</h2>
+                            <p class="fg-2">
+                                Agenda y consulta tus citas, recibe recordatorios y revisa tus entrevistas de trabajo
+                                con el botón «Cómo llegar» para abrir la ubicación en el mapa.
+                            </p>
+                            <p class="fs-sm fg-3">
+                                Al abrir el archivo, Android puede pedirte permitir la instalación desde tu navegador.
+                            </p>
+
+                            @* El botón va al fondo de la tarjeta para quedar a la misma altura que el de COP Web *@
+                            <div class="mt-auto">
+                                <a href="@opciones.UrlApkCop" class="btn-solid theme-primary w-100" rel="noopener">
+                                    <i class="bi bi-download" aria-hidden="true"></i> Descargar APK
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrWhiteSpace(opciones.UrlWebCop))
+            {
+                <div class="lg:col-6">
+                    <div class="card h-100">
+                        <div class="card-body d-flex flex-column">
+                            <span class="icono-cuadro mb-5" aria-hidden="true"><i class="bi bi-globe2"></i></span>
+                            <span class="badge estado theme-info align-self-start mb-3">Computadora y celular · sin descargar nada</span>
+                            <h2 class="h3 mb-3">COP Web</h2>
+                            <p class="fg-2">
+                                Usa COP desde el navegador con tu misma cuenta. La primera vez puede tardar hasta
+                                un minuto en abrir mientras el servidor despierta.
+                            </p>
+                            @* Mismo color y misma altura que el botón de Descargar APK *@
+                            <div class="mt-auto">
+                                <a href="@opciones.UrlWebCop" class="btn-solid theme-primary w-100" target="_blank" rel="noopener">
+                                    <i class="bi bi-box-arrow-up-right" aria-hidden="true"></i> Abrir COP Web
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* Cómo se conecta con BTP *@
+        <section class="card mt-9" aria-labelledby="titulo-conexion">
+            <div class="card-body">
+                <h2 id="titulo-conexion" class="h4 mb-6">
+                    <i class="bi bi-arrow-left-right fg-accent" aria-hidden="true"></i> Tus entrevistas de BTP en COP
+                </h2>
+                <ol class="list-unstyled d-grid gap-6 mb-7">
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">1</span>
+                        <div>
+                            <strong>Activa el permiso en BTP</strong><br />
+                            <span class="fg-2">En <em>Mi perfil</em>, «Mostrar mis entrevistas en la app COP del Centro». Viene apagado.</span>
+                        </div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">2</span>
+                        <div>
+                            <strong>Usa el mismo correo en COP</strong><br />
+                            <span class="fg-2">COP te reconoce por el correo de tu cuenta de BTP.</span>
+                        </div>
+                    </li>
+                    <li class="d-flex gap-4">
+                        <span class="paso-numero">3</span>
+                        <div>
+                            <strong>Confirma tu asistencia en COP</strong><br />
+                            <span class="fg-2">Ahí ves fecha, hora, lugar y «Cómo llegar». Si necesitas otro horario, pídelo en BTP.</span>
+                        </div>
+                    </li>
+                </ol>
+
+                @if (esCandidato)
+                {
+                    <a asp-controller="Candidatos" asp-action="Perfil" class="btn-solid theme-primary">
+                        <i class="bi bi-person-gear" aria-hidden="true"></i> Ir a Mi perfil
+                    </a>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a asp-controller="Cuenta" asp-action="Registro" asp-route-tipo="Candidato" class="btn-solid theme-primary">
+                        Crear mi cuenta en BTP
+                    </a>
+                }
+
+                <p class="fs-sm fg-3 mt-6 mb-0">
+                    <i class="bi bi-shield-lock" aria-hidden="true"></i>
+                    El Centro no ve tus entrevistas: son un asunto entre tú y la empresa.
+                </p>
+            </div>
+        </section>
+    </div>
+</div>

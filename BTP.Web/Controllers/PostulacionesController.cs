@@ -120,10 +120,14 @@ namespace BTP.Web.Controllers
             var postulaciones = await _context.Postulaciones
                 .Include(p => p.Vacante)
                     .ThenInclude(v => v!.Empresa)
+                .Include(p => p.Entrevistas)
                 .Where(p => p.CandidatoId == candidato.Id)
                 .OrderByDescending(p => p.FechaPostulacion)
                 .AsNoTracking()
                 .ToListAsync();
+
+            // Módulo de entrevistas: la asistencia se confirma en COP; la vista explica cómo según el permiso
+            ViewData["PermisoCop"] = candidato.MostrarEntrevistasEnCop;
 
             return View(postulaciones);
         }
@@ -247,7 +251,27 @@ namespace BTP.Web.Controllers
             postulacion.NotasEmpresa = modelo.NotasEmpresa?.Trim();
             postulacion.FechaActualizacion = DateTime.Now;
 
+            // Módulo de entrevistas: si la postulación se cierra como "No seleccionado",
+            // la entrevista que seguía activa se cancela (y se borra de COP si el candidato la compartía)
+            var entrevistasCanceladas = new List<Entrevista>();
+
+            if (modelo.Estatus == EstatusPostulacion.NoSeleccionado)
+            {
+                foreach (var entrevista in postulacion.Entrevistas.Where(e => ReglasEntrevista.EsActiva(e.Estado)))
+                {
+                    entrevista.Estado = EstadoEntrevista.Cancelada;
+                    entrevista.MotivoCambio = "La postulación se cerró como «No seleccionado».";
+                    entrevista.FechaActualizacion = HoraMexico.Ahora();
+                    entrevistasCanceladas.Add(entrevista);
+                }
+            }
+
             await _context.SaveChangesAsync();
+
+            foreach (var entrevista in entrevistasCanceladas)
+            {
+                await ColaCop.EncolarCambioAsync(_context, entrevista);
+            }
 
             // Aviso en la campanita del candidato
             await Notificador.AvisarAsync(
@@ -296,6 +320,7 @@ namespace BTP.Web.Controllers
                     .ThenInclude(c => c!.Usuario)
                 .Include(p => p.Vacante)
                     .ThenInclude(v => v!.Empresa)
+                .Include(p => p.Entrevistas)
                 .FirstOrDefaultAsync(p => p.Id == id && p.Vacante!.Empresa!.UsuarioId == usuarioId);
         }
     }

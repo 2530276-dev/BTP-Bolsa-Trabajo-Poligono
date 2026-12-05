@@ -1767,3 +1767,76 @@ main {
     color: var(--btp-estado-aceptada-texto);
     font-weight: 600;
 }
+
+/* =====================================================================
+   Módulo de entrevistas
+   ===================================================================== */
+
+/* Bloque de la entrevista dentro de una postulación */
+.bloque-entrevista {
+    border-top: 1px solid var(--btp-borde);
+    margin-top: 1.25rem;
+    padding-top: 1.25rem;
+}
+
+/* Datos de la entrevista (fecha, modalidad, lugar...) */
+.datos-entrevista dt {
+    color: var(--btp-texto-secundario);
+    font-weight: 400;
+}
+
+.datos-entrevista dd {
+    overflow-wrap: anywhere;
+}
+
+/* Acción que se despliega con su propio formulario (pedir otro horario, cancelar) */
+.accion-desplegable > summary {
+    cursor: pointer;
+    display: inline-flex;
+    list-style: none;
+}
+
+.accion-desplegable > summary::-webkit-details-marker {
+    display: none;
+}
+
+.accion-desplegable[open] > summary {
+    margin-bottom: 0.75rem;
+}
+
+.accion-desplegable form {
+    max-width: 32rem;
+}
+
+/* Integración con COP en el perfil del candidato */
+.nota-cop {
+    background: var(--btp-dorado-claro);
+    border-radius: 0.5rem;
+    color: var(--btp-texto-sobre-dorado);
+    padding: 0.75rem 1rem;
+}
+
+/* Franja «App COP del Centro» en Inicio: ícono, texto y botón en una sola línea */
+.franja-app-cop {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1.5rem;
+    text-align: left;
+}
+
+.franja-app-cop .btn-solid {
+    white-space: nowrap;
+}
+
+/* En celular: uno debajo del otro */
+@media (width < 768px) {
+    .franja-app-cop {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .franja-app-cop .btn-solid {
+        justify-self: start;
+    }
+}

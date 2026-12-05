@@ -98,6 +98,14 @@ else
     builder.Services.AddScoped<IServicioCorreo, ServicioCorreoSmtp>();
 }
 
+// Integración con COP (app móvil de citas del Centro): las entrevistas de los candidatos que dieron permiso
+// se mandan a COP en segundo plano. La clave va en user-secrets o en la variable Cop__ClaveIntegracion.
+// Ver README, sección "Integración con COP".
+builder.Services.Configure<OpcionesCop>(builder.Configuration.GetSection("Cop"));
+builder.Services.AddHttpClient<ClienteCop>();
+builder.Services.AddScoped<ProcesadorEnviosCop>();
+builder.Services.AddHostedService<ServicioEnviosCop>();
+
 // Reporte mensual del administrador
 builder.Services.AddScoped<ServicioReportes>();
 

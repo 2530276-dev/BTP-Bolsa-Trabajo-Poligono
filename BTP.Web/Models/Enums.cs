@@ -150,4 +150,48 @@ namespace BTP.Web.Models
         [Display(Name = "Quiero publicar vacantes (empresa)")]
         Empresa = 1
     }
+
+    // Módulo de entrevistas: cómo será la entrevista.
+    // El texto de [Display] es el mismo que se manda a COP ("Presencial" | "En línea" | "Telefónica").
+    public enum ModalidadEntrevista
+    {
+        [Display(Name = "Presencial")]
+        Presencial = 0,
+
+        [Display(Name = "En línea")]
+        EnLinea = 1,
+
+        [Display(Name = "Telefónica")]
+        Telefonica = 2
+    }
+
+    // Módulo de entrevistas: en qué va la entrevista.
+    // El texto de [Display] es el mismo que se manda a COP.
+    public enum EstadoEntrevista
+    {
+        [Display(Name = "Programada")]
+        Programada = 0,
+
+        [Display(Name = "Confirmada")]
+        Confirmada = 1,
+
+        [Display(Name = "Cambio solicitado")]
+        CambioSolicitado = 2,
+
+        [Display(Name = "Cancelada")]
+        Cancelada = 3,
+
+        [Display(Name = "Realizada")]
+        Realizada = 4
+    }
+
+    // Integración con COP: qué hay que hacer con la entrevista en COP
+    public enum OperacionCop
+    {
+        // PUT: crear o actualizar
+        Guardar = 0,
+
+        // DELETE: borrar
+        Borrar = 1
+    }
 }

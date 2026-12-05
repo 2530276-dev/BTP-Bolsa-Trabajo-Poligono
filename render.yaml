@@ -37,6 +37,18 @@ services:
       - key: Autenticacion__Google__ClientSecret
         sync: false
 
+      # Integración con COP (app móvil de citas del Centro). La clave la da el equipo de COP:
+      # debe ser la misma que tiene COP. Nunca se escribe aquí.
+      - key: Cop__UrlBase
+        value: https://cop-backend-30vg.onrender.com
+      - key: Cop__UrlPublicaBtp
+        value: https://btp-bolsa-trabajo-poligono.onrender.com
+      - key: Cop__ClaveIntegracion
+        sync: false
+      # Clave con la que COP pide confirmaciones a BTP (distinta de la anterior; también la da el equipo de COP)
+      - key: Cop__ClaveRetorno
+        sync: false
+
       # Correo real con la API de Brevo (gratis, 300 al día). Va por HTTPS, así que Render no lo bloquea.
       # Si ApiKey o Remitente quedan vacíos, la app funciona igual pero no manda correos.
       - key: Correo__Habilitado

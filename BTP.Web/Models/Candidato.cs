@@ -65,6 +65,11 @@ namespace BTP.Web.Models
         [Display(Name = "Mostrar mi correo a los negocios")]
         public bool MostrarCorreo { get; set; }
 
+        // Integración con COP: solo con este permiso (apagado por defecto) sus entrevistas
+        // se muestran en la app COP del Centro, en su propia cuenta (la que tiene el mismo correo)
+        [Display(Name = "Mostrar mis entrevistas en la app COP del Centro")]
+        public bool MostrarEntrevistasEnCop { get; set; }
+
         // BTP-RN-20: el Centro puede retirar un perfil con contenido inapropiado
         [ValidateNever]
         [Display(Name = "Perfil retirado por el Centro")]

@@ -400,6 +400,9 @@ namespace BTP.Web.Controllers
                 return NotFound();
             }
 
+            // Sus postulaciones y entrevistas se borran con ella: primero se encola el borrado en COP
+            await ColaCop.EncolarBorradoDeVacanteAsync(_context, vacante.Id);
+
             _context.Vacantes.Remove(vacante);
             await _context.SaveChangesAsync();
 

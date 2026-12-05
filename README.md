@@ -45,6 +45,8 @@ Conecta a las personas que terminan los talleres del Centro (barbería, aplicaci
 | Buscar participantes | Negocio aprobado | Busca por taller cursado, habilidad y disponibilidad; ve el perfil completo y contacta al participante por correo sin ver su correo si no lo autorizó | RN-13, RN-14, RN-15, RI-06 |
 | Panel de administración | Centro | Valida negocios y ofertas, verifica constancias, suspende cuentas y retira perfiles, reporte mensual, reporte por empresa (postulaciones y personas aceptadas) y exportaciones en Excel y PDF | RN-18, RN-19, RN-20, RNN-05, RNN-08, RI-05 |
 | Borradores | Todos | Los formularios largos guardan lo escrito en el navegador; si se corta la conexión al enviar, se recupera | RNN-09 |
+| Entrevistas | Negocio / Participante | El negocio agenda, reprograma o cancela entrevistas (presencial, en línea o telefónica) en postulaciones «En revisión» o «Entrevista»; el participante pide otro horario en BTP y confirma su asistencia desde la app COP. Avisos por correo y en la campanita | Nuevo (dic 2026) |
+| Integración con COP | Participante con permiso | Si el participante lo autoriza en su perfil, sus entrevistas se muestran en la app COP del Centro, en su cuenta con el mismo correo; la asistencia se confirma solo desde COP: la app la pide y BTP la revisa y la aplica | Nuevo (dic 2026) |
 | Notificaciones | Todos con sesión | Campanita en el encabezado con el número de avisos sin leer: postulaciones, cambios de estatus, validaciones del Centro, mensajes de negocios y pendientes del administrador. Se revisa sola cada 30 segundos | RN-16 |
 
 ## Cómo ejecutarlo
@@ -120,6 +122,79 @@ dotnet user-secrets set "Correo:Usuario" "tucuenta@gmail.com"
 dotnet user-secrets set "Correo:Password" "abcd efgh ijkl mnop"
 dotnet user-secrets set "Correo:Remitente" "tucuenta@gmail.com"
 ```
+
+### 3. Integración con COP (entrevistas en la app del Centro)
+
+**Qué hace.** Las entrevistas de trabajo se agendan, cambian y cancelan **solo en BTP**: son un asunto entre la empresa y el candidato. La asistencia se confirma **solo desde la app COP** (BTP la revisa y la registra); en BTP el candidato puede pedir otro horario. Si el candidato activa en *Mi perfil* la casilla «Mostrar mis entrevistas en la app COP del Centro» (apagada por defecto), BTP manda sus entrevistas al backend de COP para que él las vea en la app, en su cuenta de COP que tenga **el mismo correo** que su cuenta de BTP. Desde COP **pide** «Confirmar asistencia» (ver *El regreso*, abajo); en BTP no hay botón para confirmar. El Centro no las administra ni las ve.
+
+| Momento | Envío a COP |
+|---|---|
+| La empresa agenda o reprograma, el candidato pide otro horario (en BTP) o confirma (desde COP), la empresa la marca como realizada | `PUT {UrlBase}/integracion/btp/entrevistas/{id}` con el JSON de abajo |
+| La empresa cancela, el candidato quita el permiso, se borra la vacante (y con ella la postulación) | `DELETE {UrlBase}/integracion/btp/entrevistas/{id}` |
+| El candidato activa el permiso | `PUT` de sus entrevistas activas |
+
+Cada petición lleva el encabezado `X-Clave-Integracion: {Cop:ClaveIntegracion}`. Cuerpo del `PUT` (camelCase):
+
+```json
+{
+  "correoCandidato": "rosa@correo.mx",
+  "empresa": "Barbería Don Chuy",
+  "puesto": "Barbero o barbera",
+  "fecha": "2026-12-15",
+  "hora": "10:30",
+  "duracionMinutos": 30,
+  "modalidad": "Presencial",
+  "lugar": "Calle Hidalgo 120, Tulancingo",
+  "enlace": null,
+  "notas": "Pregunta por Luis.",
+  "estado": "Programada",
+  "urlBtp": "https://btp-bolsa-trabajo-poligono.onrender.com/Postulaciones/Entrevista/7"
+}
+```
+
+`lugar` es la dirección completa escrita por la empresa (calle, número, colonia y Tulancingo). Solo la app COP muestra el botón «Cómo llegar», que abre `https://www.google.com/maps/search/?api=1&query={lugar}` (BTP muestra la dirección como texto, sin mapa). `modalidad`: `Presencial` · `En línea` · `Telefónica`. `estado`: `Programada` · `Confirmada` · `Cambio solicitado` · `Cancelada` · `Realizada`. La fecha y la hora son de Tulancingo (America/Mexico_City), sin convertir a UTC.
+
+**El regreso: confirmar asistencia desde COP.** Es la única acción que llega de COP a BTP. COP no cambia nada por su cuenta: solo **pide** la confirmación; BTP revisa la clave, que el correo sea del candidato de esa entrevista (y que haya dado permiso) y que todavía se pueda confirmar. Si todo está bien la confirma (correo y aviso a la empresa) y después manda a COP el `PUT` con `"estado": "Confirmada"`. Reprogramar y cancelar siguen siendo solo de la empresa en BTP.
+
+```http
+POST {UrlPublicaBtp}/integracion/cop/entrevistas/{idEntrevista}/confirmar
+X-Clave-Retorno: {Cop:ClaveRetorno}
+Content-Type: application/json
+
+{ "correoCandidato": "rosa@correo.mx" }
+```
+
+`correoCandidato` es el correo del usuario con la sesión abierta en COP (COP lo toma de su sesión; el usuario no lo escribe). Respuestas, siempre con `{ "estado", "mensaje" }`:
+
+| Código | Cuándo | Qué hace COP |
+|---|---|---|
+| 200 | Confirmada (o ya lo estaba) | Muestra `mensaje` y pone el estado en «Confirmada» |
+| 401 | Falta la clave o no es la de retorno | Revisar la configuración de COP |
+| 404 | La entrevista no existe, no es de ese correo o el candidato quitó el permiso | Quitarla de la lista |
+| 409 | Ya no se puede confirmar (cancelada, realizada o ya pasó la hora); `estado` trae el actual | Mostrar `mensaje` y el estado |
+| 503 | BTP no tiene configurada la clave de retorno | Avisar que no está disponible |
+
+La clave de retorno es **distinta** de la de envío: con la de envío no se puede confirmar, y con la de retorno no se pueden mandar entrevistas a COP.
+
+**Nunca hace esperar a nadie.** COP en Render gratis tarda hasta un minuto en despertar. Por eso la empresa y el candidato solo guardan el envío en la tabla `EnviosCopPendientes`; el servicio en segundo plano `ServicioEnviosCop` lo manda en unos segundos y, si COP falla, lo reintenta con espera creciente (1, 2, 4, 8… minutos, hasta 60) durante 24 horas. En *Admin → Resumen → Integración con COP* se ven los envíos pendientes, el último error y el botón *Reintentar ahora* (solo conteos y errores, nunca datos de las entrevistas).
+
+**Enlaces entre las dos apps.** BTP tiene la página pública **`/app-cop`** («App COP del Centro») con *Descargar APK* (Android 7 o superior) y *Abrir COP Web*. Se llega desde *Inicio* («Conoce la app COP»), el pie de página, *Mi perfil* y el aviso de cada entrevista en *Mis postulaciones*. Los enlaces salen de `Cop:UrlWebCop` y `Cop:UrlApkCop`; el APK se descarga de `https://github.com/2530782/cop/releases/latest/download/COP.apk`, así que el equipo de COP debe publicar cada versión como *Release* en GitHub con el archivo llamado exactamente `COP.apk` (si `UrlApkCop` queda vacío, el botón no se muestra). COP, a su vez, tiene un botón «Bolsa de Trabajo (BTP)» que abre BTP.
+
+**Configuración.** La sección `Cop` de `appsettings.json` trae `UrlBase` (`https://cop-backend-30vg.onrender.com`), `UrlPublicaBtp`, `UrlWebCop` y `UrlApkCop`. La clave **nunca** va en el código ni en GitHub; debe ser la misma que tiene configurada COP:
+
+```powershell
+# En tu computadora (dentro de BTP.Web)
+dotnet user-secrets set "Cop:ClaveIntegracion" "LA_CLAVE_QUE_DA_EL_EQUIPO_DE_COP"
+dotnet user-secrets set "Cop:ClaveRetorno" "OTRA_CLAVE_PARA_EL_REGRESO"
+```
+
+En Render: *Environment* → agregar `Cop__ClaveIntegracion` y `Cop__ClaveRetorno` con las mismas claves (y revisar que `Cop__UrlPublicaBtp` sea la dirección de BTP). Sin clave, BTP funciona igual y los envíos esperan en la cola.
+
+**Cómo se prueba.**
+- Automáticas: `EntrevistasReglasTests`, `EntrevistasControllerTests`, `IntegracionCopTests` (COP simulado con un `HttpMessageHandler` falso que revisa el método, la ruta, la clave y el JSON) y `RetornoCopTests` (la confirmación que pide COP).
+- Manuales: casos PM-44 a PM-55 de [PRUEBAS.md](PRUEBAS.md). Para la prueba de punta a punta: candidato con permiso y cuenta en COP con el mismo correo → la empresa agenda en BTP → en *Integración con COP* el pendiente baja a 0 → la entrevista aparece en COP → al cancelar desaparece.
+
+Archivos: `Controllers/EntrevistasController.cs`, `Controllers/IntegracionCopApiController.cs` (regreso), `Services/ReglasEntrevista.cs`, `Services/RespuestasEntrevista.cs`, `Services/Cop/` (`OpcionesCop`, `ClienteCop`, `ColaCop`, `ProcesadorEnviosCop`, `ServicioEnviosCop`), `Helpers/HoraMexico.cs`, `Views/Entrevistas/` y `Areas/Admin/Controllers/IntegracionCopController.cs`.
 
 ## Usuarios de prueba
 
@@ -208,6 +283,7 @@ BTP.Web/
 `Categorias` (catálogo de talleres, 1 a N) → `Vacantes`, `TalleresCursados` y `Constancias`
 `Candidatos` (1 a N) → `TalleresCursados`, `Constancias` y `FotosPortafolio`
 `AspNetUserLogins` guarda las cuentas de Google vinculadas.
+`Postulaciones` (1 a N) → `Entrevistas`; `EnviosCopPendientes` es la cola de envíos a COP (solo el id de la entrevista y la operación, sin datos personales).
 
 ## Reglas del negocio
 

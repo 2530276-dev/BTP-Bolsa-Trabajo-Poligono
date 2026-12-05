@@ -156,6 +156,24 @@
                             <span class="d-block fs-sm fg-3">Si no lo muestras, los negocios pueden escribirte con el botón «Contactar» sin ver tu correo.</span>
                         </label>
                     </div>
+
+                    @* Integración con COP: apagado por defecto; solo el candidato ve sus entrevistas en COP *@
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="switch"><input asp-for="Candidato.MostrarEntrevistasEnCop" type="checkbox" role="switch" aria-describedby="ayuda-cop" /></div>
+                        <label asp-for="Candidato.MostrarEntrevistasEnCop">
+                            @Html.DisplayNameFor(m => m.Candidato.MostrarEntrevistasEnCop)
+                            <span id="ayuda-cop" class="d-block fs-sm fg-3">
+                                Se comparte la empresa, el puesto, la fecha, la hora, la modalidad, el lugar o enlace, las notas y el estado
+                                de tus entrevistas. Solo tú las verás, en tu cuenta de COP; el Centro no las ve ni las administra.
+                                La asistencia a tus entrevistas se confirma desde COP; para pedir otro horario entra aquí, a BTP.
+                            </span>
+                            <span class="nota-cop d-block fs-sm mt-3">
+                                <i class="bi bi-phone" aria-hidden="true"></i>
+                                Para verlas, tu cuenta de COP debe tener este mismo correo: <strong>@User.Identity?.Name</strong>.
+                                <a asp-controller="Home" asp-action="AppCop">Descargar o abrir COP</a>
+                            </span>
+                        </label>
+                    </div>
                 </div>
             </fieldset>
 

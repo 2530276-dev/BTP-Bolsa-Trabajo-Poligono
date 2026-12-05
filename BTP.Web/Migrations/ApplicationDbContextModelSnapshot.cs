@@ -168,6 +168,9 @@ namespace BTP.Web.Migrations
                     b.Property<bool>("MostrarCorreo")
                         .HasColumnType("boolean");
 
+                    b.Property<bool>("MostrarEntrevistasEnCop")
+                        .HasColumnType("boolean");
+
                     b.Property<bool>("MostrarPerfilANegocios")
                         .HasColumnType("boolean");
 
@@ -366,6 +369,109 @@ namespace BTP.Web.Migrations
                         .IsUnique();
 
                     b.ToTable("Empresas");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.Entrevista", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ConfirmadaDesdeCop")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("DuracionMinutos")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Enlace")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<int>("Estado")
+                        .HasColumnType("integer");
+
+                    b.Property<DateOnly>("Fecha")
+                        .HasColumnType("date");
+
+                    b.Property<DateTime>("FechaActualizacion")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<DateTime>("FechaCreacion")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<TimeOnly>("Hora")
+                        .HasColumnType("time without time zone");
+
+                    b.Property<string>("Lugar")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Modalidad")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("MotivoCambio")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<string>("Notas")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("PostulacionId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PostulacionId");
+
+                    b.ToTable("Entrevistas");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.EnvioCopPendiente", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("Abandonado")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("EntrevistaId")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("FechaCreacionUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Intentos")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("LimiteUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<int>("Operacion")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("ProximoIntentoUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.Property<string>("UltimoError")
+                        .HasMaxLength(300)
+                        .HasColumnType("character varying(300)");
+
+                    b.Property<DateTime?>("UltimoIntentoUtc")
+                        .HasColumnType("timestamp without time zone");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EntrevistaId");
+
+                    b.HasIndex("ProximoIntentoUtc");
+
+                    b.ToTable("EnviosCopPendientes");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.FotoPortafolio", b =>
@@ -795,6 +901,17 @@ namespace BTP.Web.Migrations
                     b.Navigation("Usuario");
                 });
 
+            modelBuilder.Entity("BTP.Web.Models.Entrevista", b =>
+                {
+                    b.HasOne("BTP.Web.Models.Postulacion", "Postulacion")
+                        .WithMany("Entrevistas")
+                        .HasForeignKey("PostulacionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Postulacion");
+                });
+
             modelBuilder.Entity("BTP.Web.Models.FotoPortafolio", b =>
                 {
                     b.HasOne("BTP.Web.Models.Candidato", "Candidato")
@@ -946,6 +1063,11 @@ namespace BTP.Web.Migrations
             modelBuilder.Entity("BTP.Web.Models.Empresa", b =>
                 {
                     b.Navigation("Vacantes");
+                });
+
+            modelBuilder.Entity("BTP.Web.Models.Postulacion", b =>
+                {
+                    b.Navigation("Entrevistas");
                 });
 
             modelBuilder.Entity("BTP.Web.Models.Vacante", b =>

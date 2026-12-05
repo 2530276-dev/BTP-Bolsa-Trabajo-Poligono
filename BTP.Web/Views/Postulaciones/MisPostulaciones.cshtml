@@ -66,6 +66,9 @@ else
                                     </div>
                                 }
 
+                                @* Módulo de entrevistas: datos y respuesta del candidato *@
+                                <partial name="~/Views/Entrevistas/_TarjetaCandidato.cshtml" model="postulacion" />
+
                                 @if (postulacion.Estatus is EstatusPostulacion.Enviada or EstatusPostulacion.EnRevision)
                                 {
                                     <form asp-action="Retirar" asp-route-id="@postulacion.Id" method="post" class="mt-5"

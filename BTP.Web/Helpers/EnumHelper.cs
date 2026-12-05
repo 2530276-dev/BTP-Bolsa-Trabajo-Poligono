@@ -89,6 +89,24 @@ namespace BTP.Web.Helpers
             _ => "theme-warning"
         };
 
+        // Módulo de entrevistas
+        public static string Tema(this EstadoEntrevista estado) => estado switch
+        {
+            EstadoEntrevista.Confirmada => "theme-success",
+            EstadoEntrevista.CambioSolicitado => "theme-warning",
+            EstadoEntrevista.Cancelada => "theme-danger",
+            EstadoEntrevista.Realizada => "theme-secondary",
+            _ => "theme-info"
+        };
+
+        // Ícono de línea (Bootstrap Icons) para cada modalidad de entrevista
+        public static string Icono(this ModalidadEntrevista modalidad) => modalidad switch
+        {
+            ModalidadEntrevista.EnLinea => "bi-camera-video",
+            ModalidadEntrevista.Telefonica => "bi-telephone",
+            _ => "bi-geo-alt"
+        };
+
         public static string Salario(decimal? minimo, decimal? maximo)
         {
             if (minimo.HasValue && maximo.HasValue)

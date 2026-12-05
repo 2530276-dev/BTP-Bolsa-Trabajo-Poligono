@@ -1,0 +1,117 @@
+@model Postulacion
+@using BTP.Web.Services
+
+@* Entrevista en el detalle de la postulación (Revisar) que ve la empresa *@
+@{
+    var ahora = HoraMexico.Ahora();
+
+    var activa = Model.Entrevistas
+        .Where(e => ReglasEntrevista.EsActiva(e.Estado))
+        .OrderByDescending(e => e.Id)
+        .FirstOrDefault();
+
+    var anterior = Model.Entrevistas
+        .Where(e => !ReglasEntrevista.EsActiva(e.Estado))
+        .OrderByDescending(e => e.Id)
+        .FirstOrDefault();
+
+    var puedeAgendar = activa == null && ReglasEntrevista.PostulacionPermiteAgendar(Model.Estatus);
+}
+
+<div class="card mb-7">
+    <div class="card-body">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-5">
+            <h2 class="h5 mb-0"><i class="bi bi-calendar-event" aria-hidden="true"></i> Entrevista</h2>
+            @if (activa != null)
+            {
+                <span class="badge estado @activa.Estado.Tema()">@activa.Estado.Nombre()</span>
+            }
+        </div>
+
+        @if (activa != null)
+        {
+            <partial name="~/Views/Entrevistas/_DatosEntrevista.cshtml" model="activa" />
+
+            @* Respuesta del candidato *@
+            @if (activa.Estado == EstadoEntrevista.Confirmada)
+            {
+                <div class="alert theme-success mt-5 mb-0">
+                    <i class="bi bi-check2-circle" aria-hidden="true"></i>
+                    <div>El candidato confirmó su asistencia.</div>
+                </div>
+            }
+            else if (activa.Estado == EstadoEntrevista.CambioSolicitado)
+            {
+                <div class="alert theme-warning mt-5 mb-0">
+                    <i class="bi bi-calendar-x" aria-hidden="true"></i>
+                    <div>
+                        <strong>El candidato pidió otro horario.</strong>
+                        @if (!string.IsNullOrWhiteSpace(activa.MotivoCambio))
+                        {
+                            <span class="d-block">«@activa.MotivoCambio»</span>
+                        }
+                    </div>
+                </div>
+            }
+            else
+            {
+                <p class="fs-sm fg-3 mt-5 mb-0">Esperando a que el candidato confirme.</p>
+            }
+
+            <div class="d-flex flex-wrap align-items-start gap-3 mt-5">
+                <a asp-controller="Entrevistas" asp-action="Reprogramar" asp-route-id="@activa.Id" class="btn-outline theme-primary btn-sm">
+                    <i class="bi bi-calendar-range" aria-hidden="true"></i> Reprogramar
+                </a>
+
+                @if (ReglasEntrevista.EmpresaPuedeMarcarRealizada(activa, ahora))
+                {
+                    <form asp-controller="Entrevistas" asp-action="MarcarRealizada" asp-route-id="@activa.Id" method="post">
+                        <button type="submit" class="btn-outline theme-secondary btn-sm">
+                            <i class="bi bi-check2-all" aria-hidden="true"></i> Marcar como realizada
+                        </button>
+                    </form>
+                }
+
+                <details class="accion-desplegable">
+                    <summary class="btn-text theme-danger btn-sm">
+                        <i class="bi bi-x-circle" aria-hidden="true"></i> Cancelar entrevista
+                    </summary>
+                    <form asp-controller="Entrevistas" asp-action="Cancelar" asp-route-id="@activa.Id" method="post" class="d-grid gap-3">
+                        <div>
+                            <label for="motivo-cancelacion" class="form-label requerido">Motivo de la cancelación</label>
+                            <textarea id="motivo-cancelacion" name="motivo" class="form-control" rows="3" maxlength="300" required
+                                      placeholder="Ej. La vacante ya se cubrió."></textarea>
+                            <div class="form-text">El candidato recibirá este motivo por correo.</div>
+                        </div>
+                        <div>
+                            <button type="submit" class="btn-solid theme-danger btn-sm">Cancelar la entrevista</button>
+                        </div>
+                    </form>
+                </details>
+            </div>
+        }
+        else
+        {
+            @if (anterior != null)
+            {
+                <p class="mb-4">
+                    Última entrevista:
+                    <span class="badge estado @anterior.Estado.Tema()">@anterior.Estado.Nombre()</span>
+                    <span class="d-block fs-sm fg-3">@PlantillasCorreoEntrevista.FechaLarga(anterior)</span>
+                </p>
+            }
+
+            @if (puedeAgendar)
+            {
+                <p class="fs-sm fg-2 mb-4">Propón fecha, hora y modalidad. El candidato recibirá un correo, podrá confirmar su asistencia o pedir otro horario.</p>
+                <a asp-controller="Entrevistas" asp-action="Agendar" asp-route-postulacionId="@Model.Id" class="btn-solid theme-primary">
+                    <i class="bi bi-calendar-plus" aria-hidden="true"></i> Agendar entrevista
+                </a>
+            }
+            else
+            {
+                <p class="fs-sm fg-3 mb-0">Puedes agendar una entrevista cuando la postulación esté «En revisión» o «Entrevista».</p>
+            }
+        }
+    </div>
+</div>

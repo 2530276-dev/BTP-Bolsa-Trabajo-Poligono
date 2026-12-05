@@ -1,0 +1,55 @@
+@model Entrevista
+@using BTP.Web.Services
+@{
+    // Acciones del candidato en BTP.
+    // La asistencia se confirma SOLO desde la app COP; aquí se puede pedir otro horario.
+    var ahora = HoraMexico.Ahora();
+    var puedeConfirmar = ReglasEntrevista.CandidatoPuedeConfirmar(Model, ahora);
+    var puedePedirCambio = ReglasEntrevista.CandidatoPuedePedirCambio(Model, ahora);
+    var permisoCop = ViewData["PermisoCop"] as bool? ?? false;
+    var idMotivo = $"motivo-cambio-{Model.Id}";
+}
+
+@if (puedeConfirmar)
+{
+    <div class="nota-cop fs-sm mt-5">
+        <i class="bi bi-phone" aria-hidden="true"></i>
+        @if (permisoCop)
+        {
+            <span>
+                Confirma tu asistencia desde la app <strong>COP</strong> del Centro, en «Entrevistas de trabajo».
+                <a asp-controller="Home" asp-action="AppCop">Abrir o descargar COP</a>
+            </span>
+        }
+        else
+        {
+            <span>
+                Tu asistencia se confirma desde la app <strong>COP</strong> del Centro.
+                Para verla ahí, activa en
+                <a asp-controller="Candidatos" asp-action="Perfil">Mi perfil</a>
+                «Mostrar mis entrevistas en la app COP del Centro».
+                <a asp-controller="Home" asp-action="AppCop">Conoce COP</a>
+            </span>
+        }
+    </div>
+}
+
+@if (puedePedirCambio)
+{
+    <details class="accion-desplegable mt-4">
+        <summary class="btn-outline theme-secondary btn-sm">
+            <i class="bi bi-calendar-x" aria-hidden="true"></i> Pedir otro horario
+        </summary>
+        <form asp-controller="Entrevistas" asp-action="PedirCambio" asp-route-id="@Model.Id" method="post" class="d-grid gap-3">
+            <div>
+                <label for="@idMotivo" class="form-label requerido">¿Por qué necesitas otro horario?</label>
+                <textarea id="@idMotivo" name="motivo" class="form-control" rows="3" maxlength="300" required
+                          placeholder="Ej. Ese día tengo clase; puedo por la tarde."></textarea>
+                <div class="form-text">La empresa verá tu mensaje y te propondrá otro horario.</div>
+            </div>
+            <div>
+                <button type="submit" class="btn-solid theme-primary btn-sm">Enviar solicitud</button>
+            </div>
+        </form>
+    </details>
+}

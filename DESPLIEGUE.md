@@ -51,11 +51,15 @@ git push
 | `Autenticacion__Google__ClientId` / `ClientSecret` | Las de Google (o vacías si no se usará Google) |
 | `Correo__ApiKey` | La clave de la API de Brevo (`xkeysib-…`), o vacía si todavía no se mandarán correos |
 | `Correo__Remitente` | El correo verificado como remitente en Brevo, o vacío |
+| `Cop__ClaveIntegracion` | La clave de integración que da el equipo de COP (la misma que tiene COP), o vacía si todavía no se conecta |
+| `Cop__ClaveRetorno` | La clave con la que COP pide confirmaciones a BTP (distinta de la anterior y la misma que tiene COP), o vacía para no aceptarlas |
 
 4. *Apply*. La primera compilación tarda de 5 a 10 minutos. Cuando diga **Live**, abre la dirección `https://….onrender.com`.
 5. Cada `git push` a `main` vuelve a publicar la app sola.
 
 **Datos de ejemplo:** `render.yaml` trae `SembrarDatosDemo` y `PermitirDemoEnServidor` en `true` para la presentación (cuentas `empresa@demo.mx`, `candidato@demo.mx`… con `Demo1234!`). Cuando el Centro la use con datos reales, cámbialos a `false` en *Environment* y usa una base nueva.
+
+**COP:** si el servicio ya existía antes de la integración, Render no pide la variable nueva: agrégalas en *Environment* → *Add Environment Variable* → `Cop__ClaveIntegracion` y `Cop__ClaveRetorno`. `Cop__UrlBase` y `Cop__UrlPublicaBtp` llegan solas desde `render.yaml`. Detalles en el README, sección *Integración con COP*.
 
 **Google:** en Google Cloud agrega `https://TU-SERVICIO.onrender.com/signin-google` como URI de redireccionamiento autorizada.
 

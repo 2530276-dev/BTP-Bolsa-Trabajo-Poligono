@@ -23,6 +23,10 @@ namespace BTP.Web.Data
         public DbSet<FotoPortafolio> FotosPortafolio { get; set; } = null!;
         public DbSet<Notificacion> Notificaciones { get; set; } = null!;
 
+        // Entrevistas de trabajo y cola de envíos a la app COP
+        public DbSet<Entrevista> Entrevistas { get; set; } = null!;
+        public DbSet<EnvioCopPendiente> EnviosCopPendientes { get; set; } = null!;
+
         // Archivos privados guardados en la base (cuando "Archivos:Almacen" = "BaseDatos")
         public DbSet<ArchivoGuardado> ArchivosGuardados { get; set; } = null!;
 
@@ -152,6 +156,24 @@ namespace BTP.Web.Data
                     .WithMany(c => c.Postulaciones)
                     .HasForeignKey(p => p.CandidatoId)
                     .OnDelete(DeleteBehavior.Restrict);
+            });
+
+            // Postulación 1 - N Entrevistas (se borran con la postulación)
+            builder.Entity<Entrevista>(entidad =>
+            {
+                entidad.HasIndex(e => e.PostulacionId);
+
+                entidad.HasOne(e => e.Postulacion)
+                    .WithMany(p => p.Entrevistas)
+                    .HasForeignKey(e => e.PostulacionId)
+                    .OnDelete(DeleteBehavior.Cascade);
+            });
+
+            // Cola de envíos a COP: se busca por la hora del próximo intento
+            builder.Entity<EnvioCopPendiente>(entidad =>
+            {
+                entidad.HasIndex(e => e.ProximoIntentoUtc);
+                entidad.HasIndex(e => e.EntrevistaId);
             });
         }
     }

@@ -47,9 +47,13 @@ En VS Code con C# Dev Kit: ícono del matraz (**Testing**) en la barra lateral �
 | 20 | **Moderación** (BTP-RN-19, RN-20) | `Controladores/ModeracionControllerTests.cs` | 6 | Suspender con motivo obligatorio, no suspender administradores, reactivar, retirar y restaurar perfil |
 | 21 | **Exportaciones** (BTP-RI-05) | `Unitarias/ExportacionesTests.cs` | 7 | Filtros de periodo y estatus de participantes, negocios, ofertas y postulaciones; CSV con acentos y protegido contra fórmulas |
 | 22 | **Notificaciones de la campanita** (BTP-RN-16) | `Controladores/NotificacionesTests.cs` | 7 | Al postularse se avisa a la empresa con enlace a la postulación, los avisos para el Centro solo llegan a administradores, no se guardan enlaces a otros sitios, abrir un aviso lo marca como leído, nadie abre avisos ajenos, *Marcar todas* solo afecta a la persona, conteo de no leídas |
-| | **Total** | | **214** (incluye casos de cada `[Theory]`) | |
+| 23 | **Reglas de entrevistas y hora de México** | `Unitarias/EntrevistasReglasTests.cs` | 20 | Fecha pasada (también hoy a una hora que ya pasó), presencial sin lugar, en línea sin enlace o con enlace que no es http/https, duración de 15 a 120 minutos, solo se agenda «En revisión» o «Entrevista»; «hoy» se calcula con America/Mexico_City aunque el servidor esté en UTC |
+| 24 | **EntrevistasController** | `Controladores/EntrevistasControllerTests.cs` | 17 | Agendar con correo al candidato, no permite dos entrevistas activas, en BTP el candidato no tiene acción para confirmar (solo desde COP), pedir otro horario avisa a la empresa, reprogramar y cancelar (motivo obligatorio); una empresa ajena, un candidato ajeno y el administrador no pueden ver ni modificar |
+| 25 | **Integración con COP** | `Unitarias/IntegracionCopTests.cs` | 14 | Sin permiso no se manda nada; con permiso se manda el PUT con la clave y el JSON del contrato; cancelar o quitar el permiso manda DELETE; agendar no espera a COP; si COP falla queda pendiente y se reintenta con espera creciente hasta 24 h (COP simulado con un `HttpMessageHandler` falso); la página `/app-cop` para descargar o abrir COP es pública |
+| 26 | **Confirmación desde COP** (regreso COP → BTP) | `Unitarias/RetornoCopTests.cs` | 10 | Con la clave de retorno y el correo del candidato se confirma, se avisa a la empresa y BTP manda a COP el PUT «Confirmada»; sin clave o con la clave de ida responde 401; correo ajeno o candidato sin permiso responde 404; entrevista cancelada responde 409; confirmar dos veces no repite el aviso; sin clave configurada responde 503 |
+| | **Total** | | **294** (incluye casos de cada `[Theory]`) | |
 
-**Resultado de la última ejecución:** 214 de 214 correctas (0 fallidas).
+**Resultado de la última ejecución:** 233 de 233 correctas antes del módulo de entrevistas. Con el módulo se esperan **294**; anota aquí el resultado después de correr `dotnet test`.
 
 Además se comprobó que las pruebas **detectan errores**: al introducir a propósito dos fallos en el código (permitir postulaciones duplicadas y tratar como vencida una vacante que cierra hoy), fallaron exactamente las 2 pruebas correspondientes.
 
@@ -102,8 +106,21 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | PM-42 | Campanita de notificaciones (BTP-RN-16) | `candidato@demo.mx` se postula a una vacante → entrar como `empresa@demo.mx` → abrir la campana → clic en el aviso; luego cambiar el estatus de la postulación → entrar como el candidato; esperar 30 s con la página abierta mientras otra cuenta genera un aviso | La campana muestra el número de avisos sin leer; el aviso lleva a la postulación y se marca como leído; *Marcar todas como leídas* deja el contador en 0; sin recargar, el número aparece en menos de 30 s | ⏳ Pendiente |
 | PM-43 | Identidad visual del Centro (BTP-RI-01) | Recorrer Inicio, *Iniciar sesión*, *Mis postulaciones*, *Mis vacantes* y *Resumen* en escritorio y con F12 → vista móvil | Encabezado guinda con franja dorada, tipografía Montserrat, iniciales y rol del usuario, botón *Salir*; en *Iniciar sesión* la franja con greca y la hoja blanca; etiquetas de estado con texto; nada se sale de lado en el celular | ⏳ Pendiente |
 | PM-41 | Compatibilidad de navegadores (BTP-RI-02) | Repetir PM-01, PM-11, PM-26, PM-32 y PM-40 en **Chrome**, **Firefox** y **Edge** (en **Safari** solo si hay una Mac o un iPhone disponible) | Todo funciona y se ve igual en cada navegador | ⏳ Pendiente (Chrome ✅; faltan Firefox y Edge) |
+| PM-44 | Agendar entrevista (empresa) | `empresa@demo.mx` → *Mis vacantes* → *Postulantes* → *Revisar* a un postulante «En revisión» → *Agendar entrevista* → presencial, fecha futura, lugar y notas | La entrevista queda «Programada» y la postulación pasa a «Entrevista»; el lugar trae la dirección de la empresa como texto (sin mapa en BTP); el candidato recibe correo y aviso en la campanita con fecha y hora de Tulancingo | ⏳ Pendiente |
+| PM-45 | Validaciones del formulario de entrevista | En *Agendar entrevista*: fecha de ayer; hoy a una hora que ya pasó; presencial sin lugar; en línea sin enlace; enlace `ftp://…`; duración 10 | Cada caso muestra su mensaje junto al campo y no se guarda nada | ⏳ Pendiente |
+| PM-46 | Una sola entrevista activa | Con una entrevista «Programada», volver a abrir `/Entrevistas/Agendar?postulacionId=…` | Avisa «Esta postulación ya tiene una entrevista activa» y regresa a la postulación | ⏳ Pendiente |
+| PM-47 | La asistencia se confirma solo en COP | Entrar como el candidato → *Mis postulaciones* (con y sin el permiso de COP activado) | No hay botón para confirmar en BTP; aparece el aviso de confirmar desde la app COP (y, sin permiso, cómo activarlo en *Mi perfil*); sí aparece *Pedir otro horario* | ⏳ Pendiente |
+| PM-48 | Pedir otro horario y reprogramar | Candidato → *Pedir otro horario* sin motivo y luego con motivo → empresa → *Reprogramar* con hora nueva y motivo | Sin motivo no deja; con motivo la empresa lo ve en *Revisar* y en el formulario; al reprogramar vuelve a «Programada» y el candidato recibe los datos nuevos | ⏳ Pendiente |
+| PM-49 | Cancelar entrevista | Empresa → *Cancelar entrevista* sin motivo y luego con motivo | Sin motivo no deja; con motivo queda «Cancelada», el candidato recibe el motivo por correo y ya se puede agendar otra | ⏳ Pendiente |
+| PM-50 | Privacidad de la entrevista | Copiar la dirección `/Postulaciones/Entrevista/{id}` y abrirla con otra empresa (`unas@demo.mx`), otro candidato (`jose@demo.mx`) y el administrador | A los tres les responde «no encontrada»; el candidato y la empresa de la entrevista sí la ven | ⏳ Pendiente |
+| PM-51 | Permiso para mostrar entrevistas en COP | Candidato → *Mi perfil* → revisar la casilla «Mostrar mis entrevistas en la app COP del Centro» → activarla → *Guardar perfil* → `admin@btp.mx` → *Integración con COP* → entrar a COP con el mismo correo | La casilla viene apagada, explica qué se comparte y muestra el correo de la cuenta; el envío pasa por la cola y la entrevista aparece en COP (solo lectura), con «Cómo llegar» que abre Google Maps en la dirección si es presencial; el administrador solo ve conteos | ⏳ Pendiente |
+| PM-52 | Quitar el permiso o cancelar | Con el permiso activo: cancelar una entrevista; en otra, desactivar la casilla y guardar | La entrevista cancelada y las del permiso quitado desaparecen de COP | ⏳ Pendiente |
+| PM-53 | COP dormido o con error | Con COP dormido (más de 15 minutos sin uso) agendar una entrevista de un candidato con permiso → *Integración con COP* → *Reintentar ahora* | Agendar responde de inmediato; la pantalla muestra el envío pendiente y el último error (sin datos de la entrevista); al despertar COP se manda solo o con *Reintentar ahora* | ⏳ Pendiente |
+| PM-55 | Confirmar asistencia desde COP | Candidato con permiso y una entrevista «Programada» → en la app COP tocar *Confirmar asistencia* → entrar a BTP como el candidato y como la empresa → *Integración con COP* | COP muestra «Asistencia confirmada»; en BTP queda «Confirmada» («Confirmaste desde la app COP» para el candidato), la empresa recibe correo y aviso; el contador de confirmaciones desde COP sube en 1 | ⏳ Pendiente |
+| PM-56 | Enlaces entre BTP y COP | En BTP: *Inicio* → *Conoce la app COP*; el pie de página; el aviso de *Mis postulaciones* y *Mi perfil* → página `/app-cop` → *Descargar APK* y *Abrir COP Web*. En COP: el botón «Bolsa de Trabajo (BTP)» | Todos llevan a `/app-cop`; el APK se descarga desde GitHub Releases de COP y COP Web abre en otra pestaña; desde COP se abre BTP | ⏳ Pendiente |
+| PM-54 | Enlace «Ver en BTP» desde COP | Abrir en una ventana privada el enlace `urlBtp` que muestra COP | Pide iniciar sesión y después muestra la entrevista al candidato, con el aviso de confirmar desde COP y *Pedir otro horario* | ⏳ Pendiente |
 
-**Resumen manual:** 43 casos · 40 ejecutados y aprobados · 3 pendientes (PM-41: ya se revisó en Chrome, faltan Firefox y Edge; PM-42 y PM-43: funciones nuevas del 30/11/2026, falta ejecutarlas con evidencia).
+**Resumen manual:** 56 casos · 40 ejecutados y aprobados · 16 pendientes (PM-41: ya se revisó en Chrome, faltan Firefox y Edge; PM-42 y PM-43: funciones nuevas del 30/11/2026; PM-44 a PM-56: módulo de entrevistas e integración con COP del 04/12/2026, falta ejecutarlas con evidencia).
 
 ## Trazabilidad de requerimientos (IEEE 830)
 
@@ -143,6 +160,7 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | BTP-RI-04 Subida de archivos | PM-26, PM-27 | `ValidadorArchivosTests` |
 | BTP-RI-05 Reportes en PDF y Excel | PM-22, PM-40 | `ReportesTests`, `ExportacionesTests` |
 | BTP-RI-06 Datos de contacto autorizados | PM-34 | `ParticipantesControllerTests` |
+| Módulo de entrevistas e integración con COP | PM-44 a PM-56 | `EntrevistasReglasTests`, `EntrevistasControllerTests`, `IntegracionCopTests`, `RetornoCopTests` |
 
 > Los requerimientos que no aparecen (por ejemplo BTP-RNN-02) no venían en la lista de pendientes ni tenían caso de prueba; agréguenlos aquí con su caso cuando revisen el documento IEEE 830.
 
@@ -157,4 +175,4 @@ Además se comprobó que las pruebas **detectan errores**: al introducir a prop�
 | Tipo | Ejecutadas | Aprobadas | Pendientes |
 |---|---|---|---|
 | Pruebas unitarias automatizadas (xUnit) | 214 | 214 | 0 |
-| Pruebas manuales | 40 | 40 | 3 |
+| Pruebas manuales | 40 | 40 | 16 |
